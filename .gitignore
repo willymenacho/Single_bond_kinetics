@@ -1,0 +1,29 @@
+# Datos del reto (zips y extracciones; re-descargables de Zenodo 24957323)
+data/
+data.zip
+
+# Salidas regenerables de los scripts de exploracion
+outputs/
+
+# Figuras del informe: se regeneran con `uv run python scripts/figs_211.py`
+# y `uv run python scripts/explore2_211.py`. Unica excepcion trackeada: el
+# esquema modelo_2.11.svg, dibujado a mano (ningun script lo genera).
+figures/*
+!figures/2.11/
+figures/2.11/*
+!figures/2.11/modelo_2.11.svg
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.ruff_cache/
+
+# OS / editores
+.DS_Store
+Thumbs.db
+# Claude Code: estado local y reportes temporales de agentes
+.claude/settings.local.json
+.claude/tmp/
