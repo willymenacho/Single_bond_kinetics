@@ -1,8 +1,9 @@
-"""Exploracion 2 del dataset 2.11: reconstruccion visual de los 'movies' + dinamica temporal.
+"""Exploration 2 of the 2.11 dataset: visual reconstruction of the 'movies' + temporal dynamics.
 
-Los 'videos' del reto NO son archivos de video: son movies simulados grabados como
-trayectorias (parquet). Aqui los reconstruimos como imagenes (snapshots) y animaciones (GIF),
-y exploramos la dinamica temporal, duraciones de tracks y estadisticas por condicion/test.
+The challenge 'videos' are NOT video files: they are simulated movies recorded as
+trajectories (parquet). Here we reconstruct them as images (snapshots) and
+animations (GIF), and explore the temporal dynamics, track durations and
+statistics per condition/test.
 """
 
 from __future__ import annotations
@@ -29,9 +30,9 @@ FIGS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 sep = lambda t: print(f"\n{'=' * 70}\n{t}\n{'=' * 70}")
 
-# Movies de ejemplo con verdad de bonds (los mas ricos para "ver")
+# Example movies with bond truth (the richest to "see")
 BOND_MOVIES = ["8PXAOX", "BWPU3Z", "9HV39E"]
-# Movie de data (sin bonds), ruido alto, para ver una grabacion "cruda"
+# Data movie (no bonds), high noise, to see a "raw" recording
 DATA_MOVIE = "3TWR9A"
 
 
@@ -43,8 +44,8 @@ def load_bond(mid: str) -> pd.DataFrame:
     return pd.read_parquet(ROOT / "examples_bonds" / "tracks" / f"{mid}.parquet")
 
 
-# ------------------------------------------------- A. SNAPSHOTS (ver el movie como imagenes)
-sep("A. SNAPSHOTS DE MOVIES (campo 100x100 um en varios tiempos)")
+# ------------------------------------------------- A. SNAPSHOTS (see the movie as images)
+sep("A. MOVIE SNAPSHOTS (100x100 um field at several times)")
 
 
 def snapshots(
@@ -57,7 +58,7 @@ def snapshots(
     vmax = int(df.bonds.max()) if has_bonds and "bonds" in df.columns else 18
     targets = [
         round(fmin + (fmax - fmin) * i / 6) for i in range(7)
-    ]  # 7 tiempos reales del movie
+    ]  # 7 real times of the movie
     fig, axes = plt.subplots(2, 4, figsize=(16, 8))
     axes = axes.ravel()
     for ax, t in zip(axes, targets):
@@ -82,18 +83,18 @@ def snapshots(
             )
         ax.set_xlim(0, 100)
         ax.set_ylim(0, 100)
-        ax.set_title(f"frame={t}  ({len(snap)} particulas)")
+        ax.set_title(f"frame={t}  ({len(snap)} particles)")
         ax.set_aspect("equal")
     axes[-1].axis("off")
     fig.colorbar(
         sc, ax=axes, label="bonds (k)" if has_bonds else "track_id", shrink=0.8
     )
-    fig.suptitle(f"Movie {mid} — reconstruccion (campo 100x100 um)")
+    fig.suptitle(f"Movie {mid} — reconstruction (100x100 um field)")
     fig.subplots_adjust(right=0.9)
     fig.savefig(FIGS / f"movie_snapshots_{mid}.png", dpi=110)
     plt.close(fig)
     print(
-        f"{mid}: snapshots guardados ({len(df):,} puntos, {df.track_id.nunique()} tracks, frames {fmin}-{fmax})"
+        f"{mid}: snapshots saved ({len(df):,} points, {df.track_id.nunique()} tracks, frames {fmin}-{fmax})"
     )
 
 
@@ -102,8 +103,8 @@ for mid in BOND_MOVIES:
 snapshots(load(DATA_MOVIE), DATA_MOVIE, has_bonds=False)
 
 
-# ------------------------------------------------- B. GIF animado (el "video" reconstruido)
-sep("B. GIF ANIMADO (particles apareciendo, moviendose y desapareciendo)")
+# ------------------------------------------------- B. animated GIF (the reconstructed "video")
+sep("B. ANIMATED GIF (particles appearing, moving and disappearing)")
 
 
 def make_gif(
@@ -116,7 +117,7 @@ def make_gif(
     df = df[df.track_id.isin(tids)]
     frames = np.arange(df.frame.min(), df.frame.max() + 1, step)
     kmax = int(df.bonds.max()) if has_bonds and "bonds" in df.columns else 18
-    # indexar por frame para dibujo rapido
+    # index by frame for fast drawing
     by_frame = {f: g for f, g in df.groupby("frame")}
 
     fig, ax = plt.subplots(figsize=(5.5, 5.5))
@@ -139,14 +140,14 @@ def make_gif(
             scat.set_array((g.track_id.astype(int) % 20).to_numpy())
             scat.set_clim(0, 20)
         scat.set_offsets(g[["x_um", "y_um"]].to_numpy())
-        title.set_text(f"t={f}  ({len(g)} particulas)")
+        title.set_text(f"t={f}  ({len(g)} particles)")
         return (scat, title)
 
     anim = FuncAnimation(fig, update, frames=len(frames), blit=False)
     out = FIGS / f"movie_{mid}.gif"
     anim.save(out, writer=PillowWriter(fps=fps))
     plt.close(fig)
-    print(f"{mid}: GIF guardado -> {out} ({len(frames)} frames, fps={fps})")
+    print(f"{mid}: GIF saved -> {out} ({len(frames)} frames, fps={fps})")
 
 
 for mid in BOND_MOVIES:
@@ -154,8 +155,8 @@ for mid in BOND_MOVIES:
 make_gif(load(DATA_MOVIE), DATA_MOVIE, has_bonds=False)
 
 
-# ------------------------------------------------- C. SPAGHETTI de tracks (todas las trayectorias)
-sep("C. SPAGHETTI DE TRAYECTORIAS (todas las rutas superpuestas)")
+# ------------------------------------------------- C. track SPAGHETTI (all trajectories)
+sep("C. TRAJECTORY SPAGHETTI (all paths overlaid)")
 
 
 def spaghetti(mid: str, has_bonds: bool):
@@ -175,20 +176,18 @@ def spaghetti(mid: str, has_bonds: bool):
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 100)
     ax.set_aspect("equal")
-    ax.set_title(
-        f"Movie {mid}: todas las trayectorias (color = bonds medios / tiempo medio)"
-    )
+    ax.set_title(f"Movie {mid}: all trajectories (color = mean bonds / mean time)")
     fig.savefig(FIGS / f"movie_spaghetti_{mid}.png", dpi=110)
     plt.close(fig)
-    print(f"{mid}: spaghetti guardado")
+    print(f"{mid}: spaghetti saved")
 
 
 for mid in BOND_MOVIES:
     spaghetti(mid, has_bonds=True)
 
 
-# ------------------------------------------------- D. DINAMICA TEMPORAL (cuantas particulas hay en cada tiempo)
-sep("D. DINAMICA TEMPORAL: aterrizajes, salidas y particulas vivas en el tiempo")
+# ------------------------------------------------- D. TEMPORAL DYNAMICS (how many particles at each time)
+sep("D. TEMPORAL DYNAMICS: landings, departures and alive particles over time")
 
 
 def temporal(df: pd.DataFrame, mid: str, has_bonds: bool, bins=24):
@@ -196,7 +195,7 @@ def temporal(df: pd.DataFrame, mid: str, has_bonds: bool, bins=24):
     t0 = df.frame.min()
     t1 = df.frame.max()
     edges = np.linspace(t0, t1 + 1, bins + 1)
-    # cada track: frame de inicio y fin
+    # each track: start and end frame
     tl = df.groupby("track_id").frame.agg(["min", "max"])
     landings = np.histogram(tl["min"], bins=edges)[0]
     departures = np.histogram(tl["max"], bins=edges)[0]
@@ -208,26 +207,26 @@ def temporal(df: pd.DataFrame, mid: str, has_bonds: bool, bins=24):
         landings,
         width=(edges[1] - edges[0]) * 0.9,
         alpha=0.6,
-        label="aterrizajes (tracks nuevos)",
+        label="landings (new tracks)",
     )
     ax.bar(
         centers,
         departures,
         width=(edges[1] - edges[0]) * 0.9,
         alpha=0.6,
-        label="salidas (tracks terminan)",
+        label="departures (tracks end)",
     )
-    ax.plot(centers, alive, "k-", lw=2, label="particulas vivas")
-    ax.set_xlabel("frame (tiempo)")
-    ax.set_ylabel("numero de tracks")
-    ax.set_title(f"Movie {mid}: dinamica de poblacion")
+    ax.plot(centers, alive, "k-", lw=2, label="alive particles")
+    ax.set_xlabel("frame (time)")
+    ax.set_ylabel("number of tracks")
+    ax.set_title(f"Movie {mid}: population dynamics")
     ax.legend()
     fig.tight_layout()
     fig.savefig(FIGS / f"movie_temporal_{mid}.png", dpi=110)
     plt.close(fig)
     print(
-        f"{mid}: temporal guardado. landings totales={landings.sum()}, departures={departures.sum()}, "
-        f"vivas max={alive.max()}, vivas final={alive[-1]}"
+        f"{mid}: temporal saved. total landings={landings.sum()}, departures={departures.sum()}, "
+        f"max alive={alive.max()}, final alive={alive[-1]}"
     )
     return centers, landings, departures, alive
 
@@ -237,15 +236,15 @@ for mid in BOND_MOVIES:
 temporal(load(DATA_MOVIE), DATA_MOVIE, has_bonds=False)
 
 
-# ------------------------------------------------- E. Duracion de tracks (cuanto vive una particula)
-sep("E. DURACION DE TRACKS (frames vividos) por movie")
+# ------------------------------------------------- E. Track duration (how long a particle lives)
+sep("E. TRACK DURATION (frames lived) per movie")
 
 
 def track_life(df: pd.DataFrame, mid: str):
     tl = df.groupby("track_id").frame.agg(["min", "max", "count"])
     life = tl["max"] - tl["min"] + 1
     print(
-        f"{mid}: n_tracks={len(tl)}, vida mediana={life.median():.0f} frames, "
+        f"{mid}: n_tracks={len(tl)}, median life={life.median():.0f} frames, "
         f"q25={life.quantile(0.25):.0f}, q75={life.quantile(0.75):.0f}, max={life.max()}"
     )
     return life
@@ -256,10 +255,8 @@ for mid in BOND_MOVIES:
 track_life(load(DATA_MOVIE), DATA_MOVIE)
 
 
-# ------------------------------------------------- F. Ocupacion de bonds en el tiempo (examples_bonds)
-sep(
-    "F. EVOLUCION DE LA OCUPACION DE BONDS (fraccion de particulas en cada k, por tiempo)"
-)
+# ------------------------------------------------- F. Bonds occupancy over time (examples_bonds)
+sep("F. BONDS OCCUPANCY EVOLUTION (fraction of particles at each k, over time)")
 
 
 def bonds_over_time(mid: str, bins=12):
@@ -293,32 +290,32 @@ def bonds_over_time(mid: str, bins=12):
             label=f"k={k}",
         )
         bottom += occ[:, k]
-    ax.set_xlabel("frame (tiempo)")
-    ax.set_ylabel("fraccion de posiciones")
-    ax.set_title(f"Movie {mid}: ocupacion de bonds en el tiempo")
+    ax.set_xlabel("frame (time)")
+    ax.set_ylabel("fraction of positions")
+    ax.set_title(f"Movie {mid}: bonds occupancy over time")
     ax.legend(ncol=6, fontsize=8)
     fig.tight_layout()
     fig.savefig(FIGS / f"movie_bonds_over_time_{mid}.png", dpi=110)
     plt.close(fig)
-    print(f"{mid}: ocupacion-vs-tiempo guardada")
+    print(f"{mid}: occupancy-vs-time saved")
 
 
 for mid in BOND_MOVIES:
     bonds_over_time(mid)
 
 
-# ------------------------------------------------- G. Estadisticas por condicion (1 movie por condicion)
-sep("G. POR CONDICION: tracks, vida media y MSD de desplazamiento")
+# ------------------------------------------------- G. Per-condition statistics (1 movie per condition)
+sep("G. PER CONDITION: tracks, mean life and displacement MSD")
 
 cond = pd.read_csv(ROOT / "conditions.csv").drop(
     columns=["dt_s"]
-)  # dt_s ya viene de movies.csv
+)  # dt_s already comes from movies.csv
 dm = pd.read_csv(ROOT / "data" / "movies.csv")
 dm = dm.merge(cond, on="condition_id")
 
 
 def msd(df: pd.DataFrame, lags=(1, 2, 4, 8)):
-    """MSD global promedio sobre lags (um2/s)."""
+    """Mean global MSD over lags (um2/s)."""
     dt = df.t_s.iloc[1] - df.t_s.iloc[0] if len(df) > 1 else 1.0
     vals = []
     for tid, g in df.groupby("track_id"):
@@ -338,7 +335,7 @@ def msd(df: pd.DataFrame, lags=(1, 2, 4, 8)):
 
 rows = []
 for cid, grp in dm.groupby("condition_id"):
-    mid = grp.movie_id.iloc[0]  # 1 movie representativo por condicion
+    mid = grp.movie_id.iloc[0]  # 1 representative movie per condition
     df = load(mid)
     tl = df.groupby("track_id").frame.agg(["min", "max", "count"])
     life = tl["max"] - tl["min"] + 1
@@ -360,22 +357,22 @@ print(percond.to_string(index=False))
 percond.to_csv(OUT / "explore2_per_condition.csv", index=False)
 
 
-# ------------------------------------------------- H. Caracterizacion del test
-sep("H. TEST: que se conoce y que se puede inferir")
+# ------------------------------------------------- H. Test characterization
+sep("H. TEST: what is known and what can be inferred")
 
 tm = pd.read_csv(ROOT / "test" / "movies.csv")
-print(f"videos test: {len(tm)}")
-print("dt_s en test:", tm.dt_s.value_counts().to_dict())
+print(f"test movies: {len(tm)}")
+print("dt_s in test:", tm.dt_s.value_counts().to_dict())
 print(
     f"label_fraction: min {tm.label_fraction.min():.3f} "
-    f"med {tm.label_fraction.median():.3f} max {tm.label_fraction.max():.3f}"
+    f"median {tm.label_fraction.median():.3f} max {tm.label_fraction.max():.3f}"
 )
 print(
-    f"n_tracks: min {tm.n_tracks.min():d} med {tm.n_tracks.median():.0f} "
+    f"n_tracks: min {tm.n_tracks.min():d} median {tm.n_tracks.median():.0f} "
     f"max {tm.n_tracks.max():d}"
 )
 print("n_frames:", tm.n_frames.value_counts().to_dict())
-# el test no trae condition_id ni particle ni N: hay que inferirlos
-print("columnas test:", list(tm.columns))
+# the test does not include condition_id, particle or N: they must be inferred
+print("test columns:", list(tm.columns))
 
-print("\nListo. Figuras en:", FIGS)
+print("\nDone. Figures in:", FIGS)

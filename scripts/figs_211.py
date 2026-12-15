@@ -1,14 +1,14 @@
-"""Figuras matplotlib del informe 2.11 -> figures/2.11/.
+"""Matplotlib figures for the 2.11 report -> figures/2.11/.
 
-Migrado de notes/reto-hackathon3/scripts/2.11/figs_211.py (repo raiz) a este repo.
-Lee el dataset de data/Phage_tracking_kinetics_hackaton/public y escribe en figures/2.11.
+Migrated from notes/reto-hackathon3/scripts/2.11/figs_211.py (root repo) to this repo.
+Reads the dataset from data/Phage_tracking_kinetics_hackaton/public and writes to figures/2.11.
 
-Cinco figuras se calculan de los datos (Dk_curve, bonds_ocupacion, bonds_pred_vs_true,
-ruido_msd, track_bonds_ejemplo). Dos usan mediciones del baseline registradas en la
-sesion del 2026-12-14 (kinetics_pred_vs_true, evento_tasas); estan hardcodeadas con
-su fuente para reproducir exactamente las figuras del informe.
+Five figures are computed from the data (Dk_curve, bonds_ocupacion, bonds_pred_vs_true,
+ruido_msd, track_bonds_ejemplo). Two use baseline measurements recorded in the
+2026-12-14 session (kinetics_pred_vs_true, evento_tasas); they are hardcoded with
+their source to reproduce exactly the report figures.
 
-Ejecutar: uv run python scripts/figs_211.py
+Run: uv run python scripts/figs_211.py
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ BCOLORS = {
 
 
 def local_D(df, lags=range(1, 8), win=9):
-    """D por posicion (pendiente del MSD por el origen) + mediana movil por track."""
+    """D per position (MSD slope through the origin) + rolling median per track."""
     out = []
     for tid, g in df.groupby("track_id", sort=False):
         g = g.sort_values("frame")
@@ -83,7 +83,7 @@ def local_D(df, lags=range(1, 8), win=9):
     return pd.concat(out, ignore_index=True)
 
 
-# ------------------------------------------------- datos de examples_bonds
+# ------------------------------------------------- examples_bonds data
 bdir = ROOT / "examples_bonds" / "tracks"
 bmovies = pd.read_csv(ROOT / "examples_bonds" / "movies.csv")
 
@@ -95,7 +95,7 @@ for mid in bmovies.movie_id:
     Ds.append(d)
     med_by_k.append(d.groupby("bonds").D_local.median())
 
-# ---- Figura 2: curva D(k) con ajuste global ----
+# ---- Figure 2: D(k) curve with global fit ----
 glob = pd.concat(med_by_k, axis=1).mean(axis=1)
 ks = glob.index.to_numpy(float)
 b, a = np.polyfit(np.log(ks), np.log(glob.to_numpy(float)), 1)
@@ -112,17 +112,17 @@ ax.plot(
     A * kk ** (-alpha),
     "--",
     color="#d62728",
-    label=f"ajuste D(k)={A:.2f}·k^-{alpha:.2f}",
+    label=f"fit D(k)={A:.2f}·k^-{alpha:.2f}",
 )
-ax.set_xlabel("numero de enlaces k")
-ax.set_ylabel("difusion local D (um2/s)")
-ax.set_title("La movilidad baja con el numero de enlaces (examples_bonds)")
+ax.set_xlabel("number of bonds k")
+ax.set_ylabel("local diffusion D (um2/s)")
+ax.set_title("Mobility drops with the number of bonds (examples_bonds)")
 ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(OUT / "Dk_curve.png")
 plt.close(fig)
 
-# ---- Figura 6: ocupacion de bonds en los 3 movies ----
+# ---- Figure 6: bonds occupancy in the 3 movies ----
 fig, ax = plt.subplots(figsize=(7, 4.2))
 occ = []
 for mid, d in zip(bmovies.movie_id, Ds):
@@ -136,14 +136,14 @@ for i, mid in enumerate(bmovies.movie_id):
     ax.bar(x + (i - 1) * w, occ[mid].to_numpy(), w, label=mid, color=plt.cm.tab10(i))
 ax.set_xticks(x)
 ax.set_xticklabels([f"k={int(k)}" for k in occ.index])
-ax.set_ylabel("fraccion de posiciones")
-ax.set_title("Ocupacion de bonds en movies de ejemplo")
+ax.set_ylabel("fraction of positions")
+ax.set_title("Bonds occupancy in example movies")
 ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(OUT / "bonds_ocupacion.png")
 plt.close(fig)
 
-# ---- Figura 7: clasificador baseline, bonds predicho vs verdadero ----
+# ---- Figure 7: baseline classifier, predicted vs true bonds ----
 fig, ax = plt.subplots(figsize=(5.5, 5))
 all_true, all_pred = [], []
 for mid, d in zip(bmovies.movie_id, Ds):
@@ -161,18 +161,18 @@ ax.scatter(
     alpha=0.15,
     color="#4c9be8",
 )
-ax.plot([0.5, 6.5], [0.5, 6.5], "--", color="#d62728", label="prediccion perfecta")
+ax.plot([0.5, 6.5], [0.5, 6.5], "--", color="#d62728", label="perfect prediction")
 exact = (all_true == all_pred).mean()
-ax.set_xlabel("bonds verdadero")
-ax.set_ylabel("bonds predicho (baseline)")
-ax.set_title(f"Clasificador por movilidad: exactitud={exact:.2f}")
+ax.set_xlabel("true bonds")
+ax.set_ylabel("predicted bonds (baseline)")
+ax.set_title(f"Mobility-based classifier: accuracy={exact:.2f}")
 ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(OUT / "bonds_pred_vs_true.png")
 plt.close(fig)
 
 
-# ---- Figura 5: ruido, MSD vs rezago (high vs standard) ----
+# ---- Figure 5: noise, MSD vs lag (high vs standard) ----
 def msd_by_lag(df, maxlag=10):
     acc = np.zeros(maxlag + 1)
     cnt = np.zeros(maxlag + 1)
@@ -194,20 +194,20 @@ df_high = pd.read_parquet(ROOT / "data" / "tracks" / f"{high_mid}.parquet")
 df_std = pd.read_parquet(ROOT / "data" / "tracks" / f"{std_mid}.parquet")
 lags = np.arange(1, 11)
 fig, ax = plt.subplots(figsize=(6, 4.2))
-ax.plot(lags, msd_by_lag(df_std), "o-", label=f"{std_mid} (ruido standard)")
-ax.plot(lags, msd_by_lag(df_high), "s-", label=f"{high_mid} (ruido high)")
-ax.set_xlabel("rezago (frames)")
+ax.plot(lags, msd_by_lag(df_std), "o-", label=f"{std_mid} (standard noise)")
+ax.plot(lags, msd_by_lag(df_high), "s-", label=f"{high_mid} (high noise)")
+ax.set_xlabel("lag (frames)")
 ax.set_ylabel("MSD (um2)")
-ax.set_title("El ruido infla el MSD de rezago corto")
+ax.set_title("Noise inflates the short-lag MSD")
 ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(OUT / "ruido_msd.png")
 plt.close(fig)
 
-# ---- Figura 3: trayectoria de ejemplo coloreada por bonds ----
+# ---- Figure 3: example trajectory colored by bonds ----
 mid = bmovies.movie_id.iloc[0]
 d = Ds[0]
-# track con mas variedad de bonds y longitud suficiente
+# track with most bond variety and sufficient length
 nb = d.groupby("track_id").bonds.agg(["nunique", "count"])
 cand = nb[(nb["count"] > 60)]
 tid = cand["nunique"].idxmax() if len(cand) else d.track_id.iloc[0]
@@ -218,16 +218,16 @@ for bval in sorted(g.bonds.dropna().unique()):
     ax.plot(sub.x, sub.y, ".", ms=3, color=BCOLORS[int(bval)], label=f"k={int(bval)}")
 ax.set_xlabel("x (um)")
 ax.set_ylabel("y (um)")
-ax.set_title(f"Trayectoria {tid} coloreada por numero de enlaces")
+ax.set_title(f"Trajectory {tid} colored by number of bonds")
 ax.legend(fontsize=8, markerscale=2)
 fig.tight_layout()
 fig.savefig(OUT / "track_bonds_ejemplo.png")
 plt.close(fig)
 
-# ---- Figura 8: cinetica baseline predicha vs verdadera ----
-# Mediciones registradas de la ejecucion de pipeline_211.py (sesion 2026-12-14)
-# sobre examples_kinetics: (verdadero, predicho). Los verdaderos cuadran con
-# examples_kinetics/kinetics.csv; los predichos salen del baseline de movilidad.
+# ---- Figure 8: baseline predicted vs true kinetics ----
+# Measurements recorded from the pipeline_211.py run (2026-12-14 session)
+# on examples_kinetics: (true, predicted). The true values match
+# examples_kinetics/kinetics.csv; the predicted ones come from the mobility baseline.
 kin = {
     "SAUJ7P": {
         "kon": (0.0168859, 0.0234),
@@ -255,23 +255,23 @@ for ax, param in zip(axes, ["kon", "koff_kdig", "D_anchor"]):
         lbls.append(mid)
     ax.scatter(xs, ys, s=60, color="#4c9be8")
     lim = [min(xs + ys) * 0.5, max(xs + ys) * 2]
-    ax.plot(lim, lim, "--", color="#d62728", label="prediccion perfecta")
+    ax.plot(lim, lim, "--", color="#d62728", label="perfect prediction")
     for x, y, lbl in zip(xs, ys, lbls):
         ax.annotate(lbl, (x, y), fontsize=7, xytext=(4, 4), textcoords="offset points")
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlabel("verdadero")
-    ax.set_ylabel("predicho (baseline)")
+    ax.set_xlabel("true")
+    ax.set_ylabel("predicted (baseline)")
     ax.set_title(param.replace("_", "+"))
     ax.legend(fontsize=7)
-fig.suptitle("Estimacion cinetica baseline vs verdad (errores log10 de 0.1 a 0.8)")
+fig.suptitle("Baseline kinetics estimation vs truth (log10 errors from 0.1 to 0.8)")
 fig.tight_layout(rect=(0, 0, 1, 0.93))
 fig.savefig(OUT / "kinetics_pred_vs_true.png")
 plt.close(fig)
 
-# ---- Figura 4: tasas de evento, observadas vs modelo kon(N-k)c ----
-# Mediciones registradas de explore_211.py (sesion 2026-12-14) sobre los movies
-# de examples_bonds; gain_model usa el kon verdadero de la condicion correspondiente.
+# ---- Figure 4: event rates, observed vs kon(N-k)c model ----
+# Measurements recorded from explore_211.py (2026-12-14 session) on the
+# examples_bonds movies; gain_model uses the true kon of the corresponding condition.
 ev = {
     "8PXAOX": {"gain_obs": 0.044, "gain_model": 0.046, "loss_obs": 0.040},
     "BWPU3Z": {"gain_obs": 0.013, "gain_model": 0.012, "loss_obs": 0.020},
@@ -283,25 +283,25 @@ ax.bar(
     x - 0.18,
     [v["gain_obs"] for v in ev.values()],
     0.35,
-    label="ganancia observada",
+    label="observed gain",
     color="#4c9be8",
 )
 ax.bar(
     x + 0.18,
     [v["gain_model"] for v in ev.values()],
     0.35,
-    label="ganancia modelo kon(N-k)c",
+    label="model gain kon(N-k)c",
     color="#d62728",
 )
 ax.set_xticks(x)
 ax.set_xticklabels(list(ev.keys()))
-ax.set_ylabel("tasas por frame")
-ax.set_title("Las tasas de cambio de enlace cuadran con el modelo")
+ax.set_ylabel("rates per frame")
+ax.set_title("Bond change rates match the model")
 ax.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(OUT / "evento_tasas.png")
 plt.close(fig)
 
-print("figuras 2.11 generadas en", OUT)
+print("2.11 figures generated in", OUT)
 for f in sorted(OUT.glob("*.png")):
     print(" -", f.name)
