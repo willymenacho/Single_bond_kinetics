@@ -6,6 +6,7 @@
 1. bonds de examples_bonds: puntua moda y mediana con score.py y elige.
 2. calibracion de kon, koff+kdig y D_anchor con examples_kinetics
    (factor = media geometrica verdad/estimado). Error honesto: dejando uno fuera.
+   Con dt = 0,2 s las tasas NO se calibran (D_anchor si).
 3. reparto de koff+kdig: fraccion de kdig = mediana de los ejemplos (v0).
 4. escribe submission/: params_data.csv, params_test.csv (+ n_binders),
    bonds/<movie_id>.csv con TODAS las filas de cada pelicula.
@@ -102,9 +103,14 @@ def escribir(sal, ent, cal, dec):
         falta = sorted(set(tpl.movie_id) - set(p.index))
         assert not falta, f"{conj}: faltan {falta}"
         p = p.loc[tpl.movie_id]
-        S = p.koff_kdig * f["suma"]
+        # dt = 0,2 s: las tasas crudas ya coinciden con las de dt = 1 s calibradas
+        # (C10 frente a C09 en data/), asi que no se calibran. D_anchor si.
+        fino = (p.dt < 0.5).to_numpy()
+        f_kon = np.where(fino, 1.0, f["kon"])
+        f_suma = np.where(fino, 1.0, f["suma"])
+        S = p.koff_kdig * f_suma
         out = pd.DataFrame(dict(movie_id=tpl.movie_id.values,
-                                kon=(p.kon_c * f["kon"]).values,
+                                kon=(p.kon_c * f_kon).values,
                                 koff=((1 - fr) * S).values,
                                 kdig=(fr * S).values,
                                 D_anchor=(p.D_anchor * f["D"]).values,
@@ -119,7 +125,8 @@ def escribir(sal, ent, cal, dec):
             b[["track_id", "frame"]].assign(bonds=b[dec]).to_csv(
                 ent / "bonds" / f"{mid}.csv", index=False)
             filas += len(b)
-        resumen[conj] = dict(peliculas=len(tpl), filas_bonds=filas)
+        resumen[conj] = dict(peliculas=len(tpl), filas_bonds=filas,
+                             sin_calibrar_tasas=int(fino.sum()))
     return resumen
 
 

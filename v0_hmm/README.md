@@ -135,6 +135,11 @@ Se probaron las dos con `score.py` y se eligió la **mediana** (gana por poco en
 | koff + kdig = koff_kdig × | 1,407 |
 | D_anchor × | 1,201 |
 
+   **Excepción dt = 0,2 s (C10): las tasas no se calibran** (D_anchor sí). En , las tasas crudas
+   de C10 (mediana kon_c 0,0135, koff_kdig 0,0135) coinciden con las de C09 (dt = 1 s, mismos ajustes
+   conocidos) ya calibradas (0,0136 y 0,0137): con fotogramas más finos se pierden menos transiciones.
+   Con dt = 5 s (C11) se aplica la calibración de dt = 1 s, aunque sus tasas crudas salen aún más bajas
+   (mediana 0,0043 y 0,0059): probablemente se quedan cortas, pero no hay con qué medirlo.
 3. **Reparto**: una trayectoria no distingue soltarse de cortar (las dos bajan k en 1), solo ve la suma.
    v0 reparte con la fracción mediana de los ejemplos: **kdig = 54,8 % y koff = 45,2 %** de la suma.
    (Fracciones en los ejemplos: 0,548, 0,733 y 0.)
@@ -223,7 +228,9 @@ Lo único ajustado mirando la nota es el decodificador, la calibración y la fra
    con pasos largos k puede cambiar dentro del paso y el *wobble* entra entero, y el modelo lo
    mete en `off`. No hay ejemplos con verdad para dt ≠ 1 s, así que no se puede validar.
    Idea: fijar `off` con las películas de dt = 1 s de la misma condición base.
-9. **Convención de la emisión**: la fila t emite el paso t → t+1 con el estado de t.
+9. **dt = 0,2 s (C10):  → 0 y el EM llega al límite de 80 vueltas** (~15 min por película).
+   Los parámetros apenas cambian al final, pero no está del todo convergido.
+10. **Convención de la emisión**: la fila t emite el paso t → t+1 con el estado de t.
    La alternativa (emitir con el estado de t+1, o con una mezcla si k cambia dentro del paso) no se probó.
 
 ## 9. Cómo correrlo
