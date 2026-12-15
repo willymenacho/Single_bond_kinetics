@@ -170,9 +170,10 @@ def ajustar(d, N, dt, max_vueltas=80, tol=2e-3):
             break
         g = e["gamma"]
         # --- M-step tasas (maxima verosimilitud del proceso de saltos)
+        #     T_k cuenta PASOS: el tiempo en segundos es dt * T_k
         nuevo = dict(th)
-        nuevo["kon_c"] = float(max(e["Nup"].sum() / max((e["Tk"] * (N - ks)).sum(), 1e-12), 1e-6))
-        nuevo["koff_kdig"] = float(max(e["Ndn"].sum() / max((e["Tk"] * ks).sum(), 1e-12), 1e-6))
+        nuevo["kon_c"] = float(max(e["Nup"].sum() / max(dt * (e["Tk"] * (N - ks)).sum(), 1e-12), 1e-6))
+        nuevo["koff_kdig"] = float(max(e["Ndn"].sum() / max(dt * (e["Tk"] * ks).sum(), 1e-12), 1e-6))
         # --- M-step emision EXACTO: max sum_k W_k(-log v_k) - R_k/(2 v_k),
         #     v_k = 2 D dt / k + off   (pasos de 1 fotograma)
         ge = g[em_sel]

@@ -98,10 +98,11 @@ y la log-verosimilitud.
 
 - Tasas (máxima verosimilitud de un proceso de saltos), con los pasos de 1 fotograma:
 
-$$\texttt{kon\_c} = \frac{\sum_k N^{\uparrow}_k}{\sum_k T_k\,(N-k)}, \qquad
-\texttt{koff\_kdig} = \frac{\sum_k N^{\downarrow}_k}{\sum_k T_k\,k}$$
+$$\texttt{kon\_c} = \frac{\sum_k N^{\uparrow}_k}{\Delta t\sum_k T_k\,(N-k)}, \qquad
+\texttt{koff\_kdig} = \frac{\sum_k N^{\downarrow}_k}{\Delta t\sum_k T_k\,k}$$
 
-  $T_k$ = tiempo esperado en k, $N^{\uparrow}_k$ y $N^{\downarrow}_k$ = subidas y bajadas esperadas.
+  $T_k$ = número esperado de pasos en k (el tiempo en segundos es $\Delta t\,T_k$),
+  $N^{\uparrow}_k$ y $N^{\downarrow}_k$ = subidas y bajadas esperadas.
   Las salidas (trayectorias que se van) cuentan como una bajada desde k = 1.
 - Emisión, exacta: minimiza $\sum_k W_k \log v_k + R_k/(2v_k)$ sobre $\log D$ y $\log\text{off}$
   (Nelder-Mead), con $W_k = \sum_t \gamma_t(k)$ y $R_k = \sum_t \gamma_t(k)\,r_t^2$,
@@ -217,7 +218,12 @@ Lo único ajustado mirando la nota es el decodificador, la calibración y la fra
 7. **Pasos independientes.** El HMM supone que los desplazamientos son independientes dado k. La
    anticorrelación de pasos consecutivos es pequeña (σ ≈ 0,035 µm frente a √(off/2)), lo que sugiere
    que el *wobble* tiene memoria entre fotogramas. Si es así, la emisión está mal especificada.
-8. **Convención de la emisión**: la fila t emite el paso t → t+1 con el estado de t.
+8. **dt = 5 s (C11): `off` muy grande.** En una película de prueba (Z94R8U) sale off ≈ 0,60 µm²
+   (≈ 0,03 con dt = 1 s) y D_anchor ≈ 0,23. El ruido de localización no debería depender de dt:
+   con pasos largos k puede cambiar dentro del paso y el *wobble* entra entero, y el modelo lo
+   mete en `off`. No hay ejemplos con verdad para dt ≠ 1 s, así que no se puede validar.
+   Idea: fijar `off` con las películas de dt = 1 s de la misma condición base.
+9. **Convención de la emisión**: la fila t emite el paso t → t+1 con el estado de t.
    La alternativa (emitir con el estado de t+1, o con una mezcla si k cambia dentro del paso) no se probó.
 
 ## 9. Cómo correrlo
