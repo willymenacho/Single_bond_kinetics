@@ -1,4 +1,4 @@
-"""Exploracion del dataset 2.11 (cinetica de un solo enlace, fagos)."""
+"""Exploration of the 2.11 dataset (single-bond kinetics, phages)."""
 
 from __future__ import annotations
 
@@ -15,33 +15,33 @@ ROOT = (
 )
 sep = lambda t: print(f"\n{'=' * 70}\n{t}\n{'=' * 70}")
 
-# ------------------------------------------------- A. inventario
-sep("A. INVENTARIO")
+# ------------------------------------------------- A. inventory
+sep("A. INVENTORY")
 cond = pd.read_csv(ROOT / "conditions.csv")
 dm = pd.read_csv(ROOT / "data" / "movies.csv")
 tm = pd.read_csv(ROOT / "test" / "movies.csv")
-print(f"condiciones: {len(cond)}")
+print(f"conditions: {len(cond)}")
 print(cond.to_string(index=False))
-print(f"\nvideos data: {len(dm)}  videos test: {len(tm)}")
-print(f"tracks data total: {dm.n_tracks.sum():,}")
-print("dt_s en test:", sorted(tm.dt_s.unique()))
+print(f"\ndata movies: {len(dm)}  test movies: {len(tm)}")
+print(f"total data tracks: {dm.n_tracks.sum():,}")
+print("dt_s in test:", sorted(tm.dt_s.unique()))
 print(
     f"label_fraction data: min {dm.label_fraction.min():.2f} "
-    f"med {dm.label_fraction.median():.2f} max {dm.label_fraction.max():.2f}"
+    f"median {dm.label_fraction.median():.2f} max {dm.label_fraction.max():.2f}"
 )
 print(
     f"label_fraction test: min {tm.label_fraction.min():.2f} "
-    f"med {tm.label_fraction.median():.2f} max {tm.label_fraction.max():.2f}"
+    f"median {tm.label_fraction.median():.2f} max {tm.label_fraction.max():.2f}"
 )
-print("\nvideos por condicion (data):")
+print("\nmovies per condition (data):")
 print(
     dm.groupby("condition_id")
     .agg(n_movies=("movie_id", "count"), n_tracks=("n_tracks", "sum"))
     .to_string()
 )
 
-# ------------------------------------------------- B. estructura de tracks (ejemplo bonds)
-sep("B. ESTRUCTURA DE TRACKS (examples_bonds)")
+# ------------------------------------------------- B. track structure (bonds example)
+sep("B. TRACK STRUCTURE (examples_bonds)")
 bdir = ROOT / "examples_bonds" / "tracks"
 bmovies = pd.read_csv(ROOT / "examples_bonds" / "movies.csv")
 print(bmovies.to_string(index=False))
@@ -54,21 +54,21 @@ for mid in bmovies.movie_id:
         kmin=("bonds", "min"),
         kmax=("bonds", "max"),
     )
-    print(f"\n{mid}: {len(df):,} puntos, {df.track_id.nunique()} tracks")
+    print(f"\n{mid}: {len(df):,} points, {df.track_id.nunique()} tracks")
     print(
-        f"  duracion tracks: med {tl.n.median():.0f} frames, q25 {tl.n.quantile(0.25):.0f}, q75 {tl.n.quantile(0.75):.0f}"
+        f"  track duration: median {tl.n.median():.0f} frames, q25 {tl.n.quantile(0.25):.0f}, q75 {tl.n.quantile(0.75):.0f}"
     )
-    print(f"  distribucion de bonds: {df.bonds.value_counts().sort_index().to_dict()}")
+    print(f"  bonds distribution: {df.bonds.value_counts().sort_index().to_dict()}")
     print(
-        f"  tracks que terminan en k=1 (salen): {(tl.kmin == 1).mean():.2f}; empiezan en k>1: {(tl.kmin > 1).mean():.2f}"
+        f"  tracks ending at k=1 (exit): {(tl.kmin == 1).mean():.2f}; starting at k>1: {(tl.kmin > 1).mean():.2f}"
     )
 
-# ------------------------------------------------- C. D(k): movilidad local vs numero de enlaces
-sep("C. DIFUSION LOCAL VS NUMERO DE ENLACES (D(k))")
+# ------------------------------------------------- C. D(k): local mobility vs number of bonds
+sep("C. LOCAL DIFFUSION VS NUMBER OF BONDS (D(k))")
 
 
 def local_D(df, lags=range(1, 8)):
-    """Estimador de D por posicion: pendiente de MSD por el origen sobre ventana de lags."""
+    """Per-position D estimator: MSD slope through the origin over a lag window."""
     out = []
     for tid, g in df.groupby("track_id", sort=False):
         g = g.sort_values("frame")
@@ -102,26 +102,26 @@ for mid in bmovies.movie_id:
     d = local_D(df)
     allD.append(d)
     med = d.groupby("bonds").D_local.median()
-    print(f"\n{mid}: D_local mediana por bonds:")
+    print(f"\n{mid}: D_local median per bonds:")
     print(med.to_string())
-    # relacion con 1/k
+    # relation with 1/k
     for k in sorted(med.index):
         print(
             f"  k={k}: D={med[k]:.3f}, D*k={med[k] * k:.3f}, D*k^2={med[k] * k * k:.3f}"
         )
 
 alld = pd.concat(allD, ignore_index=True)
-print("\nGLOBAL: D_local mediana por bonds (todos los movies de bonds):")
+print("\nGLOBAL: D_local median per bonds (all bonds movies):")
 g = alld.groupby("bonds").D_local.median()
 print(g.to_string())
 print("D*k:", (g * g.index).to_string())
 print("D*k^2:", (g * g.index**2).to_string())
 
-# ------------------------------------------------- D. cinetica: ocupacion de estados y eventos
-sep("D. CINETICA: ocupacion de bonds y tasas de evento (movies de bonds)")
+# ------------------------------------------------- D. kinetics: state occupancy and events
+sep("D. KINETICS: bonds occupancy and event rates (bonds movies)")
 for mid in bmovies.movie_id:
     df = pd.read_parquet(bdir / f"{mid}.parquet")
-    # eventos: cambios de bonds entre posiciones consecutivas de un track
+    # events: bond changes between consecutive positions of a track
     df = df.sort_values(["track_id", "frame"])
     df["prev_k"] = df.groupby("track_id").bonds.shift()
     ev = df[df.prev_k.notna()]
@@ -130,20 +130,20 @@ for mid in bmovies.movie_id:
     total_points = len(df)
     total_time = df.groupby("track_id").frame.apply(lambda s: s.max() - s.min()).sum()
     print(
-        f"{mid}: puntos={total_points:,}, tiempo_total={total_time:.0f} frames, "
-        f"ganancias={gain} ({gain / total_time:.4f}/frame), perdidas={loss} ({loss / total_time:.4f}/frame)"
+        f"{mid}: points={total_points:,}, total_time={total_time:.0f} frames, "
+        f"gains={gain} ({gain / total_time:.4f}/frame), losses={loss} ({loss / total_time:.4f}/frame)"
     )
     occ = df.bonds.value_counts(normalize=True).sort_index()
-    print("  ocupacion:", {int(k): round(v, 3) for k, v in occ.items()})
+    print("  occupancy:", {int(k): round(v, 3) for k, v in occ.items()})
 
-# ------------------------------------------------- E. ruido: condicion high vs standard
-sep("E. RUIDO: movies con noise=high vs standard (data)")
+# ------------------------------------------------- E. noise: high vs standard condition
+sep("E. NOISE: movies with noise=high vs standard (data)")
 noise_map = cond.set_index("condition_id").noise
 dm["noise"] = dm.condition_id.map(noise_map)
 sample = dm[dm.noise == "high"].movie_id.tolist()
-print("movies high-noise:", sample)
+print("high-noise movies:", sample)
 if sample:
     mid = sample[0]
     df = pd.read_parquet(ROOT / "data" / "tracks" / f"{mid}.parquet")
-    print(f"{mid}: {len(df):,} puntos, {df.track_id.nunique()} tracks")
+    print(f"{mid}: {len(df):,} points, {df.track_id.nunique()} tracks")
     print(df.head(4).to_string())

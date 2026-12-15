@@ -1,5 +1,5 @@
-"""Pipeline baseline 2.11: (1) clasificar bonds desde movilidad local; (2) estimar cinetica.
-Validacion: bonds contra examples_bonds; cinetica contra examples_kinetics (mismas condiciones)."""
+"""2.11 baseline pipeline: (1) classify bonds from local mobility; (2) estimate kinetics.
+Validation: bonds against examples_bonds; kinetics against examples_kinetics (same conditions)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ sep = lambda t: print(f"\n{'=' * 70}\n{t}\n{'=' * 70}")
 
 
 def local_D(df, lags=range(1, 8), win=9):
-    """D por posicion (pendiente MSD por el origen) + mediana movil por track."""
+    """D per position (MSD slope through the origin) + rolling median per track."""
     out = []
     for tid, g in df.groupby("track_id", sort=False):
         g = g.sort_values("frame")
@@ -50,7 +50,7 @@ def local_D(df, lags=range(1, 8), win=9):
 
 
 def fit_Dk(medians: pd.Series):
-    """Ajusta log D = a - b log k sobre medianas D(k)."""
+    """Fit log D = a - b log k over D(k) medians."""
     ks = medians.index.to_numpy(float)
     y = np.log(medians.to_numpy(float))
     b, a = np.polyfit(np.log(ks), y, 1)
@@ -58,12 +58,12 @@ def fit_Dk(medians: pd.Series):
 
 
 def predict_bonds(d: pd.DataFrame, a: float, alpha: float, N: int) -> pd.DataFrame:
-    """k predicho por posicion desde D_smooth, con filtro mediano sobre k."""
+    """k predicted per position from D_smooth, with a median filter on k."""
     d = d.copy()
     with np.errstate(divide="ignore", invalid="ignore"):
         k = np.exp((a - np.log(np.clip(d.D_smooth, 1e-4, None))) / alpha)
     d["k_pred"] = np.clip(np.round(k), 1, N)
-    # filtro mediano sobre k por track (ventana 7)
+    # median filter on k per track (window 7)
     d["k_smooth"] = (
         d.groupby("track_id")
         .k_pred.transform(lambda s: s.rolling(7, center=True, min_periods=1).median())
@@ -72,8 +72,8 @@ def predict_bonds(d: pd.DataFrame, a: float, alpha: float, N: int) -> pd.DataFra
     return d
 
 
-# ------------------------------------------------- 1. aprender D(k) de los examples_bonds
-sep("1. FORMA D(k) aprendida de examples_bonds")
+# ------------------------------------------------- 1. learn D(k) from examples_bonds
+sep("1. D(k) SHAPE learned from examples_bonds")
 bdir = ROOT / "examples_bonds" / "tracks"
 bmovies = pd.read_csv(ROOT / "examples_bonds" / "movies.csv")
 med_by_k = []
@@ -86,24 +86,24 @@ a, alpha = fit_Dk(glob)
 print(
     f"D(k) = exp({a:.3f}) * k^(-{alpha:.3f})  =>  A={np.exp(a):.3f} um2/s, alpha={alpha:.3f}"
 )
-print("medianas aprendidas:", {int(k): round(v, 3) for k, v in glob.items()})
+print("learned medians:", {int(k): round(v, 3) for k, v in glob.items()})
 
-# ------------------------------------------------- 2. validar clasificador de bonds
-sep("2. VALIDACION DEL CLASIFICADOR DE BONDS (vs verdad)")
+# ------------------------------------------------- 2. validate bonds classifier
+sep("2. BONDS CLASSIFIER VALIDATION (vs truth)")
 for mid in bmovies.movie_id:
     df = pd.read_parquet(bdir / f"{mid}.parquet")
     d = local_D(df)
     p = predict_bonds(d, a, alpha, N=6)
     exact = (p.k_smooth == p.bonds).mean()
     mae = (p.k_smooth - p.bonds).abs().mean()
-    # tambien sin suavizado, para ver el efecto del filtro
+    # also without smoothing, to see the filter effect
     exact_raw = (p.k_pred.round() == p.bonds).mean()
     print(
-        f"{mid}: exacto (suavizado)={exact:.3f}, MAE={mae:.3f} | exacto (crudo)={exact_raw:.3f}"
+        f"{mid}: exact (smoothed)={exact:.3f}, MAE={mae:.3f} | exact (raw)={exact_raw:.3f}"
     )
 
-# ------------------------------------------------- 3. validar estimacion de cinetica
-sep("3. VALIDACION DE CINETICA (vs verdad, movies de examples_kinetics)")
+# ------------------------------------------------- 3. validate kinetics estimation
+sep("3. KINETICS VALIDATION (vs truth, examples_kinetics movies)")
 kdir = ROOT / "examples_kinetics" / "tracks"
 kmovies = pd.read_csv(ROOT / "examples_kinetics" / "movies.csv")
 truth = pd.read_csv(ROOT / "examples_kinetics" / "kinetics.csv").set_index("movie_id")
@@ -128,18 +128,18 @@ for mid in kmovies.movie_id:
     D_anchor_est = d.loc[d.k_smooth == 1, "D_smooth"].median()
     t = truth.loc[mid]
     print(
-        f"\n{mid} (condicion {kmovies.set_index('movie_id').loc[mid, 'condition_id']}, dt={dt}):"
+        f"\n{mid} (condition {kmovies.set_index('movie_id').loc[mid, 'condition_id']}, dt={dt}):"
     )
     print(
-        f"  kon:      vero={t.kon:.4f}  est={kon_est:.4f}  err_log10={abs(np.log10((kon_est + 1e-4) / (t.kon + 1e-4))):.3f}"
+        f"  kon:      true={t.kon:.4f}  est={kon_est:.4f}  err_log10={abs(np.log10((kon_est + 1e-4) / (t.kon + 1e-4))):.3f}"
     )
     print(
-        f"  koff+kdig: vero={t.koff + t.kdig:.4f}  est={koff_kdig_est:.4f}  err_log10={abs(np.log10((koff_kdig_est + 1e-4) / (t.koff + t.kdig + 1e-4))):.3f}"
+        f"  koff+kdig: true={t.koff + t.kdig:.4f}  est={koff_kdig_est:.4f}  err_log10={abs(np.log10((koff_kdig_est + 1e-4) / (t.koff + t.kdig + 1e-4))):.3f}"
     )
-    print(f"    (koff vero={t.koff:.4f}, kdig vero={t.kdig:.4f})")
+    print(f"    (koff true={t.koff:.4f}, kdig true={t.kdig:.4f})")
     print(
-        f"  D_anchor: vero={t.D_anchor:.3f}  est={D_anchor_est:.3f}  err_log10={abs(np.log10((D_anchor_est + 1e-3) / (t.D_anchor + 1e-3))):.3f}"
+        f"  D_anchor: true={t.D_anchor:.3f}  est={D_anchor_est:.3f}  err_log10={abs(np.log10((D_anchor_est + 1e-3) / (t.D_anchor + 1e-3))):.3f}"
     )
     print(
-        f"  mean_k={mean_k:.2f}, ganancias/frame={gains / total_frames:.4f}, perdidas/frame={losses / total_frames:.4f}"
+        f"  mean_k={mean_k:.2f}, gains/frame={gains / total_frames:.4f}, losses/frame={losses / total_frames:.4f}"
     )
