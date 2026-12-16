@@ -10,17 +10,8 @@ These are the "window features" (rolling statistics) used by the baselines; the
 sequence model's temporal window is introduced in Phase 2 (LSTM).
 """
 
-from pathlib import Path
-
 import numpy as np
 import polars as pl
-
-PUBLIC = (
-    Path(__file__).resolve().parents[2]
-    / "data"
-    / "Phage_tracking_kinetics_hackaton"
-    / "public"
-)
 
 LAGS = (1, 2)
 SMOOTH_WIN = 9

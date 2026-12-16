@@ -4,6 +4,7 @@ Used to validate that the submission pipeline (bonds/<movie_id>.csv format and
 params_*.csv) is compatible with the official score, before training anything.
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +12,12 @@ from pathlib import Path
 import polars as pl
 
 ROOT = Path(__file__).resolve().parents[2]
-PUBLIC = ROOT / "data" / "Phage_tracking_kinetics_hackaton" / "public"
+# P1_DATOS env var (Mogon convention) wins; otherwise the repo's data/ folder.
+PUBLIC = Path(
+    os.environ.get(
+        "P1_DATOS", str(ROOT / "data" / "Phage_tracking_kinetics_hackaton" / "public")
+    )
+)
 SCORE = PUBLIC / "score.py"
 OUT = ROOT / "outputs" / "lstm"
 

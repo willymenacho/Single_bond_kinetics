@@ -5,15 +5,23 @@ x_um, y_um (and bonds only in examples_bonds). Splits are the public/ folders:
 data, test, examples_bonds, examples_kinetics.
 """
 
+import os
 from pathlib import Path
 
 import polars as pl
 
-PUBLIC = (
-    Path(__file__).resolve().parents[2]
-    / "data"
-    / "Phage_tracking_kinetics_hackaton"
-    / "public"
+# Data root (the public/ folder). P1_DATOS env var (Mogon convention, see
+# v0_hmm/mogon/p1.sbatch) wins; otherwise the repo's data/ folder.
+PUBLIC = Path(
+    os.environ.get(
+        "P1_DATOS",
+        str(
+            Path(__file__).resolve().parents[2]
+            / "data"
+            / "Phage_tracking_kinetics_hackaton"
+            / "public"
+        ),
+    )
 )
 
 # Columns every track movie must have (bonds is optional, only examples_bonds).
