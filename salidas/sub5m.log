@@ -1,0 +1,32 @@
+8PXAOX: vueltas 63 conv=True 99.3 s  kon_c=0.01462  koff_kdig=0.01347  D_anchor=0.4571  off=0.1703  sigma_D=0.177
+BWPU3Z: vueltas 17 conv=True 28.9 s  kon_c=0.0075  koff_kdig=0.003078  D_anchor=0.3847  off=0.1388  sigma_D=0.1663
+9HV39E: vueltas 25 conv=True 40.2 s  kon_c=0.007992  koff_kdig=0.009655  D_anchor=0.4994  off=0.3075  sigma_D=0.1743
+SAUJ7P: vueltas 85 conv=True 123.3 s  kon_c=0.01369  koff_kdig=0.01718  D_anchor=0.5307  off=0.2428  sigma_D=0.1721
+FZKVZK: vueltas 17 conv=True 35.8 s  kon_c=0.006189  koff_kdig=0.003848  D_anchor=0.509  off=0.1706  sigma_D=0.2066
+X6BIQ3: vueltas 15 conv=True 28.3 s  kon_c=0.006686  koff_kdig=0.009116  D_anchor=0.312  off=0.1352  sigma_D=0.1844
+
+=== BONDS con dt = 5 s (verdad submuestreada) ===
+8PXAOX: exacto 0.3972  MAE 0.7377  (69753 filas)
+BWPU3Z: exacto 0.4432  MAE 0.6262  (79739 filas)
+9HV39E: exacto 0.4434  MAE 0.6613  (72272 filas)
+GLOBAL: exacto 0.4288  MAE 0.6727
+
+=== CONSTANTES con dt = 5 s (factores de calibracion de dt = 1 s) ===
+factores de /home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/salidas/v3/resumen_v2.json
+pelicula parametro  verdad  crudo  calibrado  err_crudo  err_calibrado
+  SAUJ7P       kon  0.0169 0.0137     0.0160     0.0905         0.0231
+  SAUJ7P koff+kdig  0.0205 0.0172     0.0190     0.0758         0.0329
+  SAUJ7P  D_anchor  0.6676 0.5307     0.6457     0.0995         0.0144
+  FZKVZK       kon  0.0065 0.0062     0.0072     0.0198         0.0471
+  FZKVZK koff+kdig  0.0038 0.0038     0.0042     0.0047         0.0468
+  FZKVZK  D_anchor  0.6075 0.5090     0.6193     0.0767         0.0083
+  X6BIQ3       kon  0.0082 0.0067     0.0078     0.0886         0.0217
+  X6BIQ3 koff+kdig  0.0106 0.0091     0.0101     0.0639         0.0212
+  X6BIQ3  D_anchor  0.4013 0.3120     0.3796     0.1090         0.0241
+
+error medio |log10| por parametro:
+           err_crudo  err_calibrado
+parametro                          
+D_anchor      0.0951         0.0156
+koff+kdig     0.0481         0.0336
+kon           0.0663         0.0306

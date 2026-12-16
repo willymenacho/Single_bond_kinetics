@@ -1,0 +1,194 @@
+
+======================================================================
+1. FORMA D(k) aprendida de examples_bonds
+======================================================================
+D(k) = exp(-1.164) * k^(-0.822)  =>  A=0.312 um2/s, alpha=0.822
+medianas aprendidas: {1: 0.296, 2: 0.186, 3: 0.133, 4: 0.101, 5: 0.083, 6: 0.068}
+
+======================================================================
+2. VALIDACION DEL CLASIFICADOR DE BONDS (vs verdad)
+======================================================================
+8PXAOX: exacto (suavizado)=0.202, MAE=1.462 | exacto (crudo)=0.199
+BWPU3Z: exacto (suavizado)=0.219, MAE=1.359 | exacto (crudo)=0.216
+9HV39E: exacto (suavizado)=0.236, MAE=1.336 | exacto (crudo)=0.233
+
+======================================================================
+3. VALIDACION DE CINETICA (vs verdad, movies de examples_kinetics)
+======================================================================
+
+SAUJ7P (condicion C09, dt=1.0):
+  kon:      vero=0.0169  est=0.0234  err_log10=0.140
+  koff+kdig: vero=0.0205  est=0.0272  err_log10=0.122
+    (koff vero=0.0093, kdig vero=0.0112)
+  D_anchor: vero=0.668  est=0.350  err_log10=0.280
+  mean_k=2.68, ganancias/frame=0.0775, perdidas/frame=0.0728
+
+FZKVZK (condicion C12, dt=1.0):
+  kon:      vero=0.0065  est=0.0308  err_log10=0.672
+  koff+kdig: vero=0.0038  est=0.0240  err_log10=0.791
+    (koff vero=0.0038, kdig vero=0.0000)
+  D_anchor: vero=0.608  est=0.320  err_log10=0.278
+  mean_k=3.38, ganancias/frame=0.0808, perdidas/frame=0.0813
+
+X6BIQ3 (condicion C06, dt=1.0):
+  kon:      vero=0.0082  est=0.0351  err_log10=0.626
+  koff+kdig: vero=0.0106  est=0.0198  err_log10=0.270
+    (koff vero=0.0028, kdig vero=0.0077)
+  D_anchor: vero=0.401  est=0.315  err_log10=0.105
+  mean_k=3.79, ganancias/frame=0.0777, perdidas/frame=0.0749
+
+======================================================================
+4. ESTIMACION DE CINETICA EN data/ y test/ (movies.csv)
+======================================================================
+[data 1/75] DV6T6B N=6 kon=0.0380 koff+kdig=0.0212 D_anchor=0.309
+[data 2/75] JRFP8K N=6 kon=0.0401 koff+kdig=0.0201 D_anchor=0.302
+[data 3/75] BL6I0A N=6 kon=0.0281 koff+kdig=0.0269 D_anchor=0.330
+[data 4/75] 8OCMTT N=6 kon=0.0318 koff+kdig=0.0239 D_anchor=0.313
+[data 5/75] T1Z046 N=6 kon=0.0232 koff+kdig=0.0272 D_anchor=0.348
+[data 6/75] JIJHW7 N=18 kon=0.0084 koff+kdig=0.0254 D_anchor=0.328
+[data 7/75] I7XNRZ N=18 kon=0.0093 koff+kdig=0.0222 D_anchor=0.305
+[data 8/75] PXS1LE N=18 kon=0.0110 koff+kdig=0.0195 D_anchor=0.303
+[data 9/75] XT07RS N=18 kon=0.0103 koff+kdig=0.0206 D_anchor=0.308
+[data 10/75] CZU2XZ N=18 kon=0.0122 koff+kdig=0.0172 D_anchor=0.305
+[data 11/75] JJR17E N=6 kon=0.1991 koff+kdig=0.0954 D_anchor=0.300
+[data 12/75] XMOURZ N=6 kon=0.1796 koff+kdig=0.1071 D_anchor=0.307
+[data 13/75] CHWM5M N=6 kon=0.1283 koff+kdig=0.1242 D_anchor=0.336
+[data 14/75] L7GDB1 N=6 kon=0.1767 koff+kdig=0.0941 D_anchor=0.311
+[data 15/75] Z4BMYY N=6 kon=0.1747 koff+kdig=0.1039 D_anchor=0.311
+[data 16/75] 92DMRD N=6 kon=0.0357 koff+kdig=0.0212 D_anchor=0.314
+[data 17/75] IR0NW1 N=6 kon=0.0241 koff+kdig=0.0284 D_anchor=0.341
+[data 18/75] UXZBGD N=6 kon=0.0362 koff+kdig=0.0216 D_anchor=0.311
+[data 19/75] MN6O4D N=6 kon=0.0208 koff+kdig=0.0282 D_anchor=0.354
+[data 20/75] 8UY7RY N=6 kon=0.0199 koff+kdig=0.0279 D_anchor=0.360
+[data 21/75] 79CHLZ N=6 kon=0.0557 koff+kdig=0.0153 D_anchor=0.272
+[data 22/75] O4Z2ZH N=6 kon=0.0478 koff+kdig=0.0170 D_anchor=0.279
+[data 23/75] BA4UGK N=6 kon=0.0582 koff+kdig=0.0127 D_anchor=0.272
+[data 24/75] ER9V5S N=6 kon=0.0550 koff+kdig=0.0155 D_anchor=0.273
+[data 25/75] OJQYV0 N=6 kon=0.0381 koff+kdig=0.0237 D_anchor=0.296
+[data 26/75] 3TWR9A N=6 kon=0.0321 koff+kdig=0.0222 D_anchor=0.316
+[data 27/75] JO4AFF N=6 kon=0.0367 koff+kdig=0.0208 D_anchor=0.308
+[data 28/75] IP839G N=6 kon=0.0230 koff+kdig=0.0275 D_anchor=0.346
+[data 29/75] P54267 N=6 kon=0.0212 koff+kdig=0.0290 D_anchor=0.356
+[data 30/75] D9IXT9 N=6 kon=0.0289 koff+kdig=0.0256 D_anchor=0.323
+[data 31/75] 656J9A N=6 kon=0.0393 koff+kdig=0.0197 D_anchor=0.301
+[data 32/75] DMLCIP N=6 kon=0.0345 koff+kdig=0.0229 D_anchor=0.308
+[data 33/75] XNIIXP N=6 kon=0.0352 koff+kdig=0.0241 D_anchor=0.306
+[data 34/75] C4DPIU N=6 kon=0.0236 koff+kdig=0.0285 D_anchor=0.341
+[data 35/75] BKCYBY N=6 kon=0.0430 koff+kdig=0.0178 D_anchor=0.292
+[data 36/75] 6W6JEF N=6 kon=0.0201 koff+kdig=0.0255 D_anchor=0.374
+[data 37/75] FF0XJA N=6 kon=0.0218 koff+kdig=0.0246 D_anchor=0.362
+[data 38/75] SRBA80 N=6 kon=0.0148 koff+kdig=0.0236 D_anchor=0.417
+[data 39/75] 6XUEVO N=6 kon=0.0239 koff+kdig=0.0240 D_anchor=0.355
+[data 40/75] PNW15U N=6 kon=0.0187 koff+kdig=0.0243 D_anchor=0.384
+[data 41/75] Q6V7VL N=6 kon=0.0242 koff+kdig=0.0258 D_anchor=0.342
+[data 42/75] HLGDDN N=6 kon=0.0272 koff+kdig=0.0262 D_anchor=0.325
+[data 43/75] EUD6QB N=6 kon=0.0375 koff+kdig=0.0196 D_anchor=0.302
+[data 44/75] 8U0N1K N=6 kon=0.0385 koff+kdig=0.0205 D_anchor=0.305
+[data 45/75] 88MJZE N=6 kon=0.0396 koff+kdig=0.0201 D_anchor=0.300
+[data 46/75] SAKSQU N=6 kon=0.0085 koff+kdig=0.0041 D_anchor=0.300
+[data 47/75] UBFRAA N=6 kon=0.0090 koff+kdig=0.0039 D_anchor=0.303
+[data 48/75] 41BYJD N=6 kon=0.0062 koff+kdig=0.0050 D_anchor=0.324
+[data 49/75] Z94R8U N=6 kon=0.0074 koff+kdig=0.0050 D_anchor=0.301
+[data 50/75] 6HPY7T N=6 kon=0.0077 koff+kdig=0.0044 D_anchor=0.302
+[data 51/75] HD3IF3 N=6 kon=0.0333 koff+kdig=0.0240 D_anchor=0.310
+[data 52/75] H96AER N=6 kon=0.0385 koff+kdig=0.0184 D_anchor=0.310
+[data 53/75] QOEI1F N=6 kon=0.0353 koff+kdig=0.0193 D_anchor=0.317
+[data 54/75] P1RW7A N=6 kon=0.0339 koff+kdig=0.0212 D_anchor=0.315
+[data 55/75] ZXGGYM N=6 kon=0.0364 koff+kdig=0.0196 D_anchor=0.313
+[data 56/75] M5LGSS N=6 kon=0.0205 koff+kdig=0.0290 D_anchor=0.357
+[data 57/75] 4FLTLF N=6 kon=0.0265 koff+kdig=0.0267 D_anchor=0.331
+[data 58/75] NDFGIF N=6 kon=0.0217 koff+kdig=0.0272 D_anchor=0.351
+[data 59/75] NB4VV4 N=6 kon=0.0254 koff+kdig=0.0270 D_anchor=0.336
+[data 60/75] J80DDB N=6 kon=0.0366 koff+kdig=0.0198 D_anchor=0.308
+[data 61/75] NLY569 N=18 kon=0.0106 koff+kdig=0.0211 D_anchor=0.306
+[data 62/75] VGAH99 N=18 kon=0.0099 koff+kdig=0.0202 D_anchor=0.313
+[data 63/75] 6UMNUW N=18 kon=0.0099 koff+kdig=0.0209 D_anchor=0.319
+[data 64/75] A13PBQ N=18 kon=0.0093 koff+kdig=0.0231 D_anchor=0.316
+[data 65/75] ZHC6P8 N=18 kon=0.0070 koff+kdig=0.0260 D_anchor=0.347
+[data 66/75] YGN2VK N=6 kon=0.0283 koff+kdig=0.0258 D_anchor=0.328
+[data 67/75] KNR7QH N=6 kon=0.0254 koff+kdig=0.0270 D_anchor=0.339
+[data 68/75] KE5O0B N=6 kon=0.0219 koff+kdig=0.0274 D_anchor=0.353
+[data 69/75] 7ZGPPG N=6 kon=0.0232 koff+kdig=0.0257 D_anchor=0.351
+[data 70/75] UVLAJS N=6 kon=0.0187 koff+kdig=0.0270 D_anchor=0.375
+[data 71/75] NPGKYA N=6 kon=0.0320 koff+kdig=0.0236 D_anchor=0.318
+[data 72/75] PQMLZU N=6 kon=0.0319 koff+kdig=0.0229 D_anchor=0.325
+[data 73/75] KMBXUN N=6 kon=0.0316 koff+kdig=0.0228 D_anchor=0.321
+[data 74/75] OPSDA2 N=6 kon=0.0231 koff+kdig=0.0279 D_anchor=0.352
+[data 75/75] RFT9I4 N=6 kon=0.0228 koff+kdig=0.0274 D_anchor=0.363
+-> /home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/outputs/kinetics_est_data.csv
+[test 1/75] 3PUZ2I N=6 kon=0.0239 koff+kdig=0.0242 D_anchor=0.352
+[test 2/75] MNDTDJ N=6 kon=0.0347 koff+kdig=0.0259 D_anchor=0.303
+[test 3/75] 7WTZRV N=6 kon=0.0467 koff+kdig=0.0141 D_anchor=0.303
+[test 4/75] O8V6S8 N=6 kon=0.0282 koff+kdig=0.0239 D_anchor=0.336
+[test 5/75] TORPUB N=6 kon=0.0316 koff+kdig=0.0236 D_anchor=0.322
+[test 6/75] Q55847 N=6 kon=0.0378 koff+kdig=0.0199 D_anchor=0.301
+[test 7/75] 6VZEFM N=6 kon=0.0059 koff+kdig=0.0051 D_anchor=0.330
+[test 8/75] MDOC8S N=6 kon=0.0422 koff+kdig=0.0218 D_anchor=0.289
+[test 9/75] VVPXM0 N=6 kon=0.0277 koff+kdig=0.0261 D_anchor=0.329
+[test 10/75] LU9ZWL N=6 kon=0.0257 koff+kdig=0.0265 D_anchor=0.345
+[test 11/75] BIGP6J N=6 kon=0.0218 koff+kdig=0.0295 D_anchor=0.354
+[test 12/75] Q6VS8Y N=6 kon=0.0307 koff+kdig=0.0220 D_anchor=0.327
+[test 13/75] WMLDLE N=6 kon=0.0215 koff+kdig=0.0295 D_anchor=0.353
+[test 14/75] J6CW1P N=6 kon=0.1466 koff+kdig=0.1218 D_anchor=0.322
+[test 15/75] YNOFL6 N=6 kon=0.0316 koff+kdig=0.0214 D_anchor=0.329
+[test 16/75] A7T7F2 N=6 kon=0.0269 koff+kdig=0.0262 D_anchor=0.331
+[test 17/75] D3B2AW N=6 kon=0.0295 koff+kdig=0.0246 D_anchor=0.319
+[test 18/75] VDKRNX N=6 kon=0.0254 koff+kdig=0.0277 D_anchor=0.335
+[test 19/75] 16GTKS N=6 kon=0.0258 koff+kdig=0.0266 D_anchor=0.332
+[test 20/75] 0JB1UI N=6 kon=0.0183 koff+kdig=0.0275 D_anchor=0.371
+[test 21/75] WUX0GU N=6 kon=0.0262 koff+kdig=0.0272 D_anchor=0.340
+[test 22/75] 1MFN9H N=6 kon=0.0442 koff+kdig=0.0151 D_anchor=0.302
+[test 23/75] 76INFX N=6 kon=0.0376 koff+kdig=0.0204 D_anchor=0.310
+[test 24/75] A4AWE7 N=6 kon=0.0322 koff+kdig=0.0241 D_anchor=0.315
+[test 25/75] MCUVVX N=6 kon=0.0338 koff+kdig=0.0220 D_anchor=0.314
+[test 26/75] JXAN2T N=6 kon=0.0246 koff+kdig=0.0287 D_anchor=0.337
+[test 27/75] 40HNOH N=6 kon=0.0374 koff+kdig=0.0221 D_anchor=0.307
+[test 28/75] 5OD4LO N=6 kon=0.0077 koff+kdig=0.0046 D_anchor=0.299
+[test 29/75] 0Y0W7E N=6 kon=0.1624 koff+kdig=0.1149 D_anchor=0.318
+[test 30/75] MTKF9R N=6 kon=0.0207 koff+kdig=0.0278 D_anchor=0.355
+[test 31/75] H8PYVF N=6 kon=0.0214 koff+kdig=0.0286 D_anchor=0.358
+[test 32/75] S9DRBN N=6 kon=0.0230 koff+kdig=0.0256 D_anchor=0.355
+[test 33/75] WUE4OB N=6 kon=0.0159 koff+kdig=0.0245 D_anchor=0.395
+[test 34/75] SBGQ5P N=6 kon=0.0244 koff+kdig=0.0243 D_anchor=0.348
+[test 35/75] FG41VR N=6 kon=0.0355 koff+kdig=0.0222 D_anchor=0.315
+[test 36/75] Z43JAC N=6 kon=0.0400 koff+kdig=0.0185 D_anchor=0.310
+[test 37/75] 4IC1ME N=6 kon=0.0342 koff+kdig=0.0225 D_anchor=0.308
+[test 38/75] 5V9OPF N=6 kon=0.0209 koff+kdig=0.0283 D_anchor=0.349
+[test 39/75] 3SB5WZ N=6 kon=0.1354 koff+kdig=0.1354 D_anchor=0.324
+[test 40/75] 7TU8DK N=6 kon=0.0435 koff+kdig=0.0154 D_anchor=0.308
+[test 41/75] X3Q3ZD N=6 kon=0.0225 koff+kdig=0.0265 D_anchor=0.354
+[test 42/75] 1S8KLB N=6 kon=0.0556 koff+kdig=0.0134 D_anchor=0.272
+[test 43/75] 5NQ9ZN N=6 kon=0.0402 koff+kdig=0.0172 D_anchor=0.311
+[test 44/75] HHW5OY N=6 kon=0.0081 koff+kdig=0.0044 D_anchor=0.304
+[test 45/75] WHRM61 N=6 kon=0.1621 koff+kdig=0.1103 D_anchor=0.317
+[test 46/75] 7LXU2J N=6 kon=0.0266 koff+kdig=0.0243 D_anchor=0.340
+[test 47/75] KT0K27 N=6 kon=0.0194 koff+kdig=0.0274 D_anchor=0.370
+[test 48/75] 7QIRXC N=6 kon=0.0292 koff+kdig=0.0256 D_anchor=0.326
+[test 49/75] S2UO78 N=6 kon=0.0343 koff+kdig=0.0193 D_anchor=0.317
+[test 50/75] AENFW4 N=6 kon=0.0272 koff+kdig=0.0248 D_anchor=0.334
+[test 51/75] 3JB9O5 N=6 kon=0.0324 koff+kdig=0.0237 D_anchor=0.317
+[test 52/75] 276F6K N=6 kon=0.0282 koff+kdig=0.0235 D_anchor=0.328
+[test 53/75] J28LBI N=6 kon=0.0139 koff+kdig=0.0209 D_anchor=0.441
+[test 54/75] EXPC4L N=6 kon=0.0395 koff+kdig=0.0203 D_anchor=0.305
+[test 55/75] GV11JZ N=6 kon=0.0273 koff+kdig=0.0247 D_anchor=0.339
+[test 56/75] 7I96HV N=6 kon=0.0081 koff+kdig=0.0042 D_anchor=0.302
+[test 57/75] UXUZ71 N=6 kon=0.0385 koff+kdig=0.0201 D_anchor=0.310
+[test 58/75] KC844L N=6 kon=0.0281 koff+kdig=0.0239 D_anchor=0.329
+[test 59/75] D3AN1V N=6 kon=0.0345 koff+kdig=0.0224 D_anchor=0.313
+[test 60/75] KIR7E5 N=6 kon=0.0267 koff+kdig=0.0245 D_anchor=0.336
+[test 61/75] 76I9VS N=6 kon=0.0271 koff+kdig=0.0247 D_anchor=0.339
+[test 62/75] MX3BRW N=6 kon=0.0449 koff+kdig=0.0178 D_anchor=0.293
+[test 63/75] 3MPV1F N=6 kon=0.0350 koff+kdig=0.0247 D_anchor=0.300
+[test 64/75] GE9PBE N=6 kon=0.0363 koff+kdig=0.0218 D_anchor=0.304
+[test 65/75] KPO57A N=6 kon=0.0313 koff+kdig=0.0233 D_anchor=0.320
+[test 66/75] 7UAEG4 N=6 kon=0.1015 koff+kdig=0.1417 D_anchor=0.356
+[test 67/75] JBIFLD N=6 kon=0.0304 koff+kdig=0.0268 D_anchor=0.319
+[test 68/75] IK2GWQ N=6 kon=0.0286 koff+kdig=0.0252 D_anchor=0.315
+[test 69/75] 2S5A6E N=6 kon=0.0251 koff+kdig=0.0252 D_anchor=0.344
+[test 70/75] KBNC6Y N=6 kon=0.0318 koff+kdig=0.0252 D_anchor=0.323
+[test 71/75] UA9KNA N=6 kon=0.0300 koff+kdig=0.0230 D_anchor=0.325
+[test 72/75] CE0VRB N=6 kon=0.0310 koff+kdig=0.0231 D_anchor=0.329
+[test 73/75] PK0NP6 N=6 kon=0.0240 koff+kdig=0.0284 D_anchor=0.341
+[test 74/75] TH628Y N=6 kon=0.0405 koff+kdig=0.0218 D_anchor=0.294
+[test 75/75] KTEDM3 N=6 kon=0.0074 koff+kdig=0.0043 D_anchor=0.308
+-> /home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/outputs/kinetics_est_test.csv

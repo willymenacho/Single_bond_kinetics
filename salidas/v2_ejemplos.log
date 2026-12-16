@@ -1,0 +1,14 @@
+6 peliculas, 6 procesos -> /home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/salidas/v2
+[1/6] X6BIQ3 N=6 dt=1.0 vueltas=13 conv=True 140.5 s  D=0.326 kon_c=0.00716 koff+kdig=0.00956 off=0.0209 sigma_D=0.167
+[2/6] FZKVZK N=6 dt=1.0 vueltas=15 conv=True 156.9 s  D=0.520 kon_c=0.00566 koff+kdig=0.00364 off=0.0202 sigma_D=0.166
+[3/6] BWPU3Z N=6 dt=1.0 vueltas=19 conv=True 180.5 s  D=0.389 kon_c=0.00700 koff+kdig=0.00287 off=0.0236 sigma_D=0.157
+[4/6] 9HV39E N=6 dt=1.0 vueltas=21 conv=True 204.7 s  D=0.535 kon_c=0.00870 koff+kdig=0.01025 off=0.0402 sigma_D=0.155
+[5/6] 8PXAOX N=6 dt=1.0 vueltas=33 conv=True 245.2 s  D=0.443 kon_c=0.01420 koff+kdig=0.01345 off=0.0381 sigma_D=0.174
+[6/6] SAUJ7P N=6 dt=1.0 vueltas=39 conv=True 264.5 s  D=0.530 kon_c=0.01355 koff+kdig=0.01726 off=0.0436 sigma_D=0.155
+total 265 s, 0 fallos
+pared 266.01 s
+bonds [moda] exacto 0.5483  MAE 0.4913 [{'movie_id': '8PXAOX', 'share_exact': 0.4936, 'mean_abs_err': 0.5711}, {'movie_id': '9HV39E', 'share_exact': 0.5678, 'mean_abs_err': 0.4697}, {'movie_id': 'BWPU3Z', 'share_exact': 0.5785, 'mean_abs_err': 0.441}]
+bonds [mediana] exacto 0.5504  MAE 0.4874 [{'movie_id': '8PXAOX', 'share_exact': 0.4974, 'mean_abs_err': 0.5641}, {'movie_id': '9HV39E', 'share_exact': 0.5707, 'mean_abs_err': 0.4649}, {'movie_id': 'BWPU3Z', 'share_exact': 0.5782, 'mean_abs_err': 0.4407}]
+factores verdad/estimado: {'kon': 1.179, 'suma': 1.111, 'D': 1.219}
+params v2 optimista: {'kon': 0.0237, 'koff': 0.1024, 'kdig': 0.0267, 'D_anchor': 0.0182}
+params v2 estricto: {'kon': 0.0237, 'koff': 0.2929, 'kdig': 0.5493, 'D_anchor': 0.0182}

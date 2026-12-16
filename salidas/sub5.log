@@ -1,0 +1,31 @@
+8PXAOX: vueltas 61 conv=True 122.6 s  kon_c=0.01307  koff_kdig=0.01246  D_anchor=0.443  off=0.1985  sigma_D=0.1783
+BWPU3Z: vueltas 25 conv=True 70.6 s  kon_c=0.007358  koff_kdig=0.003071  D_anchor=0.3772  off=0.1513  sigma_D=0.169
+9HV39E: vueltas 37 conv=True 95.6 s  kon_c=0.007629  koff_kdig=0.009349  D_anchor=0.4963  off=0.3188  sigma_D=0.1741
+SAUJ7P: vueltas 79 conv=True 144.2 s  kon_c=0.01218  koff_kdig=0.01594  D_anchor=0.5145  off=0.2784  sigma_D=0.1728
+FZKVZK: vueltas 19 conv=True 40.5 s  kon_c=0.006103  koff_kdig=0.003846  D_anchor=0.5004  off=0.1847  sigma_D=0.2088
+X6BIQ3: vueltas 33 conv=True 46.9 s  kon_c=0.006268  koff_kdig=0.008746  D_anchor=0.3095  off=0.1413  sigma_D=0.1828
+
+=== BONDS con dt = 5 s (verdad submuestreada) ===
+8PXAOX: exacto 0.3927  MAE 0.7487  (69753 filas)
+BWPU3Z: exacto 0.4429  MAE 0.6276  (79739 filas)
+9HV39E: exacto 0.4409  MAE 0.6652  (72272 filas)
+GLOBAL: exacto 0.4265  MAE 0.6780
+
+=== CONSTANTES con dt = 5 s (factores de calibracion de dt = 1 s) ===
+pelicula parametro  verdad  crudo  calibrado  err_crudo  err_calibrado
+  SAUJ7P       kon  0.0169 0.0122     0.0144     0.1409         0.0699
+  SAUJ7P koff+kdig  0.0205 0.0159     0.0177     0.1082         0.0628
+  SAUJ7P  D_anchor  0.6676 0.5145     0.6274     0.1129         0.0269
+  FZKVZK       kon  0.0065 0.0061     0.0072     0.0258         0.0447
+  FZKVZK koff+kdig  0.0038 0.0038     0.0043     0.0045         0.0490
+  FZKVZK  D_anchor  0.6075 0.5004     0.6102     0.0841         0.0019
+  X6BIQ3       kon  0.0082 0.0063     0.0074     0.1162         0.0457
+  X6BIQ3 koff+kdig  0.0106 0.0087     0.0097     0.0817         0.0366
+  X6BIQ3  D_anchor  0.4013 0.3095     0.3774     0.1125         0.0266
+
+error medio |log10| por parametro:
+           err_crudo  err_calibrado
+parametro                          
+D_anchor      0.1032         0.0185
+koff+kdig     0.0648         0.0495
+kon           0.0943         0.0534

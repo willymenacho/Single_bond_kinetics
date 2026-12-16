@@ -1,0 +1,72 @@
+8PXAOX: params v2  kon_c=0.0142  koff_kdig=0.01345  D_anchor=0.4435  off=0.03813  sigma_D=0.174
+8PXAOX: oraculo    kon_c=0.01778  koff_kdig=0.01471  D_anchor=0.4654  off=0.03467  sigma_D=0.1482
+BWPU3Z: params v2  kon_c=0.007004  koff_kdig=0.002869  D_anchor=0.3891  off=0.02365  sigma_D=0.1571
+BWPU3Z: oraculo    kon_c=0.007357  koff_kdig=0.002739  D_anchor=0.3949  off=0.02586  sigma_D=0.1528
+9HV39E: params v2  kon_c=0.008705  koff_kdig=0.01025  D_anchor=0.5352  off=0.0402  sigma_D=0.1551
+9HV39E: oraculo    kon_c=0.01043  koff_kdig=0.01107  D_anchor=0.5716  off=0.03976  sigma_D=0.1454
+
+=== A. METRICAS DE BONDS (mediana de la posterior) ===
+pelicula  v0_exacto  v2_exacto  orac_exacto  v0_MAE  v2_MAE  orac_MAE
+  8PXAOX     0.4354     0.4974       0.5086  0.6746  0.5641    0.5409
+  BWPU3Z     0.4683     0.5782       0.5862  0.6024  0.4407    0.4311
+  9HV39E     0.5380     0.5707       0.5803  0.5127  0.4649    0.4479
+  GLOBAL     0.4807     0.5504       0.5599  0.5958  0.4874    0.4711
+  v0    IC95 exacto [0.4706, 0.4918]  MAE [0.5779, 0.6125]
+  v2    IC95 exacto [0.5435, 0.5578]  MAE [0.4770, 0.4975]
+  orac  IC95 exacto [0.5532, 0.5660]  MAE [0.4629, 0.4798]
+  mejora v2 - v0 en exacto (pareada): 0.0696  IC95 [0.0590, 0.0795]
+  margen oraculo - v2 en exacto (pareado): 0.0094  IC95 [0.0066, 0.0117]
+
+=== B. MATRIZ DE CONFUSION v2 (filas = verdad, suma 1) ===
+k predicho       1      2      3      4      5      6
+k verdadero                                          
+1            0.725  0.264  0.011  0.000  0.000  0.000
+2            0.087  0.640  0.255  0.018  0.000  0.000
+3            0.002  0.196  0.599  0.195  0.007  0.000
+4            0.000  0.021  0.322  0.549  0.107  0.001
+5            0.000  0.001  0.072  0.445  0.449  0.033
+6            0.000  0.000  0.008  0.170  0.598  0.224
+     filas     v0     v2  oraculo  sesgo_v2
+kv                                         
+1    80291  0.768  0.725    0.674     0.287
+2   184348  0.649  0.640    0.595     0.204
+3   281920  0.528  0.599    0.587     0.009
+4   291334  0.426  0.549    0.588    -0.255
+5   198928  0.322  0.449    0.505    -0.560
+6    73178  0.207  0.224    0.276    -0.962
+
+=== D. LEY D(k): varianza por coordenada en pasos de 1 fotograma sin cambio de k ===
+    obs = media(r2)/2 ; modelo = 2 D E[e] dt / k + off, con los parametros del ORACULO
+pelicula  8PXAOX  9HV39E  BWPU3Z
+k                               
+1          0.933   0.947   0.955
+2          1.002   1.003   1.030
+3          1.022   0.996   1.036
+4          1.001   0.980   1.018
+5          0.984   0.970   1.006
+6          0.960   0.927   0.990
+    (cociente obs/modelo; 1 = el modelo describe bien la varianza de ese k)
+    ajuste libre: v = 1.020 * 2 D E[e] / k^0.830 + -1.080 * off  (el modelo actual es 1, 1, 1)
+
+=== E. CONVENCION DE LA EMISION en pasos donde k cambia (1 fotograma) ===
+8PXAOX: 29536 pasos con cambio; varianza obs 0.3794 | modelo k_t 0.3791, k_t+1 0.3768 | loglik medio: k de la fila t -1.8157, k de la fila t+1 -1.8166, mezcla 50/50 -1.7989
+BWPU3Z: 9520 pasos con cambio; varianza obs 0.2611 | modelo k_t 0.2625, k_t+1 0.2505 | loglik medio: k de la fila t -1.4498, k de la fila t+1 -1.4507, mezcla 50/50 -1.4397
+9HV39E: 20949 pasos con cambio; varianza obs 0.4929 | modelo k_t 0.5082, k_t+1 0.5036 | loglik medio: k de la fila t -2.0738, k de la fila t+1 -2.0735, mezcla 50/50 -2.0536
+
+=== F. CORRELACION DE PASOS CONSECUTIVOS (k constante en 3 filas seguidas) ===
+    ruido de localizacion puro predice corr = -(off/2) / v_k
+8PXAOX: k=1: -0.010 (pred -0.018)  k=2: +0.004 (pred -0.034)  k=3: +0.001 (pred -0.050)  k=4: -0.002 (pred -0.064)  k=5: -0.012 (pred -0.078)  k=6: +0.006 (pred -0.091) | lag 2 (todos los k): +0.001
+BWPU3Z: k=1: +0.003 (pred -0.016)  k=2: -0.005 (pred -0.030)  k=3: -0.002 (pred -0.044)  k=4: -0.003 (pred -0.057)  k=5: -0.003 (pred -0.070)  k=6: -0.005 (pred -0.081) | lag 2 (todos los k): +0.001
+9HV39E: k=1: -0.008 (pred -0.017)  k=2: -0.003 (pred -0.032)  k=3: +0.000 (pred -0.047)  k=4: +0.001 (pred -0.060)  k=5: -0.004 (pred -0.073)  k=6: -0.007 (pred -0.086) | lag 2 (todos los k): -0.002
+
+=== G. CALIBRACION DE LA POSTERIOR v2 (confianza de la moda frente a acierto real) ===
+             filas  confianza  acierto
+conf                                  
+(0.3, 0.4]     170      0.394    0.388
+(0.4, 0.5]  269996      0.470    0.445
+(0.5, 0.6]  477510      0.546    0.514
+(0.6, 0.7]  211807      0.638    0.600
+(0.7, 0.8]   85015      0.744    0.692
+(0.8, 0.9]   30650      0.842    0.789
+(0.9, 1.0]   34851      0.961    0.940
+    error de calibracion esperado (ECE): 0.0333   acierto moda 0.5483

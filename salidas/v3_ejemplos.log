@@ -1,0 +1,8 @@
+6 peliculas, 6 procesos, mezcla 0.5 -> salidas/v3
+[1/6] X6BIQ3 N=6 dt=1.0 vueltas=5 conv=True 61.1 s  D=0.326 kon_c=0.00719 koff+kdig=0.00960 off=0.0205 sigma_D=0.167
+[2/6] 9HV39E N=6 dt=1.0 vueltas=5 conv=True 66.6 s  D=0.537 kon_c=0.00879 koff+kdig=0.01032 off=0.0398 sigma_D=0.155
+[3/6] FZKVZK N=6 dt=1.0 vueltas=3 conv=True 66.7 s  D=0.521 kon_c=0.00567 koff+kdig=0.00365 off=0.0200 sigma_D=0.165
+[4/6] BWPU3Z N=6 dt=1.0 vueltas=5 conv=True 82.1 s  D=0.391 kon_c=0.00704 koff+kdig=0.00287 off=0.0232 sigma_D=0.157
+[5/6] SAUJ7P N=6 dt=1.0 vueltas=7 conv=True 88.6 s  D=0.532 kon_c=0.01381 koff+kdig=0.01748 off=0.0429 sigma_D=0.155
+[6/6] 8PXAOX N=6 dt=1.0 vueltas=7 conv=True 93.3 s  D=0.446 kon_c=0.01446 koff+kdig=0.01361 off=0.0376 sigma_D=0.174
+total 94 s, 0 fallos
