@@ -18,6 +18,10 @@ class ModelConfig(BaseModel):
     layers: int = 1
     bidirectional: bool = True
     window: int = 32  # frames per sample
+    # Where the labelled position sits in the window: "end" (window ends at i,
+    # past only; the original design) or "center" (W//2 frames before i and the
+    # rest after, so the model also sees the future, like the HMM).
+    align: Literal["end", "center"] = "end"
     head: Literal["k", "delta_k", "ordinal"] = "k"
     dropout: float = 0.1
 

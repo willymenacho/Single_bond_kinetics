@@ -19,6 +19,10 @@ __pycache__/
 .venv/
 venv/
 venv_lstm/
+# generado por scripts/lstm/mogon/preparar_entorno.sh (rutas de cada maquina)
+scripts/lstm/mogon/activar.sh
+# logs de SLURM
+log/
 *.egg-info/
 .ruff_cache/
 
