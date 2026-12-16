@@ -81,3 +81,38 @@ python3 -I v4_hmm/entrenar.py      # reentrena y vuelve a validar (~4 min)
 ```
 
 Hace falta `torch` y `sbi` (unos 1,1 GB con `python3 -m venv --system-site-packages`).
+
+## Cómo leer las simulaciones
+
+```python
+import numpy as np
+z = np.load("v4_hmm/sims/sims_v4_30000.npz", allow_pickle=False)
+
+X = z["X"]              # (30000, 41)  el vector de entrada del NPE, en el orden de resumen.NOMBRES
+T = z["T"]              # (30000, 4)   la verdad: log kon, log(koff+kdig), f = kdig/(koff+kdig), log D_anchor
+nombres = z["nombres"]  # los 41 nombres de las columnas de X
+cond = z["cond"]        # condicion de la plantilla (C01..C15)
+c_final = z["c_final"]  # concentracion de LPS al final (1 - c_final es el agotamiento)
+semilla = z["semilla"]; N = z["N"]; dt = z["dt"]
+
+koff = np.exp(T[:, 1]) * (1 - T[:, 2])
+kdig = np.exp(T[:, 1]) * T[:, 2]
+print(X.shape, (kdig == 0).mean())      # (30000, 41)  0.2997
+```
+
+`X` es exactamente lo que devuelve `resumen.vector(...)`, así que se puede entrenar directamente sin
+pasar por `cargar_sims` ni por los json. Para reentrenar con otra arquitectura basta sustituir la
+llamada a `cargar_sims` de `entrenar.py` por esta carga.
+
+Y para leer la validación del modelo que ya está entrenado:
+
+```python
+import json
+v = json.load(open("v4_hmm/modelo/validacion.json"))
+print(v["acierto_cero"], v["error"])     # metricas globales
+print(v["por_grupo"])                    # desglose por agotamiento y por kdig = 0
+```
+
+`modelo/validacion_filas.csv` tiene una fila por simulación de validación, con la `f` verdadera, la
+`P(kdig = 0)` que dio el clasificador, la mediana y el intervalo del NPE, y los errores de cada
+variante del reparto. Es el fichero para mirar dónde falla caso a caso.
