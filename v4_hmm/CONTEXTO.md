@@ -47,38 +47,55 @@ verosimilitud de `c(T)` + calibración de `L_ref` + jerarquía en rejillas (`doc
 §6–§9; `scripts/kdig_from_profiles.py`). Su tabla `results/tables/kdig_v3.csv`, si existe, es la **referencia a
 batir**. Conviene comparar con ella (tarea T0) y, si es mejor, usar la suya o combinar.
 
-## 3. Estado a las 14:25 del 16 dic
+## 3. Estado (16 dic, ~15:10)
 
 | pieza | estado |
 |---|---|
 | Entorno (`torch` 2.16 CPU, `sbi` 0.28 en `.venv` local) | hecho |
-| `simulador.py` | hecho; coincide con SAUJ7P y FZKVZK en nº de trazas, duración, vivas al final y parámetros v2 |
+| `simulador.py` | **corregido (ver §4)** y verificado con el k verdadero en 3 ejemplos; **NO verificado todavía contra las reales con `comprobar.py`** |
 | `resumen.py` + `correr.py reales` | hecho: las 156 películas reales en `salidas/npe/reales/` (~10 min en 5 procesos) |
-| `correr.py sims` | **detenido a propósito con 321 simulaciones** (de las 6000 previstas) |
-| `comprobar.py` | corrido con 265 simulaciones (ver §4) |
+| `salidas/npe/sims/` | **vacío a propósito.** Las 321 simulaciones hechas con el simulador viejo ya no valen (están en `salidas/npe/sims_simulador_antiguo/`, local y sin versionar; en el commit `9e03cfd` siguen subidas como `salidas/npe/sims/*.json`: **borrarlas**, son del simulador antiguo) |
+| `comprobar.py` | corrido solo con el simulador viejo (265 simulaciones); con el nuevo, pendiente |
 | `entrenar.py`, `aplicar.py` | **escritos pero nunca ejecutados**: es probable que fallen en el primer intento |
 | resultados del NPE | **ninguno todavía** |
 
-Pérdidas de tiempo conocidas: cada simulación tarda 20–80 s (domina el HMM de v2); en un portátil de 4 núcleos
-salían ~570 por hora. Por eso se pasa a una máquina grande.
+Cada simulación tarda 20–80 s (domina el HMM de v2); en un portátil de 4 núcleos salían ~570 por hora. Por eso se
+pasa a una máquina grande.
 
-## 4. Lo que ya se sabe (control del simulador, `comprobar.py` con 265 simulaciones)
+## 4. El simulador: qué se encontró y qué se corrigió
 
-Fracción de películas reales (con condición conocida) fuera del rango 0,5 %–99,5 % de las simuladas de su
-condición. Con una nube ideal saldría ~1 %.
+**Diagnóstico con el simulador viejo** (`comprobar.py`, 265 simulaciones; fracción de reales fuera del rango
+0,5 %–99,5 % de las simuladas de su condición; ideal ~1 %): bien (0–7 %) `kon_c`, suma, `k_medio`, carga, vivas
+al final y **`l_agot` (4 %, z +0,27)**; mal `sigma_D` (24 %), `l_off` (21 %) y la primera ventana (`baj0` 18 %,
+`sub0` 10 %). Con ~15 simulaciones por condición era ruidoso.
 
-- Bien (0–7 % fuera): `kon_c`, suma, `k_medio`, carga de enlaces, vivas al final, carga acumulada y
-  **`l_agot` (el estadístico de agotamiento): 4 % fuera, z medio +0,27.**
-- **Mal:** `sigma_D` (24 % fuera, z medio −1,0: las reales tienen más dispersión de D que el prior 0,13–0,21),
-  `l_off` (21 %) y las tasas de la **primera ventana** (`baj0` 18 %, `sub0` 10 %).
-- Misma señal vista en FZKVZK (kdig = 0): la primera ventana tiene un exceso de subidas (+0,085) que el
-  simulador no produce. Probable causa: la película real no empieza con el campo vacío como supone el
-  simulador (partículas ya presentes o régimen de arranque).
-- Con c(T) ≈ 0,94 (SAUJ7P) la pendiente de `kon·c` por ventana es del tamaño de su ruido (±0,02).
-  **Esperar poca mejora sobre la regla v1 en condiciones de referencia**; el NPE debería ayudar sobre todo en
-  condiciones con agotamiento fuerte (C02, C08, C13, y C15) y en decidir kdig = 0 (C04, C12).
+**Comparación con el k verdadero** (3 ejemplos con bonds, tasas por ventana, k según edad de la traza,
+aterrizajes; sin pasar por el HMM) mostró dos defectos reales del simulador:
+1. **k inicial:** el 3–5 % de las trazas reales ya empieza con k = 2 (8PXAOX 4,7 %, 9HV39E 2,6 %); el simulador
+   observaba en el aterrizaje y daba 0,2 %.
+2. **Transitorio de la primera ventana:** con el k verdadero la tasa de subida por sitio libre de la ventana 0
+   es +8 % (8PXAOX, ~3σ) y +14 % (BWPU3Z, kdig = 0, ~2σ) sobre el resto; en 9HV39E no aparece. Causa
+   desconocida. Se trata como parámetro molesto.
 
-Con solo ~15 simulaciones por condición este diagnóstico es ruidoso: **repetir `comprobar.py` con ≥ 3000**.
+**Cambios hechos** (`simulador.py`, `correr.py::muestrear`):
+- aterrizaje en un instante uniforme DENTRO de un fotograma y observación al FINAL del paso (k inicial > 1:
+  3,9 % y 2,8 % simulado frente a 4,7 % y 2,6 % real; en BWPU3Z sale 2,3 % frente a 0,5 %, algo alto);
+- transitorio `kon·(1 + early·exp(−t/tau_e))` con `early` ~ U(0; 0,25) y `tau_e` log-uniforme 200–1200 s
+  (empírico, [H]);
+- `sigma_D` ~ U(0,12; 0,27) (antes 0,13–0,21) y ruido `sig2` log-uniforme 1e-4 a 8e-3 (antes 3e-4 a 4e-3).
+
+**Resultado de la verificación con el k verdadero** (parámetros ajustados a mano a cada ejemplo, 3 semillas): k
+según la edad (1,12/1,44/1,77/2,59/3,27 frente a 1,12/1,44/1,71/2,57/3,14), tasa de pérdida por enlace
+(0,0135 frente a 0,0135), k medio, duración de las trazas y fracción de vivas coinciden en 8PXAOX y 9HV39E.
+**Esto prueba que el simulador PUEDE parecerse a lo real, no que el prior genere películas realistas.**
+
+**Pendiente (primer paso en la máquina grande):** generar ~300–500 simulaciones con el simulador corregido y
+correr `comprobar.py`. Si `l_agot`, `pend_sub`, `sub0`, `baj0` y `sigma_D` quedan con < 10 % de reales fuera,
+seguir; si no, quitar esa componente de la entrada (`entrenar.QUITAR`) o corregir más.
+
+Otras notas: con c(T) ≈ 0,94 (SAUJ7P) la pendiente de `kon·c` por ventana es del tamaño de su ruido (±0,02).
+**Esperar poca mejora sobre la regla v1 en condiciones de referencia**; el NPE debería ayudar sobre todo con
+agotamiento fuerte (C02, C08, C13, C15) y en decidir kdig = 0 (C04, C12).
 
 ## 5. Qué hacer, en orden
 
@@ -93,14 +110,15 @@ Con solo ~15 simulaciones por condición este diagnóstico es ruidoso: **repetir
 4. **Las entradas ya vienen en la rama `jhonatan`** (commit `9e03cfd`, en `origin/jhonatan`): no hay que enviar
    nada aparte. Con `git fetch && git checkout jhonatan` quedan en el repo:
    - `salidas/npe/reales/*.json`: las 156 películas reales ya resumidas (~10 min de cálculo);
-   - `salidas/npe/sims/*.json`: 321 simulaciones (semillas desde 0, casi contiguas);
+   - `salidas/npe/sims/*.json`: 321 simulaciones del simulador **antiguo**: **no valen, borrarlas**
+     (`rm salidas/npe/sims/*.json`) antes de generar;
    - `salidas/v1/clasificacion_test.csv`, `salidas/v1/clasificacion_ejemplos.csv` y el enlace `salidas/v0`
      (ajustes v0 de los 6 ejemplos): lo que `correr.py` lee además de los datos;
    - `salidas/v2/` y `salidas/v3/` solo traen los 6 ejemplos, **no las 150 películas de data/ y test/**: el
      arranque de `correr.py reales` para esas usa `v2_hmm/resultados/estimaciones_crudas_v2.csv`.
 
-   Las `reales` valen siempre (no dependen del simulador). Las 321 `sims` valen solo si no se cambia el simulador
-   (paso B); si se cambia, **borrar `salidas/npe/sims/`** antes de generar. Las semillas son por índice, así que
+   Las `reales` valen siempre (no dependen del simulador). Las 321 `sims` del commit `9e03cfd` son del simulador
+   antiguo y **no valen** (§4). Las semillas son por índice, así que
    las nuevas no se duplican (`correr.py` salta las ya hechas). Si falta algo, regenerar las reales con
    `python3 -I v4_hmm/correr.py reales` (~10 min con 5 procesos).
 
@@ -109,13 +127,13 @@ Con solo ~15 simulaciones por condición este diagnóstico es ruidoso: **repetir
    subirán con `git add -A`. Para devolver lo generado en la máquina grande, enviar un zip de `salidas/npe/sims/`
    (unos 4 KB por simulación: 20 000 pesan ~80 MB) o, si se prefiere git, `git add -f` de ese zip.
 
-**B. Corregir el simulador ANTES de las simulaciones masivas** (es lo más valioso; 1–2 h)
-Mirar la primera ventana y `sigma_D` / `off` en `simulador.py` y `correr.py::muestrear`:
-- ensanchar `sigma_D` (prior hasta ~0,26) y `off` / ruido (`sig2`);
-- el arranque: probar que parte de las partículas ya estén en el campo al inicio (con k distribuido), o que
-  la tasa de aterrizaje sea mayor al comienzo;
-- repetir `comprobar.py` hasta que `l_agot`, `pend_sub`, `sub0`, `baj0` y `sigma_D` queden con < 10 % fuera.
-  Si una componente no se puede arreglar, añadirla a `entrenar.QUITAR` (se excluye de la entrada).
+**B. Control del simulador corregido** (30–40 min; hacerlo ANTES de la corrida masiva)
+```bash
+python3 -I v4_hmm/correr.py sims --n 400 --procs <núcleos>
+python3 -I v4_hmm/comprobar.py
+```
+Con ≥ 15 simulaciones por condición `comprobar.py` da números (con menos, `NaN`). Criterio en §4. Si hay que
+cambiar el simulador de nuevo, borrar `salidas/npe/sims/` antes de generar.
 
 **C. Simulaciones masivas** (en la máquina grande)
 ```bash

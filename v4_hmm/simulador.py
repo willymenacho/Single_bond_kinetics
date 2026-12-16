@@ -9,6 +9,10 @@ Modelo (README del reto + lo medido en la rama pabloux/problem-2.11, docs/07):
     particulas cuentan, marcadas o no);
   - movilidad D(k) = D_anchor e (1 + beta (t/T - 1/2)) / (k + delta), e lognormal de media 1 (sigma_D);
     el desplazamiento de un fotograma es gaussiano con varianza 2 * integral de D dt sobre el camino de k;
+  - la particula aterriza en un instante uniforme DENTRO de un fotograma y se observa al FINAL de ese paso
+    (real: 3-5 % de las trazas empiezan ya con k = 2; antes se observaba en el aterrizaje, 0,2 %);
+  - transitorio inicial de la tasa de subida: kon * (1 + early * exp(-t / tau_e)). Empirico [H]: con el k
+    verdadero, la ventana 0 de 8PXAOX y BWPU3Z (esta con kdig = 0) tiene +8 % y +14 %; sin causa conocida;
   - se observa posicion + ruido N(0, sig2) en cada fotograma; cada fotograma se pierde con probabilidad
     p_gap; solo se ven las particulas marcadas (label_fraction); trazas con menos de 5 posiciones, fuera.
 Numerica: un paso por fotograma; dentro del paso cada particula sigue un Gillespie exacto con el c del
@@ -44,8 +48,10 @@ def simular(p, semilla):
     rid, rfr, rx, ry, rk = [], [], [], [], []
     carga = 0.0                                              # enlace-segundo de todas las particulas
     sd_n = np.sqrt(p["sig2"])
+    early, tau_e = p.get("early", 0.0), p.get("tau_e", 600.0)
     for f in range(nf):
         fr = f / nf
+        kon_t = kon * (1 + early * np.exp(-f * dt / tau_e))
         nl = g.poisson(max(lam * c * (1 + p["gamma"] * (fr - 0.5)), 0.0) * dt)
         if nl:
             if n + nl > cap:
@@ -60,15 +66,13 @@ def simular(p, semilla):
             n += nl
         if not len(viv):
             continue
-        o = viv[lab[viv]]
-        if len(o):
-            rid.append(o); rfr.append(np.full(len(o), f, np.int32)); rk.append(k[o].astype(np.int8))
-            rx.append(x[o] + sd_n * g.normal(size=len(o))); ry.append(y[o] + sd_n * g.normal(size=len(o)))
         acc = np.zeros(len(viv))                             # integral de dt / (k + delta) en el paso
         pos = np.arange(len(viv)); idx = viv; rest = np.full(len(viv), dt)
+        if nl:
+            rest[-nl:] = dt * g.random(nl)                  # aterrizaje en un instante dentro del fotograma
         while len(idx):
             ki = k[idx]
-            up = kon * c * u[idx] * (N - ki)
+            up = kon_t * c * u[idx] * (N - ki)
             pe = koff * v[idx] + kdig * w[idx]
             tot = up + pe * ki
             ta = g.exponential(1.0, len(idx)) / tot
@@ -90,6 +94,10 @@ def simular(p, semilla):
         sd = np.sqrt(np.maximum(var, 0))
         x[viv] += sd * g.normal(size=len(viv)); y[viv] += sd * g.normal(size=len(viv))
         viv = viv[k[viv] > 0]
+        o = viv[lab[viv]]                                    # se observa al final del paso
+        if len(o):
+            rid.append(o); rfr.append(np.full(len(o), f, np.int32)); rk.append(k[o].astype(np.int8))
+            rx.append(x[o] + sd_n * g.normal(size=len(o))); ry.append(y[o] + sd_n * g.normal(size=len(o)))
         c = max(1.0 - cortes / p["L0"], 0.0)
     info = dict(c_final=c, cortes=cortes, particulas=n, carga=carga)
     if not rid:

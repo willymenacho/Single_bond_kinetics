@@ -108,9 +108,10 @@ def muestrear(g, pl):
     p = dict(N=f["N"], dt=f["dt"], n_frames=f["n_frames"], kon=float(kon), koff=float((1 - frac) * suma),
              kdig=float(frac * suma), D_anchor=float(th["D_anchor"] * FACT["D"] * np.exp(0.12 * g.normal())),
              delta=float(g.uniform(0.12, 0.32)), tau=float(g.uniform(0.12, 0.26)),
-             sigma_D=float(g.uniform(0.13, 0.21)),
-             sig2=float(np.exp(g.uniform(np.log(3e-4), np.log(4e-3))) * (3.0 if f["ruido"] == "high" else 1.0)),
-             beta=float(np.clip(0.03 + 0.07 * g.normal(), -0.1, 0.25)), gamma=float(g.uniform(-0.6, 0.2)),
+             sigma_D=float(g.uniform(0.12, 0.27)),
+             sig2=float(np.exp(g.uniform(np.log(1e-4), np.log(8e-3))) * (3.0 if f["ruido"] == "high" else 1.0)),
+             beta=float(np.clip(0.03 + 0.07 * g.normal(), -0.1, 0.25)),
+             early=float(g.uniform(0.0, 0.25)), tau_e=float(np.exp(g.uniform(np.log(200.0), np.log(1200.0)))), gamma=float(g.uniform(-0.6, 0.2)),
              L0=L_ref * f["rel_lps"], L_ref=L_ref, frac=frac,
              aterrizajes=float(f["n_tracks"] / f["label_fraction"] * 1.07 * np.exp(0.15 * g.normal())),
              label_fraction=f["label_fraction"], p_gap=float(g.uniform(0.025, 0.045)), campo=100.0)

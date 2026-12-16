@@ -1,19 +1,5 @@
-sims: 6000 tareas, 5 procesos -> /home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/salidas/npe/sims
-[20/6000] 23 7 s  (total 126 s)
-[40/6000] 42 9 s  (total 267 s)
-[60/6000] 60 27 s  (total 379 s)
-[80/6000] 83 19 s  (total 507 s)
-[100/6000] 100 26 s  (total 654 s)
-[120/6000] 116 35 s  (total 783 s)
-[140/6000] 140 32 s  (total 904 s)
-[160/6000] 155 55 s  (total 1032 s)
-[180/6000] 183 4 s  (total 1152 s)
-[200/6000] 198 24 s  (total 1255 s)
-[220/6000] 221 21 s  (total 1370 s)
-[240/6000] 241 13 s  (total 1471 s)
-[260/6000] 261 22 s  (total 1589 s)
-[280/6000] 278 30 s  (total 1692 s)
-[300/6000] 297 35 s  (total 1783 s)
-[320/6000] 320 22 s  (total 1922 s)
-/usr/lib64/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-yo375bpu', '/mp-k1ief8m5', '/mp-l3fwze17', '/mp-nb1fvayt', '/mp-_c_ihrvu'}
+sims: 300 tareas, 5 procesos -> /home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/salidas/npe/sims
+[20/300] 23 10 s  (total 112 s)
+[40/300] 40 10 s  (total 266 s)
+/usr/lib64/python3.14/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-b3mxhoje', '/mp-uhnm8yqy', '/mp-94pynmyt', '/mp-abcyraj9', '/mp-eit3fxmk'}
   warnings.warn(
