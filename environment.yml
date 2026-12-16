@@ -1,6 +1,7 @@
 # The environment this project runs on: the shared `hackathon-microscopia` conda env
 # (Miniforge, conda-forge, Python 3.14.10). Only the packages problem 2.11 actually relies on
 # are listed; the real environment holds more (see docs/05-environment.md).
+# Exact versions of the whole env: environment.lock.yml (see docs/05-environment.md).
 # Do not create a second environment for this project.
 name: hackathon-microscopia
 channels:

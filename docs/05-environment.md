@@ -104,9 +104,57 @@ one movie's tracks fit easily (the largest Parquet files are a few MB), but do n
 
 ## Reproducibility
 
-- `environment.yml` lists the packages this problem uses, not a lock file. To record the resolved
-  versions: `conda env export -n hackathon-microscopia | sed '/^prefix:/d' > environment.lock.yml`
-  (review it before sharing: it contains platform-specific builds).
+### Recreating the environment on another machine
+
+Three files pin the environment as it was on 16 December 2026 (conda 26.3.2, linux-64, WSL2):
+
+| File | What it holds | Use |
+|---|---|---|
+| `environment.yml` | only the packages problem 2.11 relies on, unpinned (except Python) | a minimal, fresh environment |
+| `environment.lock.yml` | **every** package of the shared env: 564 conda packages pinned to `name=version` (no build strings) plus 31 pip packages pinned to `name==version` | **recommended**: same versions on any linux-64 machine |
+| `conda-linux-64.lock.txt` + `requirements-pip.lock.txt` | explicit conda package URLs with MD5 (identical builds), and the pip packages | byte-identical conda packages; linux-64 only |
+
+Steps on a new Linux / WSL2 machine:
+
+```bash
+# 1. Install Miniforge (conda-forge by default)
+curl -L -O https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-Linux-x86_64.sh
+bash Miniforge3-Linux-x86_64.sh -b -p "$HOME/miniforge3"
+"$HOME/miniforge3/bin/conda" init bash   # then open a new shell
+
+# 2a. Recommended: same versions, builds solved for that machine
+conda env create -f environment.lock.yml
+
+# 2b. Alternative: identical builds (linux-64 only), then the pip packages
+conda create -n hackathon-microscopia --file conda-linux-64.lock.txt
+conda run -n hackathon-microscopia python -m pip install -r requirements-pip.lock.txt
+
+# 3. Check
+bash scripts/check_env.sh
+```
+
+Notes:
+
+- The lock files describe the **whole shared environment** (it serves other hackathon projects
+  too), so the download is large (about 4 GB, mostly the CUDA build of PyTorch). PyTorch is
+  optional for this problem; if the GPU stack is not wanted, use `environment.yml` instead.
+- The GPU build needs an NVIDIA driver recent enough for CUDA 13.2 on the target machine; without
+  one, PyTorch falls back to CPU and the HMM pipeline is unaffected.
+- One package of the source environment is left out of the lock files on purpose: `fusionscope`,
+  an editable install of another project's local folder (not on PyPI, not used here).
+- Check performed when the lock was written: `mamba env create --dry-run` on the conda part of
+  `environment.lock.yml` resolves (573 packages to install). The pip part and a full
+  installation on a second machine have **not** been tested yet.
+- To refresh the lock after installing something (with permission, see the rule above):
+
+  ```bash
+  conda env export -n hackathon-microscopia --no-builds | sed '/^prefix:/d' \
+    | grep -v 'fusionscope==' > environment.lock.yml        # then restore the header comment
+  conda list -n hackathon-microscopia --explicit --md5 > conda-linux-64.lock.txt
+  ```
+
+### Other rules
+
 - Fixed random seeds, written down, in every simulation, bootstrap or training run.
 - `data/` is not versioned. `bash scripts/download_data.sh` downloads the archive from Zenodo,
   checks size and MD5 and extracts it; `bash scripts/download_data.sh --verify` re-checks both.

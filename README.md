@@ -68,7 +68,12 @@ machine-scored `submission/` folder. See [submission](docs/06-submission.md).
 ## Quick start
 
 Linux or WSL with conda; the project runs in the shared `hackathon-microscopia` environment
-(see [environment](docs/05-environment.md)).
+(see [environment](docs/05-environment.md)). On another machine, recreate it with the exact
+versions from the lock file (Miniforge, linux-64):
+
+```bash
+conda env create -f environment.lock.yml
+```
 
 ```bash
 bash scripts/download_data.sh            # ~637 MB from Zenodo; checks MD5 and CRC; extracts read-only
