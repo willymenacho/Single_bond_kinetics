@@ -4,7 +4,7 @@
 - Ruta elegida: HMM + simulador. El LSTM queda como fase opcional (corrector del HMM).
 - Estado: Fase 0 en curso. Entrega v1 validada; esqueleto `src/` con contratos, harness y dummy (rojo: 1/7 chequeos).
 - Juez: `data/Phage_tracking_kinetics_hackaton/public/score.py` (oficial, no se modifica).
-- Backlogs relacionados: `docs/backlogs/lstm/backlog.md` (ruta LSTM, Fases 0 a 5 ejecutadas).
+- Ruta LSTM (Fases 0 a 5 ejecutadas, backlog y código): ramas `willy-paz` y `feat/lstm-route`. En esta rama solo quedan el plan y `src/`.
 
 ## 1. Qué pide el reto (texto oficial en inglés) y cómo se mide
 
@@ -53,7 +53,7 @@ Todas las etiquetas son de N = 6, dt = 1, ruido estándar. Peso de cada régimen
 
 ## 4. Hallazgos que guían el diseño
 
-1. Normalizar D por película con el inicio de cada track (z = ln(D_loc / D_ini)) baja la dispersión de niveles entre películas de 1,28 a 0,18 escalones (`scripts/lstm/preprocess.py`).
+1. Preprocesamiento v2 (`src/preprocess.py`). Tratar huecos y bordes (D_loc por tiempo real) sube la regla simple de 0,294 a 0,354. Normalizar por película con el inicio de cada track (z = ln(D_loc / D_ini)) baja la dispersión de niveles entre películas de 1,22 a 0,18 escalones, pero casi no cambia el exact de la regla simple (0,354 a 0,356). La escala sirve para que un modelo use un umbral común en todas las películas, no para la regla simple.
 2. Heterogeneidad por partícula: unos 15 % de D entre tracks (el README dice ±20 % en las tasas). Ejemplo visible: track 34 de 9HV39E (D x0,89) sobreestima k. Falta una escala por track.
 3. Por posición, los niveles de z se solapan (separación de 1,4 a 0,5 desviaciones). El tiempo aporta lo que falta: HMM 0,481 contra 0,416 de techo sin tiempo.
 4. El HMM ya usa transiciones expm(Q dt s): cubre huecos, dt = 0,2, dt = 5 y saltos de 2 o 3 enlaces (1,7 % de los cambios a dt = 1). También condiciona la salida de la superficie al final del track.
@@ -69,6 +69,8 @@ src/
   data.py         # DataRepository, Movie, MovieMeta, Condition, KineticParams
   interfaces.py   # contratos abstractos + Pipeline + check_bonds
   dummy.py        # implementación constante (rojo en TDD)
+  preprocess.py   # DiffusionPreprocessor: rasgos v2 (z = ln(D_loc / D_ini))
+  viz_preprocess.py  # animación crudo vs preprocesado
   pipelines.py    # registro por nombre de fábricas de Pipeline
   harness.py      # LOOV con score.py oficial, Targets, Check, report
   submission.py   # escribe <out>/params_{data,test}.csv y bonds/<id>.csv
@@ -81,7 +83,7 @@ Contratos (`interfaces.py`):
 | `MultivalencyEstimator` | `predict(movie) -> int` | N de la película |
 | `BondsEstimator` | `predict(movie, n_binders) -> DataFrame` | track_id, frame, bonds |
 | `KineticsEstimator` | `predict(movie, n_binders, bonds) -> KineticParams` | kon, koff, kdig, D_anchor |
-| `Preprocessor` | `transform(movie) -> DataFrame` | rasgos por posición (v2) |
+| `Preprocessor` | `transform(movie) -> DataFrame` | rasgos por posición; implementado: `DiffusionPreprocessor` (v2) |
 | `Simulator` | `simulate(meta, params, seed) -> Movie` | películas sintéticas con verdad |
 
 `fit(movies)` es opcional en los 3 estimadores (no supervisado = no hace nada). `Pipeline.run` valida que bonds cubra todas las filas del track, sea entero y esté en 1..N.
@@ -148,7 +150,7 @@ Criterio: supera al HMM con selección anidada; si no, se descarta.
 
 ### Fase 5: entrega y presentación
 
-- [ ] Entrega final con un solo comando; animaciones (`scripts/lstm/viz_preprocess.py`), eventos por track, incertidumbre.
+- [ ] Entrega final con un solo comando; animaciones (`src/viz_preprocess.py`), eventos por track, incertidumbre.
 
 ## 7. Protocolo de validación
 

@@ -1,22 +1,23 @@
-"""Animation: raw tracking next to the preprocessed tracking (challenge 2.11).
+"""Animación: tracking crudo al lado del tracking preprocesado (reto 2.11).
 
-Left: raw positions with a tail of the last `tail` frames, coloured by the true
-bonds (examples_bonds; grey without labels); steps that skip frames (gaps) are
-dashed orange. Right: the same tracks coloured by the preprocessed estimate
-k^ = to_k(z), where z = ln(D_loc / D_ini) (preprocess.py) is mapped to the
-bonds scale with the per-k levels of the other labelled movies (LOOV), so the
-movie on screen never calibrates itself. Bottom: the followed track over time,
-true bonds against v1 (D_s of features.py, same LOOV mapping) and v2.
+Izquierda: posiciones crudas con estela de los últimos `tail` frames, coloreadas
+por los enlaces reales (examples_bonds; gris sin etiquetas); los pasos que saltan
+frames (huecos) van en naranja punteado. Derecha: los mismos tracks coloreados por
+k^ = to_k(z), con z = ln(D_loc / D_ini) (preprocess.py) llevado a la escala de
+enlaces con los niveles por k de las otras películas etiquetadas (LOOV): la
+película en pantalla nunca se calibra a sí misma. Abajo: el track seguido en el
+tiempo, enlaces reales contra ln D_loc sin escala por película (mismo mapeo) y v2.
 
-Usage (from the repo root):
-    uv run python -m scripts.lstm.viz_preprocess --movie 8PXAOX
-    uv run python -m scripts.lstm.viz_preprocess --movie 9HV39E --preview
-    uv run python -m scripts.lstm.viz_preprocess --split data --movie DV6T6B --fmt mp4
+Uso (desde la raíz del repo):
+    uv run python -m src.viz_preprocess --movie 8PXAOX
+    uv run python -m src.viz_preprocess --movie 9HV39E --preview
+    uv run python -m src.viz_preprocess --split data --movie DV6T6B --fmt mp4
 """
+
+from __future__ import annotations
 
 import argparse
 import math
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -27,19 +28,17 @@ from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize
 from matplotlib.lines import Line2D
 
-from .data import TrackLoader
+from .data import ROOT, DataRepository, Split
 from .preprocess import (
     BOND_MOVIES,
     HALF,
     INI_S,
+    DiffusionPreprocessor,
     fit_levels,
-    load_movie,
-    load_v1,
-    movie_meta,
     to_k,
 )
 
-FIGS = Path(__file__).resolve().parents[2] / "figures" / "2.11"
+FIGS = ROOT / "figures" / "2.11"
 
 # Dark chart surface and inks (dataviz reference palette, dark mode).
 SURFACE = "#191919"
@@ -57,32 +56,27 @@ NORM = Normalize(1, 6)
 
 
 def calibrated(
-    loader: TrackLoader, movie: str, split: str, feats: pl.DataFrame
-) -> tuple[np.ndarray, np.ndarray | None, list[str]]:
-    """k^ of v2 (and of v1 for a bond example) with levels of other movies."""
+    repo: DataRepository,
+    prep: DiffusionPreprocessor,
+    movie: str,
+    split: Split,
+    feats: pl.DataFrame,
+) -> tuple[np.ndarray, np.ndarray, list[str]]:
+    """k^ de v2 (z) y sin escala (ln D_loc) con niveles de otras películas."""
     own = split == "examples_bonds" and movie in BOND_MOVIES
     cal = [m for m in BOND_MOVIES if m != movie] if own else BOND_MOVIES
-    cal_feats = [load_movie(loader, m, "examples_bonds")[0] for m in cal]
-    lev2 = fit_levels(
-        np.concatenate([f["z"].to_numpy() for f in cal_feats]),
-        np.concatenate([f["bonds"].to_numpy() for f in cal_feats]),
-    )
-    k2 = to_k(feats["z"].to_numpy(), lev2)
-    k1 = None
-    if own:
-        v1 = {m: load_v1(loader, m) for m in [*cal, movie]}
-        lev1 = fit_levels(
-            np.concatenate([np.log(v1[m]["D_s"].to_numpy()) for m in cal]),
-            np.concatenate([v1[m]["bonds"].to_numpy() for m in cal]),
-        )
-        d_s = feats.select("track_id", "frame").join(
-            v1[movie].select("track_id", "frame", "D_s"),
-            on=["track_id", "frame"],
-            how="left",
-            maintain_order="left",
-        )["D_s"]
-        k1 = to_k(np.log(d_s.to_numpy()), lev1)
-    return k2, k1, cal
+    cal_feats = [prep.transform(repo.load(m, "examples_bonds")) for m in cal]
+    cal_bonds = np.concatenate([f["bonds"].to_numpy() for f in cal_feats])
+
+    def mapped(col: str, log: bool) -> np.ndarray:
+        def val(f: pl.DataFrame) -> np.ndarray:
+            v = f[col].to_numpy()
+            return np.log(v) if log else v
+
+        levels = fit_levels(np.concatenate([val(f) for f in cal_feats]), cal_bonds)
+        return to_k(val(feats), levels)
+
+    return mapped("z", log=False), mapped("D_loc", log=True), cal
 
 
 def pick_track(feats: pl.DataFrame, min_len: int = 150, max_len: int = 900) -> int:
@@ -193,13 +187,16 @@ def main() -> None:
     args = ap.parse_args()
     plt.switch_backend("Agg")
 
-    loader = TrackLoader()
-    feats, st = load_movie(loader, args.movie, args.split)
-    meta = movie_meta(loader.root, args.movie, args.split)
-    cond = meta.get("condition_id") or "?"
+    split: Split = args.split
+    repo = DataRepository()
+    prep = DiffusionPreprocessor()
+    movie = repo.load(args.movie, split)
+    feats, st = prep.transform_with_stats(movie)
+    meta = movie.meta
+    cond = meta.condition.condition_id if meta.condition else "?"
     dt = st.dt
     labelled = "bonds" in feats.columns
-    k2, k1, cal = calibrated(loader, args.movie, args.split, feats)
+    k2, k1, cal = calibrated(repo, prep, args.movie, split, feats)
 
     tid_follow = args.track if args.track is not None else pick_track(feats)
     tr = feats.with_columns(pl.Series("k2", k2)).filter(
@@ -209,7 +206,7 @@ def main() -> None:
         raise SystemExit(f"track {tid_follow} is not in {args.movie}")
     tr_fr = tr["frame"].to_numpy()
     f0 = max(int(tr_fr[0]) - 10, 0)
-    f1 = min(int(tr_fr[-1]) + 10, int(meta["n_frames"]) - 1)
+    f1 = min(int(tr_fr[-1]) + 10, meta.n_frames - 1)
     stride = max(1, math.ceil((f1 - f0 + 1) / args.max_frames))
     frames = np.arange(f0, f1 + 1, stride)
 
@@ -340,17 +337,12 @@ def main() -> None:
             label="enlaces reales",
         )
         handles.append(h)
-    if k1 is not None:
-        k1_tr = k1[(feats["track_id"] == tid_follow).to_numpy()]
-        (h,) = axT.plot(
-            t,
-            k1_tr,
-            color=INK2,
-            lw=1.4,
-            ls=(0, (4, 3)),
-            label="v1: D_s (features.py)",
-        )
-        handles.append(h)
+    # Referencia: el mismo mapeo sin la escala por película.
+    k1_tr = k1[(feats["track_id"] == tid_follow).to_numpy()]
+    (h,) = axT.plot(
+        t, k1_tr, color=INK2, lw=1.4, ls=(0, (4, 3)), label="sin escala: ln D_loc"
+    )
+    handles.append(h)
     (h,) = axT.plot(t, tr["k2"], color=V2_COLOR, lw=1.8, label="v2: pre-procesado")
     handles.append(h)
     t_gap = t[tr["s"].to_numpy() > 1]
@@ -441,10 +433,9 @@ def main() -> None:
     )
     if labelled:
         truth = feats["bonds"].to_numpy()
-        for name, kk in (("v1", k1), ("v2", k2)):
-            if kk is not None:
-                pred = np.rint(np.nan_to_num(kk, nan=1.0))
-                print(f"  {name}: exact {np.mean(pred == truth):.3f} (whole movie)")
+        for name, kk in (("sin escala", k1), ("v2", k2)):
+            pred = np.rint(np.nan_to_num(kk, nan=1.0))
+            print(f"  {name}: exact {np.mean(pred == truth):.3f} (película completa)")
 
 
 if __name__ == "__main__":
