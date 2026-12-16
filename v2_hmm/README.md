@@ -30,13 +30,13 @@ El enunciado dice que cada partícula sortea sus propias tasas alrededor de las 
 («about ±20%»). La v0 ignoraba esa dispersión: ajustaba un solo `D_anchor` por película y
 cargaba toda la variación sobrante al ruido (`off`).
 
-Al medirlo en `examples_bonds` con los enlaces verdaderos, la escala de D entre trazas resultó
-tener una dispersión de **15 %**, muy cerca del ±20 % del enunciado. Añadirla al HMM sin
-reajustar nada más ya subía los bonds de 0,4807 a 0,5234.
+Añadir al HMM de la v0 una escala por traza con `sigma_D = 0,15`, sin reajustar nada más, ya subía
+los bonds de los ejemplos de 0,4807 a 0,5234, y el resultado casi no cambia con `sigma_D` entre
+0,1 y 0,3.
 
 Lo que ajusta la v2 por película es `sigma_D`, no la escala de cada traza: esa se integra
 (se marginaliza), así que no hay un parámetro nuevo por partícula. Los valores ajustados caen
-entre 0,12 y 0,28, con mediana **0,166**, coherentes con lo medido.
+entre 0,12 y 0,28, con mediana **0,166**, del orden del ±20 % que anuncia el enunciado.
 
 ## 2. Por qué hacía falta el paso M exacto
 
@@ -51,7 +51,9 @@ de la v0: el **EM no monótono** y el **sesgo sistemático a la baja** de las ta
 La v2 maximiza la verosimilitud exacta de la matriz `expm(Q·dt·s)`, con los huecos (`s > 1`)
 incluidos tanto en las tasas como en la emisión. Efectos:
 
-- la verosimilitud **sube en las 156 películas**, sin un solo retroceso;
+- la verosimilitud final es **mayor que la inicial en las 156 películas**. En 9 el historial
+  muestra bajadas intermedias: el historial también anota los saltos de SQUAREM que se prueban y
+  se descartan;
 - el sesgo se encoge: los factores de calibración pasan de **1,584 / 1,407 / 1,201**
   (kon / suma / D) a **1,179 / 1,111 / 1,219**. Cuanto más cerca de 1, menos depende el
   resultado de la calibración, que es la parte más frágil (sale de 3 películas).
@@ -80,7 +82,7 @@ Los cuatro convergen y la verosimilitud sube en todos. El acierto en bonds baja 
 La v0 y la v1 **no calibraban las tasas** de las 10 películas con dt = 0,2 s, porque en la v0
 el valor crudo de C10 (dt = 0,2) ya coincidía con el calibrado de C09 (dt = 1), que es la misma
 condición. Con la v2 eso cambia: C09, C10 y C11 son idénticas salvo el intervalo entre
-fotogramas, y ahora dan casi lo mismo **sin calibrar**:
+fotogramas, y ahora C09 y C10 dan casi el mismo kon **sin calibrar** (C11 sale un 23 % mayor):
 
 | condición | dt | kon_c | koff+kdig | D_anchor | sigma_D |
 |---|---|---|---|---|---|
@@ -97,9 +99,11 @@ parámetro peor entendido (crece mucho con dt = 5 s), pero no se entrega.
    tasa por enlace. El reparto es el de la v1 (kdig = 0 en las condiciones sin digestión,
    64 % en el resto) y sigue siendo lo más débil de la entrega. En la prueba estricta, kdig
    cuesta 0,549.
-2. **c(t)**, la caída de LPS disponible durante la película, no está modelada.
-3. **Techo en bonds.** Con los parámetros verdaderos el acierto solo sube un poco más: el
-   límite no está en estimar, está en que k = 5 y k = 6 producen trayectorias muy parecidas.
+2. **c(t)**, la caída de LPS disponible durante la película, no está modelada. Se nota: con 6 veces
+   más partículas, los aterrizajes del último sexto de la película son el 62 % de los del primero
+   (C13) y el 63 % (C02), frente a 84 % (C09) y 90 % (C06) con la concentración normal. Como el
+   `kon` pedido es el del inicio (c = 1), el nuestro sale bajo donde c cae más.
+3. **Bonds altos.** k = 5 y k = 6 producen trayectorias muy parecidas y se confunden.
 
 ### Duda abierta: ¿qué `kon` se puntúa?
 
@@ -112,10 +116,11 @@ La v2 separa con claridad las condiciones por concentración de LPS, cosa que la
 | C15 | 0,167 | 0,0026 |
 
 Lo que mide el HMM es la tasa **efectiva**, que incluye la concentración, y así va en la entrega.
-Si lo que se puntúa es la constante **intrínseca**, habría que dividir por `rel_lps_conc` en C08
-y C15 y en sus equivalentes de test. Los 3 ejemplos con constantes verdaderas tienen todos
-`rel_lps_conc = 1`, así que no permiten decidirlo. **Pendiente de confirmar con quien propuso
-el reto**; afecta a unas 10 películas de 75 por conjunto y no toca los bonds.
+El enunciado lo apoya: `c` es la concentración relativa al inicio de **cada** película, y `kon` se
+define «at the start of the movie (c = 1)», así que kon ya llevaría dentro el nivel de LPS. Los 3
+ejemplos con constantes tienen `rel_lps_conc = 1` y no permiten comprobarlo, por lo que está
+**preguntado a los organizadores**. Si fuera la constante intrínseca, habría que dividir por
+`rel_lps_conc` en C08, C15 y sus equivalentes de test. No toca los bonds.
 
 ## 6. Archivos
 
@@ -130,7 +135,7 @@ el reto**; afecta a unas 10 películas de 75 por conjunto y no toca los bonds.
 
 `hmm_v2.py` reutiliza de `../v0_hmm/hmm_pelicula.py` la lectura, la preparación de trazas y las
 matrices; `armar_v2.py` reutiliza `../v1_hmm/armar_v1.py` y `../v0_hmm/armar_v0.py`.
-**Ninguno lee nunca la columna `bonds`.**
+**El ajuste nunca lee la columna `bonds`**; `armar_v2.py` solo la usa para puntuar los ejemplos.
 
 ## 7. Cómo correrlo
 
@@ -142,12 +147,12 @@ Hacen falta los ajustes de la v0 y la v1 en `../salidas/v0`, `../salidas/v1_N18`
 export P1_DATOS=/ruta/a/Phage_tracking_kinetics_hackaton/public
 python3 -I v2_hmm/correr_v2.py              # las 156 peliculas -> ../salidas/v2
 python3 -I v2_hmm/armar_v2.py --calibrar-fino   # puntua y escribe ../submission_v2/
-python3 -I v2_hmm/prueba_sintetica.py /tmp/p1   # opcional, ~6 min
+python3 -I v2_hmm/prueba_sintetica.py /tmp/p1   # opcional, ~3 min
 ```
 
 En un clúster, `sbatch mogon/v2.sbatch` hace lo mismo que `correr_v2.py`. Las 156 películas
-tardaron **14 minutos en 76 núcleos** (826 s la más lenta, una de N = 18); las 10 de dt = 0,2 s
-son las que marcan el tiempo total. Las 156 convergieron, sin fallos.
+tardaron **14 minutos en 76 núcleos**. El tiempo total lo marcan las películas más lentas: una de
+N = 18 (827 s) y las de dt = 0,2 s (unos 700 s). Las 156 convergieron, sin fallos.
 
 ## 8. Qué revisar (lista para el equipo)
 
