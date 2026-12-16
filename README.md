@@ -1,4 +1,28 @@
-# Binding kinetics from single-particle tracks
+# Single bond kinetics from bacteriophage particle diffusion
+
+**Reto 2.11 — ML for Microscopy Hackathon 3, sede UMSS (Cochabamba, Bolivia).**
+
+> **Empieza aquí:** [`resumen/resumen_2.11.ipynb`](resumen/resumen_2.11.ipynb) — el trabajo
+> completo con figuras y vídeo. El resumen de 2 páginas está en
+> [`resumen/RESUMEN.md`](resumen/RESUMEN.md).
+
+| | |
+|---|---|
+| **Entrega** | [`v2_hmm/resultados/`](v2_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
+| **Enlaces** | 55,0 % exacto, 96,3 % con margen de ±1 (techo medido del problema: 57,5 %) |
+| **Constantes** | error \|log10\|: kon 0,024 · koff+kdig 0,029 · D_anchor 0,018 |
+| **Método** | HMM de nacimiento y muerte por película, con escala de difusión por partícula |
+
+| carpeta | qué es |
+|---|---|
+| [`resumen/`](resumen/) | notebook resumen, resumen de 2 páginas y guion del vídeo |
+| [`v0_hmm/`](v0_hmm/) | el HMM: modelo, ajuste y entrega base |
+| [`v1_hmm/`](v1_hmm/) | reparto de koff/kdig y N en test |
+| [`v2_hmm/`](v2_hmm/) | escala por partícula y paso M exacto — **la entrega** |
+
+El ajuste **nunca lee la columna `bonds`**; solo se usa para puntuar con el `score.py` oficial.
+
+---
 
 Phage particles (9NA or P22) land on a supported lipid bilayer that carries LPS, bind it with
 their tailspikes and diffuse while bound. Each particle holds k bonds, from 0 up to N, its
