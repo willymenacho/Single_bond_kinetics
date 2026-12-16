@@ -196,7 +196,43 @@ Detalles que resultaron importantes, cada uno medido:
 
 md(r"""
 ---
-## 4. Tres versiones
+## 4. ¿Qué se «entrena» aquí?
+
+Es la pregunta que más confusión genera, así que conviene separarlo. En esta solución conviven
+**tres cosas distintas**, y solo una es entrenamiento en el sentido habitual.
+
+| | Qué hace | Con qué datos | ¿Usa respuestas? |
+|---|---|---|---|
+| **1. Ajuste del HMM** (el 95 % del trabajo) | estima las 5 constantes de **cada película** y deduce los enlaces | solo las trayectorias de esa película | **no** |
+| **2. Clasificador de condiciones** (v1) | decide `N` y qué películas no digieren en test | las 75 películas de `data/` y su condición | sí, la condición |
+| **3. Calibración** | corrige un sesgo residual de las tasas | las 3 películas con constantes conocidas | sí |
+
+**1. El HMM no se entrena con ejemplos: se ajusta a cada película por máxima verosimilitud**,
+con el algoritmo Baum-Welch, que es esperanza-maximización. Cada película se resuelve sola, sin
+mirar a las demás y sin ver un solo enlace verdadero. Es aprendizaje **no supervisado**: el
+modelo descubre a la vez los parámetros y los estados ocultos. Por eso no hay conjunto de
+entrenamiento ni de validación en el sentido clásico, y por eso no puede sobreajustar a unas
+respuestas que nunca ve.
+
+La prueba está en la sección anterior: sobre películas simuladas, el ajuste recupera los
+parámetros con un 2 % de error **sin que nadie le diga la respuesta**.
+
+**2. El único modelo entrenado de forma clásica** es un bosque aleatorio que mira 21 rasgos de
+cada película y adivina de qué condición experimental viene. Se entrena con las 75 películas de
+`data/`, que sí traen su condición, y se valida dejando una fuera: 98,7 % al separar el grupo
+que no digiere. Solo se usa para dos decisiones discretas, no para los enlaces.
+
+**3. La calibración** son tres números, obtenidos de las 3 películas con constantes conocidas y
+evaluados siempre **dejando una fuera**, para no engañarnos.
+
+> En resumen: el método es un **modelo generativo ajustado por máxima verosimilitud**, no un
+> predictor entrenado sobre ejemplos. Esa es justamente su ventaja aquí: funciona igual en las
+> 150 películas aunque solo existan 3 con respuestas.
+""")
+
+md(r"""
+---
+## 5. Tres versiones
 
 | | v0 | v1 | v2 |
 |---|---|---|---|
@@ -231,23 +267,95 @@ de test `N = 18` en vez de 6. La v2 cambia el motor y mejora todo lo demás.
 
 md(r"""
 ---
-## 5. ¿Es bueno un 55 %?
+## 6. ¿Es bueno un 55 %?
 
-Es la pregunta correcta, y la respuesta necesita tres comparaciones.
+Antes de los números, así se ve el resultado en una trayectoria real de 483 posiciones, de las
+que el modelo acierta el 67 %. Arriba, lo único que el modelo ve. Abajo, lo que deduce frente
+a la verdad.
+""")
+
+co(r"""
+z = pd.read_csv(D / "traza_ejemplo.csv")
+fig, ax = plt.subplots(2, 1, figsize=(10, 4.6), sharex=True,
+                       gridspec_kw=dict(height_ratios=[1, 1.3], hspace=.42))
+ax[0].plot(z.frame, z.paso, lw=.7, color=GRIS)
+ax[0].plot(z.frame, z.paso.rolling(25, center=True).mean(), lw=2, color="black")
+ax[0].set(ylabel="salto (µm)", title="Lo único que ve el modelo: cuánto se mueve la partícula")
+ax[0].margins(x=.01)
+
+ok = z.bonds == z.mediana
+ax[1].step(z.frame, z.bonds, where="post", lw=2.4, color=NARANJA, label="verdad")
+ax[1].step(z.frame, z.mediana, where="post", lw=1.4, color=AZUL, label="deducido por el HMM")
+ax[1].fill_between(z.frame, 0, 7, where=~ok, step="post", color="red", alpha=.07, lw=0)
+ax[1].set(xlabel="fotograma", ylabel="enlaces", ylim=(.5, 6.5), yticks=range(1, 7),
+          title=f"Lo que deduce  ·  acierto exacto {ok.mean():.0%}  ·  en franja roja, los fallos")
+ax[1].legend(frameon=False, ncol=2, fontsize=9, loc="upper left")
+plt.tight_layout()
+print(f"película {z.movie_id.iat[0]}, trayectoria {z.track_id.iat[0]}: {len(z)} posiciones, "
+      f"acierto {ok.mean():.1%}, error medio {abs(z.bonds - z.mediana).mean():.2f} enlaces")
+""")
+
+md(r"""
+Las dos curvas van juntas casi todo el rato, y los fallos son cortos y de un solo enlace: el
+modelo **sigue la escalera**, no acierta por casualidad. Fíjate en que los errores se agrupan
+donde la partícula tiene muchos enlaces y se mueve poco, que es donde la señal casi desaparece.
+
+Dicho esto, hacen falta tres comparaciones para juzgar el 55 % global.
 """)
 
 co(r"""
 m = pd.read_csv(D / "bonds_metodos.csv")
+m["metodo"] = m.metodo.map({"azar (1 de 6)": "azar (1 de 6)",
+                            "mas frecuente": "decir siempre el más común",
+                            "regla por difusion": "regla por difusión\nen ventana",
+                            "HMM v2": "nuestro HMM"})
 fig, ax = plt.subplots(figsize=(6.4, 3.2))
 col = [GRIS, GRIS, GRIS, AZUL]
 b = ax.barh(m.metodo, m.exacto, color=col)
-ax.axvline(.575, ls="--", color=NARANJA)
-ax.text(.578, -.45, "techo medido\ndel problema", color=NARANJA, fontsize=8, va="bottom")
-ax.set(xlim=(0, .68), title="Acierto exacto en el número de enlaces")
+te = pd.read_csv(D / "techo.csv")
+techo = np.average(te.exacto, weights=te.posiciones)
+ax.axvline(techo, ls="--", color=NARANJA, lw=1.5)
+ax.text(techo - .012, 3.4, f"techo del problema\n{techo:.1%}", color=NARANJA, fontsize=9,
+        ha="right", va="top")
+ax.set(xlim=(0, .70), title="Acierto exacto en el número de enlaces")
 ax.xaxis.set_major_formatter(PercentFormatter(1))
 for r, y in zip(b, m.exacto):
     ax.text(y + .008, r.get_y() + r.get_height() / 2, f"{y:.1%}", va="center", fontsize=9)
 plt.tight_layout()
+""")
+
+co(r"""
+te = pd.read_csv(D / "techo.csv")
+real = pd.DataFrame({"movie_id": ["8PXAOX", "BWPU3Z", "9HV39E"], "nuestro": [.4974, .5782, .5707]})
+c = te.merge(real, on="movie_id")
+c["del_techo"] = c.nuestro / c.exacto
+fig, ax = plt.subplots(figsize=(6.6, 3.2))
+x = np.arange(len(c))
+ax.bar(x - .2, c.nuestro, .4, color=AZUL, label="lo que conseguimos")
+ax.bar(x + .2, c.exacto, .4, color=NARANJA, alpha=.8, label="techo de esa película")
+for i, r in c.iterrows():
+    ax.text(i, max(r.nuestro, r.exacto) + .015, f"{r.del_techo:.0%} del techo", ha="center",
+            fontsize=8.5, color=GRIS)
+ax.set(xticks=x, xticklabels=c.movie_id, ylim=(0, .73), title="Cada película contra su propio techo")
+ax.yaxis.set_major_formatter(PercentFormatter(1))
+ax.legend(frameon=False, fontsize=9, loc="lower right")
+plt.tight_layout()
+print(c[["movie_id", "trazas", "posiciones", "nuestro", "exacto", "del_techo"]].round(3).to_string(index=False))
+print("\nAl ajustar las simuladas, el modelo recupera sus propios parámetros (1,000 = perfecto):")
+print("  kon " + "  ".join(f"{v:.3f}" for v in te.kon_rel))
+print("  D   " + "  ".join(f"{v:.3f}" for v in te.D_rel))
+""")
+
+md(r"""
+Estamos **al 93 % del techo**: 55,0 % frente a 58,9 %. Lo que falta no es un fallo del método,
+es información que no está en los datos.
+
+Esa simulación deja un segundo resultado, más interesante de lo que parece. Al ajustar las
+películas simuladas **el modelo recupera sus propios parámetros con un 2 % de error**, sin
+calibrar nada. En los datos reales, en cambio, necesitamos corregir un 18 %. Esa diferencia
+**no es error del estimador: es exactamente lo que nuestro modelo no captura de la realidad**,
+sobre todo que el LPS se consume y que cada partícula sortea también sus tasas, no solo su
+difusión. Es la medida más limpia que tenemos de lo que nos falta.
 """)
 
 md(r"""
@@ -256,12 +364,11 @@ md(r"""
 **Segunda: lo que daría un método sencillo.** Estimar la difusión en una ventana deslizante y
 convertirla en enlaces da 41 %. El HMM añade 14 puntos sobre eso.
 
-**Tercera, y la que de verdad contesta: el techo.** Simulamos películas **con nuestro propio
-modelo**, donde la verdad se conoce y el modelo es exacto por construcción, y ajustamos igual
-que en los datos reales. El máximo alcanzable fue **57,5 %**.
-
-Estamos a 2,5 puntos de ese techo. **El 45 % restante no es un fallo del método: es
-información que no está en los datos.**
+**Tercera, y la que de verdad contesta: el techo.** Para cada película de ejemplo simulamos
+otra con **sus mismos parámetros ajustados**, el mismo número de trayectorias y la misma
+duración. En esa copia la verdad se conoce y el modelo es exacto por construcción, así que lo
+que se acierta ahí es **el máximo alcanzable para ese problema**. La ajustamos igual que a los
+datos reales.
 """)
 
 co(r"""
@@ -298,7 +405,7 @@ dando tumbos entre valores lejanos.
 
 md(r"""
 ---
-## 6. Lo que **no** se puede resolver, y cómo lo comprobamos
+## 7. Lo que **no** se puede resolver, y cómo lo comprobamos
 
 `koff` y `kdig` hacen lo mismo en una trayectoria: quitan un enlace. El HMM mide bien su
 **suma** (error 0,029) pero no puede repartirla. La única diferencia física es que **`kdig`
@@ -350,7 +457,7 @@ un artefacto, no agotamiento.
 
 md(r"""
 ---
-## 7. La entrega
+## 8. La entrega
 
 """)
 
@@ -379,16 +486,16 @@ md(r"""
 ```bash
 python3 -I v2_hmm/correr_v2.py                 # 14 min en 76 núcleos
 python3 -I v2_hmm/armar_v2.py --calibrar-fino  # puntúa y escribe la entrega
-python3 -I v2_hmm/prueba_sintetica.py /tmp/p1  # el techo del 57,5 %
+python3 -I v2_hmm/prueba_sintetica.py /tmp/p1  # comprobacion en N=18 y otros dt
 ```
 
 ---
-## 8. Qué nos llevamos
+## 9. Qué nos llevamos
 
 1. **El modelo salió de los datos**, no de un supuesto: la estructura de nacimiento y muerte
    y el valor de `N` se miden con dos regresiones.
-2. **Sabemos dónde está el techo** y estamos a 2,5 puntos de él. Medir el límite del problema
-   nos pareció tan importante como acercarnos a él.
+2. **Sabemos dónde está el techo** y estamos al 93 % de él. Medir el límite del problema nos
+   pareció tan importante como acercarnos a él.
 3. **Hay una pregunta que estos datos no responden**: separar `koff` de `kdig`. Mostramos la
    huella que sí existe (el consumo de LPS en los aterrizajes) y los dos intentos que
    fracasaron.

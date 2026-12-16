@@ -55,10 +55,27 @@ Scored with the organisers' `score.py` on the example movies:
 | `koff + kdig`, mean \|log10\| error | 0.095 | **0.029** |
 | `D_anchor`, mean \|log10\| error | 0.046 | **0.018** |
 
+**What is "trained" here.** Three different things, and only one is training in the usual sense.
+The HMM is **not** trained on examples: it is fitted to each movie on its own by maximum
+likelihood (Baum–Welch), using only that movie's trajectories and never seeing a true bond
+count — unsupervised, so it cannot overfit answers it never reads. The one conventionally
+trained model is a random forest that identifies the experimental condition of a movie from 21
+features, used only for two discrete decisions (`N` and which movies have `kdig = 0`). Finally,
+three calibration factors come from the three movies with known constants, always evaluated
+leave-one-out. This matters because only 3 of 156 movies have answers: a generative model fitted
+per movie works at that ratio, a supervised predictor would not.
+
 **Is 55 % good?** Three comparisons answer it. Chance is 17 %, since there are six possible
-answers. A sliding-window diffusion rule gives 41 %. And the ceiling: we simulated movies
-**from our own model**, where the truth is known and the model is correct by construction, and
-fitted them the same way — the best achievable was **57.5 %**. We are 2.5 points from it.
+answers. A sliding-window diffusion rule gives 41 %. And the ceiling: for each example movie we
+simulated a twin **with its own fitted parameters**, same track count and duration, where the
+truth is known and the model is correct by construction — the best achievable is **58.9 %**. We
+reach **93 % of that ceiling**.
+
+That simulation gives a second, more interesting result. On the simulated twins the fit recovers
+its own parameters to within **2 %**, with no calibration. On the real movies we need an 18 %
+correction. That gap is not estimator bias — it is a direct measure of **what our model does not
+capture about the real data**: LPS depletion, and per-particle variation in the rates, not only
+in diffusion.
 
 The errors fall exactly where physics forces them. Accuracy is 72 % at one bond and 22 % at
 six, tracking the shrinking diffusion gap between neighbouring states: 50 % between 1 and 2
