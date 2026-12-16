@@ -57,17 +57,17 @@ status = "fitted (WP2), in-sample; counts from the true path at frame resolution
 source = "scripts/py scripts/fit_emission.py --boot 200 --jobs 20 --write-constants (code b06039f+uncommitted, 2026-12-15T22:14:54Z); results/tables/emission_models.md"
 
 [lps]
-L_ref = 167880.401812
-L_ref_lo95 = 89125.093813
-L_ref_hi95 = 251188.643151
+L_ref = 171790.838716
+L_ref_lo95 = 102329.299228
+L_ref_hi95 = 229086.765277
 L_ref_calibration = 331131.121483
-L_ref_calibration_lo95 = 104712.854805
+L_ref_calibration_lo95 = 120226.443462
 L_ref_calibration_hi95 = 10000000.0
-L_ref_pop_bound_hi95 = 234422.881532
-gate_G5 = "pass"
-pop_temper = 7.076939
-temper = 2.0
+L_ref_pop_bound_hi95 = 211348.903984
+gate_G5 = "fail"
+pop_temper = 7.604857
+temper = 1.0
 pi0_kdig_zero = 0.25
 status = "fitted (WP5), in-sample: calibrated on the true kdig of SAUJ7P and X6BIQ3"
-source = "scripts/py scripts/kdig_from_profiles.py --profiles v2d --base v2 --out v3 --temper 2.0 --write-constants (code 8d4157f+uncommitted, 2026-12-16T07:41:03Z); results/tables/lref_calibration.md"
+source = "scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v2 --out v3 --temper 1.0 --write-constants (code 8d4157f+uncommitted, 2026-12-16T21:32:53Z); results/tables/lref_calibration.md"
 model = "kdig = (1 - c_end) * L_ref * rel_lps_conc / A(T); c(t) = 1 - kappa*A(t)"

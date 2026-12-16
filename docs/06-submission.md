@@ -117,11 +117,13 @@ scripts/py scripts/score_examples.py --version v1 --what "..." --in-sample partl
 # v2 and v3 (WP5): fits with delta per movie, depletion profiles with drift, kdig per movie
 scripts/py scripts/run_fit.py --version v2 --jobs 20 --free-delta              # ~30 min
 scripts/py scripts/run_decode.py --version v2 --jobs 20
-scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2d --drift --jobs 27  # ~2.5 h
-scripts/py scripts/landing_profiles.py --profiles v2d --jobs 8
-scripts/py scripts/kdig_from_profiles.py --profiles v2d --base v2 --out v3 --temper 2.0 --write-constants
+scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --jobs 24  # 178 CPU-h, ~9 h
+scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --sets test \
+    --movies UA9KNA KC844L --rescan-from-peak --jobs 2   # the two non-unimodal profiles (07 § 6.6)
+scripts/py scripts/landing_profiles.py --profiles v2c --jobs 16
+scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v2 --out v3 --temper 1.0 --write-constants
 scripts/py scripts/make_submission.py --version v3
-scripts/py scripts/plot_depletion.py --profiles v2d
+scripts/py scripts/plot_depletion.py --profiles v2c --temper 1.0
 ```
 
 ## B. Hackathon deliverables (jury)

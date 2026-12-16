@@ -42,11 +42,11 @@ exact `t_s = frame·dt_s`, no left censoring, clean tables). M1 is our reconstru
 | 7 | Positional noise | white, per axis variance σ²; small: condition means between about 0 and 0.001 µm² in standard conditions (per-movie standard error 0.0003–0.0008 at dt = 1 s), 0.0016–0.0058 µm² per movie in C05 (`noise = high`, mean 0.0033); differs between movies of a condition | [M] P5, lag-1 covariance of displacements (C10, best resolved: 0.0002–0.00065 ± 0.00003–0.00005 µm² per movie). No sign of a slow wobble at dt = 1 s [M] P1. [M] WP2, by bond level (true k, pairs of one-frame steps at constant k, pooled over the bond examples): 0.0066 ± 0.0027 µm² at k = 1, 0.0001–0.001 (se 0.0003–0.001) at k = 2…6, no linear trend in k in any movie. More anti-correlation with a single bond (a tethered wobble?) is suggested at 2.4σ only [H]; to test at dt = 0.2 s (C10) |
 | 8 | Gaps | each frame of a living track is missing independently with a per-movie probability p_gap between 0.0005 and 0.049; independent of k | [M] P1 (P(missing | k) flat in k), P5 (range over 75 movies). Steps across gaps have the variance expected for Δt = Δframe·dt [M] P1 |
 | 9 | Landing | particles land during the whole movie, uniformly over the 100 µm field, at k = 1, at a rate ∝ rel_particle_conc · rel_lps_conc · c(t) | README. [M] P5: n_tracks/label_fraction ≈ 1000–1400 per movie at reference settings, ≈ 6× that in C02, C08, C13, ≈ 1/6 in C03, C07, C14, ≈ 1× in C15 (6 × 0.167). Proportionality to c(t): [H], tested by the two-clock check (§ 6) [M] WP4: in both C12 movies with known tracks (BWPU3Z, FZKVZK, the latter with true kdig = 0) the landings fall by 30 % over the hour (first 20 min 196, last 20 min 136; z = −3.3), while 8PXAOX, SAUJ7P (C09), 9HV39E, X6BIQ3 (C06) show none (|z| < 0.9). With kdig = 0 this cannot be LPS cleavage: the landing rate has another time dependence (depletion of free phages in solution as bound particles accumulate — C12 particles stay longest — is one [H]). Consequence for § 6.2: the landing clock is not a pure cleavage clock; WP5 must model or drop it. [M] WP5: the landing clock agrees with the binding clock in 19 of 20 strong-depletion movies but gives c(T) = 0.60 [0.37, 0.92] for FZKVZK (kdig = 0): reported, not used for kdig (§ 6.6) |
-| 10 | LPS depletion | c(t) = 1 − (LPS digested so far by all particles, labelled or not) / L0; L0 = L_ref · rel_lps_conc | README + [H]. [M] P1: with the true k, kon·c falls from 0.0183 to 0.0154 1/s over the hour in 8PXAOX (C09) and stays flat in BWPU3Z (C12, the condition whose kinetics example has kdig = 0) and in 9HV39E (C06). [M] P5: landings in the last third over the first third are 0.68–0.73 in C01, C02, C08, C13 and 0.87–1.12 elsewhere (condition means). [M] WP5 (binding clock with rate spread and drift, all 156 movies, § 6.6, § 7.1): c(T) per condition (median) 0.49 (C08, 6× LPS), 0.58 (C13) and 0.67 (C02, 6× particles), 0.73 (C01, N = 18), 0.86–0.93 at reference settings and in C03, C07, C15, **1.00 in C12 and C14**; over the 81 movies with known conditions 1 − c(T) = (−0.001 ± 0.007) + kloss·A(T)/(3.2·10⁵ · rel_lps_conc / f̄): depletion follows the bond load, with no offset. L_ref = 1.68·10⁵ bonds (95 % 0.89–2.51·10⁵, `config/constants.toml [lps]`) |
+| 10 | LPS depletion | c(t) = 1 − (LPS digested so far by all particles, labelled or not) / L0; L0 = L_ref · rel_lps_conc | README + [H]. [M] P1: with the true k, kon·c falls from 0.0183 to 0.0154 1/s over the hour in 8PXAOX (C09) and stays flat in BWPU3Z (C12, the condition whose kinetics example has kdig = 0) and in 9HV39E (C06). [M] P5: landings in the last third over the first third are 0.68–0.73 in C01, C02, C08, C13 and 0.87–1.12 elsewhere (condition means). [M] WP5 (converged binding clock with rate spread and drift, all 156 movies, § 6.6, § 7.1): c(T) per condition (median) 0.47 (C08, 6× LPS), 0.57 (C13) and 0.67 (C02, 6× particles), 0.70 (C01, N = 18), 0.77 (C04), 0.85–0.94 at the other reference settings, 0.94–0.97 in C03, C07, C15, **1.00 in C12 and C14**; over the 81 movies with known conditions 1 − c(T) = (−0.018 ± 0.007) + kloss·A(T)/(3.0·10⁵ · rel_lps_conc / f̄): depletion grows with the bond load. L_ref = 1.72·10⁵ bonds (95 % 1.02–2.29·10⁵, `config/constants.toml [lps]`) |
 | 11 | Selection | tracks with fewer than 5 observed positions are removed; a random fraction `label_fraction` of the particles is kept | [M] `02-dataset.md`. The position count is ≈ 3.3–3.9·10⁵ in every dt = 1 s movie with label_fraction < 1, which suggests label_fraction was set to cap the file size [H] [M] WP4: BWPU3Z has fewer short tracks than its twin (10 % quantile of duration 212 s against 102 ± 22 s): fewer early detachments than M1 predicts at its fitted rates. Open; candidates: a stronger first bond, rate multipliers correlated with early rebinding. |
 | 12 | Movie-to-movie spread | movies of one condition share neither D_anchor nor the rates exactly | [M] P1 vs `kinetics.csv`: loss rate 0.0140 (8PXAOX) vs 0.0205 (SAUJ7P) in C09, 0.0027 vs 0.0038 in C12, 0.0107 vs 0.0106 in C06; D of the first step ranges 0.28–0.66 µm²/s over `data/` |
 
-| 13 | Mobility drift | the mobility of a movie drifts slowly during the hour | [M] WP2: at fixed k, D·(1 + β (t − T/2)) with β = 0.076, 0.008, 0.036 per hour (ΔlogL 25.3, 0.6, 4.8) in 8PXAOX, BWPU3Z, 9HV39E. In 8PXAOX the same particles speed up (within-track trend +7.3 ± 1.4 %/h); elsewhere mostly later landers are faster at a fixed time (7–12 % per hour of landing, 1–2σ each). δ unchanged by the drift (≤ 0.003); D_anchor at t = 0 would be 0.4–3.8 % below the mid-movie value. Largest in the movie with the clearest LPS depletion (item 10): a link to digestion is a hypothesis [H] (twin, WP5). Not in the WP3 engine (G8). **[M] WP5: in the depletion clock it is required** — an 8 %/h drift reads as c(T) ≈ 0.84 on a twin without depletion; with D(t) = D·(1 + β (t − T/2)/T) re-fitted at every c_end the twins are recovered and 8PXAOX moves from c(T) = 0.69 to 0.83 (β̂ = 0.12/h); β̂ over the 156 real movies is −0.13…+0.34 over the movie, median +0.03 (§ 6.6) |
+| 13 | Mobility drift | the mobility of a movie drifts slowly during the hour | [M] WP2: at fixed k, D·(1 + β (t − T/2)) with β = 0.076, 0.008, 0.036 per hour (ΔlogL 25.3, 0.6, 4.8) in 8PXAOX, BWPU3Z, 9HV39E. In 8PXAOX the same particles speed up (within-track trend +7.3 ± 1.4 %/h); elsewhere mostly later landers are faster at a fixed time (7–12 % per hour of landing, 1–2σ each). δ unchanged by the drift (≤ 0.003); D_anchor at t = 0 would be 0.4–3.8 % below the mid-movie value. Largest in the movie with the clearest LPS depletion (item 10): a link to digestion is a hypothesis [H] (twin, WP5). Not in the WP3 engine (G8). **[M] WP5: in the depletion clock it is required** — an 8 %/h drift reads as c(T) ≈ 0.84 on a twin without depletion; with D(t) = D·(1 + β (t − T/2)/T) re-fitted at every c_end the twins are recovered and 8PXAOX moves from c(T) = 0.69 to 0.83 (β̂ = 0.12/h; converged clock 0.81, β̂ = 0.095); β̂ over the 156 real movies is −0.14…+0.33 over the movie, median +0.025, largest in C08 and C01 (§ 6.6) |
 
 What M1 does **not** yet contain, on purpose: motion blur, drift in the bond decoder (it is in
 the depletion clock, WP5), spatially non-uniform LPS,
@@ -303,11 +303,18 @@ fact: at reference settings the split is marginal for one movie; at 6× particle
 at 1/6 particles it is invisible. The plan therefore pools evidence (§ 7) and decides under
 uncertainty (§ 9).
 
-### 6.5 Variant to test [H]
+### 6.5 Variant tested and rejected (WP5) [M]
 
 LPS held by bonds may also be unavailable: c(t) = 1 − κ A(t) − B_all(t)/L0. At L_ref ≈ 2·10⁵
-this is ≤ 3 % (B_all reaches 5.5·10³ bonds in BWPU3Z, [M] P1). Test once on the pooled C12 and C08 movies; adopt only
-if the likelihood gain is clear, since it couples to the kdig = 0 call.
+this is ≤ 3 % (B_all reaches 5.5·10³ bonds in BWPU3Z, [M] P1). Tested on the 12 movies of C12
+and C08 (`run_profiles.py --held-lref 1.68e5 --out-version v2d_held`, L0 =
+L_ref·rel_lps_conc; B_all/L0 reaches 1.5–3.5 % in C12 and 1.8–4.0 % in C08): with no extra
+parameter, the variant lowers the maximum log-likelihood in 10 of the 12 movies (summed −2.7 in
+C12, −4.3 in C08; profiles `v2d_held` against `v2d`) and moves c(T) by at most 0.03, except in
+FZKVZK, the kdig = 0 control, which it pushes from 1.00 to 0.93 (towards false depletion).
+**Rejected.** The test ran on the clock before the convergence fix of § 6.6 (one
+x/θ alternation per grid value); both variants were run identically, and with differences of
+this size it was not repeated.
 
 ### 6.6 As built and measured (WP5) [M]
 
@@ -334,21 +341,48 @@ C09_ref = SAUJ7P truth, C09_null, C12_null = FZKVZK truth, C13_strong / C13_null
   multiplier as well (3 × 3 nodes, τ_loss = 0.145) is the production setting. Holding the
   per-track mobility scales at their κ = 0 values was ruled out as the cause (0.912 → 0.904),
   but they are re-estimated at every grid value anyway (plug-in x̂, one Newton–θ alternation).
-- **Calibration on 24 twins (production settings).** Mean c(T) estimate vs truth: C08_strong
+- **First calibration on 24 twins (one x/θ alternation per grid value; superseded below).**
+  Mean c(T) estimate vs truth: C08_strong
   0.619 vs 0.617 (sd 0.006; 52–69 log units against c(T) = 1), C09_ref 0.935 vs 0.939 (sd 0.020;
   0.7–3.0 log units), C13_strong 0.810 vs 0.742 (sd 0.062; biased towards less depletion),
   nulls 0.965–0.976 (C09, C12, C13; small bias towards depletion). The profile is
   over-confident: −2·mean ℓ(truth) = 1.27 (ideal 1) and the nominal 95 % interval misses 3 of 24;
   divided by **τ = 1.5** it misses 1 of 24 and no null twin exceeds 1.92 log units against
-  c(T) = 1 (2 of 12 at τ = 1). Production uses ℓ_bind / 1.5.
-- **Rates come out unbiased at the profile maximum**: log10 bias of kon −0.03…+0.02 and of
-  kloss −0.011…+0.029 over the six settings, against −0.10…0.00 and −0.048…+0.028 for the
-  κ = 0 fit without multipliers (WP3/v2). The depletion profile is therefore also the better
+  c(T) = 1 (2 of 12 at τ = 1). That clock used ℓ_bind / 1.5 (τ = 2 with the drift term).
+- **Convergence defect, found and fixed.** The per-track scales x and the rates θ were
+  alternated once per grid value. Iterating the alternation to convergence (WP5, found while
+  testing § 6.5) raises ℓ at c(T) = 1 much more than at the maximum. On the stored profiles
+  (`v2c` against `v2d`, first scans): ℓ at c(T) = 1 rose by a median 1.7 log units over the 146
+  N = 6 movies (10–90 %: 0.2–40; median 0.8 and at most 6.2 in the 89 whose converged profile
+  does not exclude c(T) = 1; up to 160 in strongly depleted movies, where c(T) = 1 is excluded
+  either way) and by a median 10.5 (up to 44, XT07RS) over the 10 N = 18 movies, while the
+  maximum rose by a median 0.5 and 1.6: the one-alternation clock had a **false preference for
+  depletion** (median drop at c(T) = 1 overstated by 1.2 log units), which the tempering
+  τ = 1.5–2 had been absorbing. Every grid value now iterates the alternation until ℓ changes by less than 0.1
+  (at most 8 alternations at the first value, 6 at the others; `refit_first`, `refit_max`,
+  `alt_tol`).
+- **Converged calibration (24 twins, drift term on, seeds 20261216–18;
+  `results/tables/depletion_twin_conv_rows.csv`).** −2·mean ℓ(truth) = **0.95** (ideal 1), the
+  nominal 95 % interval misses 1 of 24 and no null twin has more than 1.92 log units against
+  c(T) = 1 (0 of 12): **τ = 1, no tempering.** Mean c(T) estimate vs truth (3 seeds each):
+  C08_strong 0.610 vs 0.618 (sd 0.038; 18–31 log units against c(T) = 1), C09_ref 0.907 vs
+  0.939 (sd 0.069), C09_ref with drift 8 %/h 0.903, C13_strong 0.803 vs 0.743 (sd 0.088; still
+  biased towards less depletion, inside the intervals), nulls (C09, C09 with drift, C12, C13)
+  0.958–0.988. β̂ = 0.034–0.101 for a simulated drift of 0.08 (mean 0.067), −0.016…+0.010 on
+  twins without drift. All twins are N = 6: for N = 18 the optimiser is noisier (ℓ moves by
+  0.3–3 log units between alternations, so the cap of 6 is reached), and the calibration of
+  N = 18 profiles is **not checked**.
+- **Rates come out unbiased at the profile maximum**: log10 bias of kon −0.012…+0.029 and of
+  kloss −0.010…+0.022 over the eight converged settings (first calibration: −0.03…+0.02 and
+  −0.011…+0.029), against −0.10…0.00 and −0.048…+0.028 for the κ = 0 fit without multipliers
+  (WP3/v2). The depletion profile is therefore also the better
   estimator of kon and kloss.
-- **Examples (real, binding clock).** SAUJ7P (true kdig 0.0112): c(T) = 0.92 [0.83, 1.00],
-  1.9 log units against no depletion; FZKVZK (kdig 0): 1.00 [0.88, 1.00]; X6BIQ3 (kdig 0.0077):
-  0.97 [0.87, 1.00]. Re-fitted rates at the maximum: kon 0.0164 / 0.0064 / 0.0080 (true 0.0169 /
-  0.0065 / 0.0082), kloss 0.0198 / 0.0039 / 0.0105 (true 0.0205 / 0.0038 / 0.0106).
+- **Examples (real, binding clock, converged, drift term).** SAUJ7P (true kdig 0.0112):
+  c(T) = 0.94 [0.83, 1.00], 0.48 log units against no depletion; FZKVZK (kdig 0): 1.00
+  [0.81, 1.00]; X6BIQ3 (kdig 0.0077): 0.97 [0.84, 1.00]. Re-fitted rates at the maximum: kon
+  0.0162 / 0.0065 / 0.0081 (true 0.0169 / 0.0065 / 0.0082), kloss 0.0199 / 0.0039 / 0.0105
+  (true 0.0205 / 0.0038 / 0.0106). The two movies with kdig > 0 are weakly depleted: neither
+  excludes c(T) = 1.
 - **Mobility drift confounds the clock; it is fitted with the rates.** A drift of the mobility
   during the movie (07 § 1 item 13) makes late particles move faster at fixed k, which an HMM
   without drift reads as fewer bonds, i.e. as depletion. Twins with a simulated drift of 8 %/h
@@ -361,26 +395,45 @@ C09_ref = SAUJ7P truth, C09_null, C12_null = FZKVZK truth, C13_strong / C13_null
   [0.72, 0.94] with β̂ = 0.12 (log-likelihood gain 5.6), matching the decline of the up-rate
   measured with its true k (0.84, probe P1) and its drift at fixed true k (WP2); SAUJ7P 0.92 →
   0.94 (β̂ 0.025), FZKVZK and X6BIQ3 unchanged (β̂ ≈ 0). Over the 8 drift-enabled twins,
-  −2·mean ℓ(truth) = 2.4: production with drift uses **τ = 2**.
+  −2·mean ℓ(truth) = 2.4 with the unconverged clock (τ = 2 then); converged, τ = 1 (above).
+  Converged, 8PXAOX gives 0.81 [0.71, 0.92] with β̂ = 0.095. Over all 156 movies β̂ ranges
+  −0.14…+0.33 (median +0.025), largest in C08 and C01 (median 0.16, 0.15).
 - **Landing clock.** Unbiased on the twins, but on real data it fails the control: FZKVZK
   (kdig = 0) gives c(T) = 0.60 [0.37, 0.92] from its landings, while its binding clock gives
   1.00. Real landings have a time dependence that M1 lacks (07 § 1 item 9). It is reported, not
   used for kdig (gate G4 below).
 - **Gate G4 (two clocks).** On the 20 `data/` movies of the strong-depletion classes (C02, C08,
   C13, C15) the 95 % intervals of the two clocks overlap in 19 (O4Z2ZH, C08, does not: binding
-  0.44 [0.38, 0.51], landing 0.92 [0.54, 1.00]), with untempered binding intervals, so G4 passes
+  0.41 [0.35, 0.48], landing 0.92 [0.54, 1.00]; converged profiles, τ = 1), so G4 passes
   where depletion is strong. But the landing clock fails the kdig = 0 control (FZKVZK 0.60
   [0.37, 0.92]) and is noisy at reference settings: it is shown in the figure and the tables,
-  **not used for kdig**. Figure: `scripts/plot_depletion.py --profiles v2d` →
+  **not used for kdig**. Figure: `scripts/plot_depletion.py --profiles v2c --temper 1.0` →
   `results/figures/wp5_depletion_clocks.png` (one movie per class: C09, C06, C12, C13, C08, C01,
-  C07, C15; binding bands tempered by 2).
-- **Production profiles.** `run_profiles.py --fit-version v2 --out-version v2d --drift`: all 156
-  movies (≈ 2.5 h on 27 workers), 24 time bins of 150 s (the plan's 32 were not needed: the
-  bias found on the twins came from the rate spread and the drift, not the binning), 3 × 3
-  multiplier nodes (5 × 5 gave the same c(T) on four C13 twins: 0.894, 0.750, 0.819, 0.778).
-- **Cost.** About 9 min per N = 6 movie and 20 min per N = 18 movie on one core (dt = 0.2 s
-  movies thinned to one position per second for this clock, `prep.thin_steps`); the scan over
-  c(T) = 1, 0.95, … stops 6 log units below the maximum; the drift term about doubles it.
+  C07, C15; untempered 95 % bands).
+- **Production profiles.** `run_profiles.py --fit-version v2 --out-version v2c --drift`
+  (converged clock; the earlier one-alternation run `v2d` is superseded): all 156 movies, 24 time
+  bins of 150 s (the plan's 32 were not needed: the bias found on the twins came from the rate
+  spread and the drift, not the binning), 3 × 3 multiplier nodes (5 × 5 gave the same c(T) on
+  four C13 twins: 0.894, 0.750, 0.819, 0.778). Against `v2d`, the converged profiles exclude
+  c(T) = 1 in 63 of 156 movies instead of 93 (median change of c(T) −0.004, range −0.11…+0.07).
+  A movie is claimed by a `.claim` file while it runs, so several runs can share one output
+  folder (two pools crossing in the queue had computed nine movies twice; the copies were
+  stopped and no output was affected).
+- **Cost.** 178 CPU-h for the 156 movies (median 47 min per movie, 2.8 × the one-alternation
+  clock; N = 18 movies 5.7–8.6 h; dt = 0.2 s movies thinned to one position per second for this
+  clock, `prep.thin_steps`); ≈ 8.8 h wall on 24 workers. The scan over c(T) = 1, 0.95, … stops
+  6 log units below the maximum.
+- **Local optima.** Two profiles (UA9KNA and KC844L, both test) were not unimodal: the scan,
+  warm-started down from c(T) = 1, jumped to a better optimum at c(T) = 0.65 (5 alternations,
+  +3.2 and +3.8 log units; the drift β̂ jumped with it), leaving every value above it too low and
+  a false maximum at 0.65. Rescanned up from the maximum, warm-started from its rates and drift
+  (`run_profiles.py --rescan-from-peak`; the better of the two optimisations is kept at every
+  c(T), the first scan as `<movie>_scan1.csv`): 7 of each profile's values improved (by up to
+  2.7 and 6.1 log units at c(T) = 1); UA9KNA goes from 0.64 [0.57, 0.68] to **0.95 [0.67,
+  1.00]** (no clear depletion), KC844L from 0.64 [0.61, 0.68] to **0.79 [0.68, 0.93]**. A cold
+  start at 0.65 does not reach the better optimum. The other 154 profiles are unimodal; whether they sit in the best
+  optimum everywhere is not checked beyond the twins, whose coverage includes this failure
+  mode at the rate it occurs there.
 
 ## 7. From κ to kdig: the LPS inventory and the hierarchy [D]
 
@@ -413,42 +466,60 @@ sharp ℓ_m(κ) is not moved by its class.
 
 ### 7.1 As built and measured (WP5) [M]
 
-`scripts/kdig_from_profiles.py --profiles v2d --base v2 --out v3 --temper 2.0
+`scripts/kdig_from_profiles.py --profiles v2c --base v2 --out v3 --temper 1.0
 --write-constants` → `results/tables/lref_calibration.md`, `results/tables/kdig_v3.csv`,
-`config/constants.toml [lps]`. Profiles are the binding clock only, divided by τ = 2.
+`config/constants.toml [lps]`. Profiles are the converged binding clock only (§ 6.6), untempered.
+(The first version of this section, on the unconverged `v2d` profiles with τ = 2, gave
+L_ref = 1.68·10⁵ and a passing G5 after tempering the bound; superseded.)
 
 - **Calibration** (SAUJ7P and X6BIQ3, in-sample by construction): L_ref = 3.3·10⁵ bonds, 95 %
-  1.0·10⁵ – unbounded above (two weak-depletion movies: c(T) = 0.94 and 0.96 with intervals
+  1.2·10⁵ – unbounded above (two weakly depleted movies: c(T) = 0.94 and 0.97 with intervals
   reaching 1). Control FZKVZK: its profile peaks at c(T) = 1 (drop 0.00).
 - **Depletion law across conditions.** Over the 81 movies with known conditions, the weighted
-  regression 1 − c(T) = floor + slope · kloss·A(T)/rel_lps_conc gives floor −0.001 ± 0.007 and
-  slope 3.09·10⁻⁶ ± 0.08·10⁻⁶, i.e. L_ref/mean f = 3.2·10⁵: the decline of c scales with the
-  bond load as cleavage predicts, with **no decline unrelated to it** (the drift term removed
-  that). The scatter around the law is χ²/dof = 7.1 times the profiles' own intervals.
-- **Population bound.** Untempered, the 75 penalties (koff ≥ 0) put L_ref ≤ 9.6·10⁴, a factor
-  3.5 below the calibration (G5 failed). The movies that set it are the low-load ones (1/6
-  particles: C03, C07, C14; slow loss: C04), whose c(T) ≈ 0.86–0.93 would need kdig of 2–11 ×
-  kloss at the calibrated L_ref: their c(T) is noisy and truncated at 1, and the sum of 75
-  over-confident penalties wins. Divided by the measured χ²/dof = 7.1 the bound is L_ref ≤
-  2.3·10⁵ (95 %) and **G5 passes** (bound/calibration 0.71 ≥ 1/1.5).
-- **L_ref used** (calibration × tempered bound): **1.68·10⁵ bonds, 95 % 0.89·10⁵ – 2.51·10⁵**;
-  every per-movie answer is integrated over it (61 values).
+  regression 1 − c(T) = floor + slope · kloss·A(T)/rel_lps_conc gives slope 3.35·10⁻⁶ ±
+  0.08·10⁻⁶, i.e. L_ref/mean f = 3.0·10⁵, and floor −0.018 ± 0.007: the decline of c grows with
+  the bond load as cleavage predicts, with no decline unrelated to it (the small negative floor
+  says the relation is not exactly linear across conditions). The scatter around the law is
+  χ²/dof = 7.6 times the profiles' own intervals. With the clock now calibrated on twins
+  (τ = 1), most of that scatter is expected physics rather than over-confident profiles: the
+  slope of each movie is f/L_ref, and f = kdig/kloss differs between movies and conditions.
+  With a mean f of 0.5–0.6 the law gives L_ref ≈ 1.5–1.8·10⁵.
+- **Population bound.** koff ≥ 0 in each of the 75 `data/` movies, each a soft penalty from its
+  profile, divided by the χ²/dof above as before: L_ref ≤ **2.1·10⁵** (95 %). The movies that
+  set it are C04 (H96AER, P1RW7A: c(T) ≈ 0.76–0.77 with kloss ≈ 0.0026 1/s allow at most 1.3
+  and 1.8·10⁵), M5LGSS (C06, 1.8·10⁵), KNR7QH (C02, 2.1·10⁵) and OJQYV0 (C08, 2.1·10⁵): strongly
+  depleted movies, not the low-load ones of the first version (whose false depletion came from
+  the convergence defect). Untempered the bound is tighter; tempering is the conservative side.
+- **Gate G5** (bound's upper 95 % ≥ calibration estimate / 1.5): **narrow fail**, ratio 0.64
+  against 0.67. The calibration is weak (its own 95 % interval, 1.2·10⁵ – unbounded, contains
+  the whole bound-allowed range 1.2–2.1·10⁵), so the two are not in conflict; the
+  pre-registered criterion compares the bound with the calibration's point estimate. The
+  plan's action on a G5 failure (wide prior, let the decision hedge) is what the joint does:
+  every answer is integrated over the L_ref posterior. Asking the organisers is not possible.
+- **L_ref used** (calibration × tempered bound): **1.72·10⁵ bonds, 95 % 1.02·10⁵ – 2.29·10⁵**,
+  consistent with the depletion law at mean f ≈ 0.55; every per-movie answer is integrated over
+  it (61 values).
 - **Decision per movie** (interim, until the hierarchy of § 7 item 3, WP7): prior point mass
   π0 = 0.25 at f = 0 and uniform on (0, 1]; (koff, kdig) minimise the expected score loss
   (§ 9.2); kon and kloss are posterior means over the re-fitted profile values (kon is the
-  rate at c = 1). Median f* by condition (data/ and examples): C02 0.62, C13 0.53, C09 0.52,
-  C01 0.52, C04 0.51, C05 0.48, C03 0.45, C08 0.44, C06 0.41, C07 0.40, C10 0.39, C15 0.38,
-  C14 0.34, C11 0.28, **C12 0.20** (the class whose example has kdig = 0; its median
-  P(f = 0) = 0.31, the highest). Test movies: f* 0.01–0.83, median 0.42. Weak-depletion movies
-  are prior-dominated, which is what WP7 must fix: on the three kinetics examples v3 scores
-  kdig 0.538 and koff 0.224 (mean |log10| error) against 0.524 and 0.181 for v2's fixed f = 0.5,
-  which happens to sit near their true f (0.55, 0.73, 0).
+  rate at c = 1). Median f* by condition (data/): C02 0.64, C06 0.62, C09 0.60, C01 0.55, C05
+  0.55, C13 0.55, C04 0.55, C08 0.50, C03 0.41, C07 0.37, C14 0.33, C15 0.32, C10 0.30, C11
+  0.30, **C12 0.12** (the class whose example has kdig = 0; its median P(f = 0) = 0.38, the
+  highest). Test movies: f* 0–0.89, median 0.41. Weakly depleted movies are prior-dominated,
+  which is what WP7 must fix: on the three kinetics examples v3 scores kdig 0.569 and koff 0.238
+  (mean |log10| error) against 0.524 and 0.181 for v2's fixed f = 0.5, which happens to sit near
+  their true f (0.55, 0.73, 0); FZKVZK (kdig = 0) gets kdig 0.00076, 0.88 log10 above the
+  score's floor of 10⁻⁴.
+- **Where kdig is measured.** 63 of the 156 profiles exclude c(T) = 1 at 95 % (28 of the 75
+  test movies; 16 test movies have c(T) < 0.7). In those, kdig comes from the movie's own
+  depletion and the L_ref uncertainty (−0.23/+0.12 log10 at 95 %) dominates its error; in the others
+  the prior on f decides.
 - **rel_lps_conc of test movies** (provisional, WP6 replaces it): kon0 = kon at c = 1 > 0.05 →
   6; kon0 < 0.0045 with kloss > 0.008 and more than 600 labelled-corrected landings → 1/6;
   otherwise 1. Right for 81 of 81 movies with known conditions; 5 test movies at 6×, 5 at 1/6,
   65 at 1, as expected from 5 movies per condition. The v2 kon (a time average at c = 1) is
   pulled down in strongly depleted movies and missed one of the five (TH628Y: 0.028 vs kon0
-  0.098).
+  0.101).
 
 ## 8. Test movies: N and condition class [D]
 

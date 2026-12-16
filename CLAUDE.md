@@ -74,11 +74,15 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
 - **Depletion (WP5)**: measured per movie by a binding clock c(t) = 1 − κA(t) inside the HMM,
   which **must integrate the per-track rate multipliers and fit a mobility drift** (without
   either, sticky late particles or faster late particles read as false depletion or its
-  absence). c(T) ≈ 0.5–0.7 at 6× particles or LPS, 0.86–0.93 at reference settings, 1.00 in
-  C12; across conditions 1 − c(T) follows kloss·A/rel with zero offset. The landing clock fails
-  the kdig = 0 control and is not used. L_ref = 1.68·10⁵ bonds (`config/constants.toml`). In
-  weakly depleted movies the koff/kdig split is decided by the prior on f = kdig/kloss: the
-  class hierarchy (WP7) is where the remaining kdig score is.
+  absence), and **must iterate the x/θ alternation to convergence at every c(T)** (one
+  alternation left c = 1 too low: a false preference for depletion). Converged, it is
+  calibrated on twins without tempering (τ = 1). c(T) ≈ 0.47–0.67 at 6× particles or LPS,
+  0.77 in C04, 0.85–0.94 at reference settings, 1.00 in C12 and C14; 1 − c(T) grows with
+  kloss·A/rel. The landing clock fails the kdig = 0 control and is not used. L_ref = 1.72·10⁵
+  bonds (`config/constants.toml`; calibration and bound differ by a factor 1.6, gate G5 a narrow
+  fail). Check profiles for local optima (non-unimodal scans; `--rescan-from-peak`). In weakly
+  depleted movies the koff/kdig split is decided by the prior on f = kdig/kloss: the class
+  hierarchy (WP7) is where the remaining kdig score is.
 - Splitting the loss rate into koff and kdig is only possible at the movie level, through the
   LPS depletion c(t) that only cleavage causes. This is the hardest and most expensive part of
   the score: answering kdig = 0 when it is not costs ~2 log10 units for that movie.

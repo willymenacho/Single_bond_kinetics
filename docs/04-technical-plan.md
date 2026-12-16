@@ -79,7 +79,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP2 | Emission law from the truth | done (item 7 moves to WP3, as planned) | `scripts/fit_emission.py` → `config/constants.toml`, `results/tables/emission_models.md`; `07` § 1 items 2–4, 7, 13; G1 triggered: δ per particle type | 15 Dec |
 | WP3 | Inference engine and first HMM submission (v1) | done | `bondkin.generator.build_tables`, `bondkin.hmm`, `bondkin.fit`; `scripts/run_fit.py`, `run_decode.py`, `check_delta.py`; v1 installed and archived; G2 passed (0.560) | 15 Dec |
 | WP4 | Digital twin, recovery, Bayes ceiling | done | `bondkin.simulate`, `scripts/run_twin.py`, `summarise_twin.py` → `results/tables/twin_examples_summary.md`; G3 passed (ceiling gap ≤ 0.008); G1 → δ per movie; kloss bias −5 % (to −9.5 %) for § 9.3 | 15 Dec |
-| WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; profiles of all 156 movies (`v2d`); 32 + 8 twins; G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; G5 passed after tempering the bound by its measured over-dispersion; L_ref = 1.68·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
+| WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; converged profiles of all 156 movies (`v2c`; the first, unconverged run `v2d` read false depletion and is superseded); 32 + 8 + 24 converged twins (τ = 1); G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; § 6.5 variant rejected; two non-unimodal test profiles rescanned; G5 a narrow fail (bound/calibration 0.64 vs 0.67; the calibration is weak and contains the bound), joint L_ref = 1.72·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
 | WP6 | Test movies: N and class | not started | | |
 | WP7 | Hierarchy, decision layer, bias correction (v2, v3) | not started | | |
 | WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | not started | | |
@@ -93,15 +93,17 @@ Latest scores on the examples (organisers' `score.py`, `results/tables/scores_lo
 | v0 baseline | 0.424 (0.399, 0.468, 0.406) | 0.165 | 0.285 | 0.462 | 0.023 | partly: δ and the first-step ratio come from probes on the examples; D_anchor is effectively in-sample (ratio measured on these three movies) |
 | v1 HMM (WP3) | 0.560 (0.507, 0.580, 0.589) | 0.019 | 0.177 | 0.526 | 0.013 | partly: δ and τ_D were fitted on the bond examples with their truth (WP2); every movie's rates, D_anchor and scales are fitted without truth; the kinetics examples were used only to check |
 | v2 = v1 + δ free per movie (G1) | 0.560 (0.507, 0.580, 0.589) | 0.026 | 0.181 | 0.524 | 0.004 | partly: τ_D from WP2; δ now fitted per movie without truth; the switch was decided on the twin (WP4), not on these scores |
-| v3 = v2 bonds + WP5 kinetics | 0.560 (0.507, 0.580, 0.589) | 0.010 | 0.224 | 0.538 | 0.004 | partly: L_ref is calibrated on SAUJ7P and X6BIQ3 (two of these three movies); τ and the bound's tempering come from twins and data/; f per movie from an interim prior (WP7 replaces it) |
+| v3 = v2 bonds + WP5 kinetics | 0.560 (0.507, 0.580, 0.589) | 0.011 | 0.238 | 0.569 | 0.004 | partly: L_ref is calibrated on SAUJ7P and X6BIQ3 (two of these three movies); τ = 1 from twins, the bound from data/; f per movie from an interim prior (WP7 replaces it) |
 
 `submission/` holds v3 (valid; 150 files, 56,212,606 rows). Test movies use N = 6 (provisional
-until WP6). v3 takes kon, koff and kdig from the WP5 depletion profiles: kon improves (0.026 →
-0.010) because the profile maximum re-fits the rates with the rate spread and the drift; the
-koff/kdig split comes from an interim prior on f = kdig/kloss that dominates in weakly
-depleted movies such as these three, so it is not better than v2's fixed f = 0.5 here
-(kdig 0.538 vs 0.524, koff 0.224 vs 0.181; v2's 0.5 happens to sit near their true f of 0.55,
-0.73 and 0). The hierarchy of WP7 is what should move these numbers.
+until WP6). v3 takes kon, koff and kdig from the WP5 depletion profiles (converged clock,
+`v2c`): kon improves (0.026 → 0.011) because the profile maximum re-fits the rates with the
+rate spread and the drift; the koff/kdig split comes from an interim prior on f = kdig/kloss
+that dominates in weakly depleted movies such as these three, so it is not better than v2's
+fixed f = 0.5 here (kdig 0.569 vs 0.524, koff 0.238 vs 0.181; v2's 0.5 happens to sit near
+their true f of 0.55, 0.73 and 0). These three movies cannot show the gain where it is
+expected, in the 28 test movies whose own profile excludes c(T) = 1. The hierarchy of WP7 is
+what should move the numbers of the weakly depleted ones.
 
 ### 3.2 What the planning session measured
 
@@ -620,8 +622,10 @@ bash scripts/check_env.sh
 scripts/py scripts/fit_emission.py                 # WP2 → config/constants.toml
 scripts/py scripts/run_fit.py --version v2 --free-delta --jobs 20
 scripts/py scripts/run_decode.py --version v2 --jobs 20
-scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2d --drift --jobs 27   # WP5
-scripts/py scripts/kdig_from_profiles.py --profiles v2d --base v2 --temper 2.0 --write-constants
+scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --jobs 24   # WP5
+scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --sets test --movies UA9KNA KC844L --rescan-from-peak
+scripts/py scripts/landing_profiles.py --profiles v2c --jobs 16
+scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v2 --out v3 --temper 1.0 --write-constants
 scripts/py scripts/make_submission.py --version v3 # hierarchy, decisions, validate, archive
 scripts/py scripts/score_examples.py               # organisers' score.py, logged
 scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
@@ -660,10 +664,26 @@ scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
   was first a factor 3.5 below the calibration (G5 failed); its drivers were low-load movies
   whose c(T) is noisy and truncated at 1, and the data/ movies scatter around the depletion law
   7.1 × more than their profiles say; tempered by that χ²/dof the bound agrees (G5 passed).
+  [Superseded the same day by "WP5 closed" below: these profiles had a convergence defect.]
   Across 81 movies 1 − c(T) follows kloss·A/rel with zero offset. L_ref = 1.68·10⁵ bonds (95 %
   0.89–2.51·10⁵). Test rel_lps_conc from kon at c = 1 (81/81 on known movies). The kdig
   answers use an interim prior on f; WP7 must replace it with the class hierarchy (data/
   medians of f* already order the classes: C12 lowest, 0.20).
+- **16 Dec, WP5 closed.** Testing the § 6.5 variant (rejected) exposed a convergence defect in
+  the binding clock: one x/θ alternation per grid value left ℓ at c = 1 too low by a median
+  1.7 log units for N = 6 (up to 160 in strongly depleted movies) and 10.5 for N = 18 (up to
+  44), against a median 0.5 and 1.6 at the maximum: a false preference for depletion that the
+  tempering τ = 1.5–2 had been hiding. Every grid value now iterates to convergence; re-calibrated on 24 twins it needs
+  no tempering (τ = 1; 1 of 24 truths outside the 95 % interval, 0 of 12 nulls with false
+  depletion). All 156 profiles re-run (`v2c`, 178 CPU-h, ≈ 9 h wall; two pools crossing in the
+  queue computed nine movies twice until the copies were stopped; runs now claim movies). Two
+  test profiles were not unimodal (a jump to a better optimum part-way down) and were rescanned
+  from their maximum (UA9KNA 0.64 → 0.95, KC844L 0.64 → 0.79). With the converged profiles the
+  population bound is set by strongly depleted movies (C04 first: clear depletion with slow
+  loss), L_ref ≤ 2.1·10⁵, and G5 fails narrowly against the weak calibration (0.64 vs 0.67);
+  the joint L_ref is 1.72·10⁵ (95 % 1.02–2.29·10⁵), consistent with the depletion law at mean
+  f ≈ 0.55. v3 regenerated: example scores kon 0.011, koff 0.238, kdig 0.569 (weakly depleted
+  examples, prior-dominated). Numbers in `07` § 6.6 and § 7.1.
 - **16 Dec, v2.** `run_fit.py --free-delta`: the v1 pipeline with δ free per movie (G1). Full
   fit 30 min wall; 14 movies at the round limit. Against v1 over the 150 scored movies: D_anchor
   moves by a median +0.002 log10 (90 % within 0.066), kon within 0.09 (max 0.24). δ in data/:

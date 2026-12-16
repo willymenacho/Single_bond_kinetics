@@ -252,7 +252,7 @@ def profile_binding(steps: MovieSteps, n_sites: int, delta: float, sigma2_um2: f
                     tau_on: float = 0.18, refit_x: int = 1, v_nodes: int = 1,
                     tau_loss: float = 0.0, drift: bool = False, held_L0: float = 0.0,
                     refit_first: int = 8, refit_max: int = 6, alt_tol: float = 0.1,
-                    verbose: bool = False) -> pd.DataFrame:
+                    drift0: float = 0.0, verbose: bool = False) -> pd.DataFrame:
     """Profile log-likelihood of the binding clock on a grid of c_end = c(T) (descending from 1).
 
     At each grid value κ = (1 − c_end)/A(T); (log kon, log kloss[, log D_anchor]) are
@@ -267,7 +267,9 @@ def profile_binding(steps: MovieSteps, n_sites: int, delta: float, sigma2_um2: f
     sticky ones (WP5, twin). The scan stops once the profile has fallen ``stop_drop`` log units
     below its running maximum. ``held_L0`` > 0 (bonds, L0 = L_ref·rel_lps_conc) switches on the
     variant of 07 § 6.5, LPS held by bonds unavailable: c(t) = 1 − κA(t) − B_all(t)/L0 (c_end
-    keeps its meaning 1 − κA(T), the cleaved part only).
+    keeps its meaning 1 − κA(T), the cleaved part only). ``drift0`` is the starting drift β
+    (the rates start at ``kon_per_s``, ``kloss_per_s``): a scan can be started from another
+    scan's optimum.
 
     Returns one row per grid value: c_end, kappa, kon_per_s (c = 1 value), kloss_per_s,
     D_anchor_um2_s, ll_bind (natural log, marginal over the scales), seconds.
@@ -288,7 +290,7 @@ def profile_binding(steps: MovieSteps, n_sites: int, delta: float, sigma2_um2: f
     bounds = [tuple(np.log(RATE_BOUNDS_PER_S))] * 2 + [tuple(np.log(D_BOUNDS_UM2_S))]
     free = [0, 1, 2] if free_D else [0, 1]
     if drift:   # mobility drift over the movie, re-fitted with the rates (07 § 1 item 13)
-        theta = np.r_[theta, 0.0]
+        theta = np.r_[theta, drift0]
         bounds.append((-0.8, 0.8))
         free.append(3)
     rows, best = [], -np.inf

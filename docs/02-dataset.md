@@ -247,18 +247,29 @@ full tables in `results/tables/emission_models.md` (generated).
 ### Added by WP5 (16 December 2026, depletion profiles of all 156 movies, model-based)
 
 29. **The binding rate at c = 1 scales with the LPS concentration:** kon0 (the profile's rate at
-    the start of the movie) is 0.096–0.140 1/s in C08 (6× LPS), 0.0021–0.0029 in C15 (1/6 LPS)
-    and 0.0027–0.030 in all other conditions (`results/tables/lref_calibration.md`). With a few
+    the start of the movie) is 0.099–0.145 1/s in C08 (6× LPS), 0.0021–0.0029 in C15 (1/6 LPS)
+    and 0.0028–0.030 in all other conditions (`results/tables/lref_calibration.md`). With a few
     other features it identifies rel_lps_conc of all 81 movies with known conditions.
-30. **LPS depletion follows the bond load:** the binding clock's c(T) is 0.49 (C08), 0.58
-    (C13), 0.67 (C02) as condition medians, 0.86–0.93 at reference settings, 1.00 in C12 and
-    C14; 1 − c(T) is proportional to kloss·A(T)/rel_lps_conc with an offset of −0.001 ± 0.007
-    over the 81 movies (`07` § 7.1). Model-based (M1 with rate spread and drift).
+30. **LPS depletion follows the bond load:** the binding clock's c(T), as condition medians, is
+    0.47 (C08, 6× LPS), 0.57 (C13) and 0.67 (C02) at 6× particles, 0.70 in C01 (N = 18), 0.77 in
+    C04, 0.85–0.94 at the other reference settings (C05, C06, C09, C10, C11), 0.94–0.97 at 1/6
+    particles or 1/6 LPS (C03, C07, C15) and 1.00 in C12 and C14. Across the 81 movies with
+    known conditions 1 − c(T) grows with kloss·A(T)/rel_lps_conc (slope 3.35·10⁻⁶ ± 0.08·10⁻⁶,
+    offset −0.018 ± 0.007), with 7.6 × more scatter than the profiles' intervals: the slope is
+    f/L_ref per movie, and f = kdig/kloss differs between movies (`07` § 7.1). Model-based (M1
+    with rate spread and drift, converged clock).
 31. **The landing rate is not a clean cleavage clock:** it agrees with the binding clock where
     depletion is strong (19 of 20 movies) but falls in FZKVZK (kdig = 0; c(T) = 0.60 from
     landings), continuing finding 27.
 32. **Mobility drift is common:** fitted per movie in the depletion clock, the relative change
-    of D over the movie is −0.13…+0.34 (median +0.03) over 156 movies.
+    of D over the movie is −0.14…+0.33 (median +0.025) over 156 movies, largest in C08 and C01
+    (condition medians +0.16, +0.15).
+33. **C04 depletes LPS despite slow loss:** its c(T) is 0.76–0.93 (median 0.77) with kloss ≈
+    0.0026 1/s, the slowest loss of all conditions but C12. With koff ≥ 0, two C04 movies
+    (H96AER, P1RW7A) allow L_ref ≤ 1.3·10⁵ and 1.8·10⁵ bonds: they set the population bound,
+    and if L_ref is near that, most of C04's loss is cleavage. C12, with the same known
+    settings, shows no depletion (c(T) = 1.00) — the two conditions differ in their hidden
+    rates, not only in their loss rate.
 
 ## Descriptive hints, not conclusions
 

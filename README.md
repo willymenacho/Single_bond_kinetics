@@ -53,11 +53,13 @@ measured (kloss −5 %, to be corrected), and δ is shown to vary by movie (fitt
 now on). `submission/` holds **v2** (v1 with δ per movie; D_anchor log10 error 0.004 on the
 kinetics examples).
 **WP5 done (16 December 2026):** the LPS left on the surface, c(t), is measured per movie by a
-binding clock inside the HMM (with per-particle rate spread and mobility drift); it falls to
-≈ 0.5–0.7 at 6× particles or LPS and stays at 1 in C12, and across conditions it follows the
-bond load as cleavage predicts. The LPS inventory L_ref = 1.68·10⁵ bonds comes from two
-calibration movies and a physical bound (koff ≥ 0) that agree (gate G5). `submission/` holds
-**v3** (kon log10 error 0.010 on the kinetics examples; the koff/kdig split still relies on an
+binding clock inside the HMM (with per-particle rate spread and mobility drift, iterated to
+convergence and calibrated on 24 simulated twins); it falls to ≈ 0.47–0.67 at 6× particles or
+LPS and stays at 1 in C12 and C14, and across conditions it grows with the bond load as
+cleavage predicts. The LPS inventory L_ref = 1.72·10⁵ bonds combines two weak calibration
+movies with a physical bound (koff ≥ 0) that is a factor 1.6 tighter (gate G5 a narrow fail;
+the answers integrate over the uncertainty). `submission/` holds **v3** (kon log10 error 0.011
+on the kinetics examples; in weakly depleted movies the koff/kdig split still relies on an
 interim prior). Figure: `results/figures/wp5_depletion_clocks.png`. Next: WP6 (N and condition
 of test movies) and WP7 (class hierarchy for the split).
 
