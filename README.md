@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **Entrega** | [`v2_hmm/resultados/`](v2_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
-| **Enlaces** | 55,0 % exacto, 96,3 % con margen de ±1 (techo del problema: 58,9 %) |
+| **Enlaces** | 55,0 % exacto, 96,3 % con margen de ±1 (58,9 % en películas gemelas simuladas) |
 | **Constantes** | error \|log10\|: kon 0,024 · koff+kdig 0,029 · D_anchor 0,018 |
 | **Método** | HMM de nacimiento y muerte por película, con escala de difusión por partícula |
 
