@@ -28,7 +28,7 @@ import hmm_pelicula as H  # noqa: E402
 DATOS = Path(os.environ.get("P1_DATOS", str(AQUI / "datos")))
 
 
-def tareas(conjunto, N_test):
+def tareas(conjunto, N_test, N_forzado=None):
     cond = pd.read_csv(DATOS / "conditions.csv").set_index("condition_id")
     mv = pd.read_csv(DATOS / conjunto / "movies.csv")
     out = []
@@ -37,6 +37,8 @@ def tareas(conjunto, N_test):
             N = int(cond.loc[m.condition_id, "max_multivalency"])
         else:
             N = N_test
+        if N_forzado:
+            N = N_forzado
         ruta = DATOS / conjunto / "tracks" / f"{m.movie_id}.parquet"
         out.append((str(ruta), N, float(m.dt_s), int(m.n_frames)))
     # las mas grandes primero: reparte mejor la carga
@@ -48,10 +50,12 @@ def main():
     ap.add_argument("conjunto")
     ap.add_argument("--procs", type=int, default=14)
     ap.add_argument("--N-test", type=int, default=6)
+    ap.add_argument("--N-forzado", type=int, default=None,
+                    help="usa este N en todas las peliculas (p. ej. 18 para comparar verosimilitudes)")
     ap.add_argument("--salida", default=str(AQUI / "salidas" / "v0"))
     a = ap.parse_args()
     sal = Path(a.salida) / a.conjunto
-    ts = tareas(a.conjunto, a.N_test)
+    ts = tareas(a.conjunto, a.N_test, a.N_forzado)
     t0 = time.time()
     print(f"{a.conjunto}: {len(ts)} peliculas, {a.procs} procesos -> {sal}", flush=True)
     with ProcessPoolExecutor(a.procs) as ex:
