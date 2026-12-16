@@ -4,8 +4,6 @@
 
 Code: https://github.com/willymenacho/Single_bond_kinetics · Notebook: `resumen/resumen_2.11.ipynb`
 
-**Team:** Willy Menacho (lead) — UMSS site. *(co-authors to be added before submitting)*
-
 ---
 
 ## The problem

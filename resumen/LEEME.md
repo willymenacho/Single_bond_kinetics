@@ -32,11 +32,9 @@ cd resumen && jupyter lab resumen_2.11.ipynb
    forma clásica es el clasificador de condiciones.
 4. **La sección 7, lo que no pudimos resolver.** Contamos dos intentos fallidos a propósito.
    Si creéis que resta en vez de sumar, decidlo.
-5. **Los nombres del equipo**: mandádmelos y los añado a `RESUMEN.md`.
 
 ## Lo que falta para entregar
 
-- [ ] Nombres del equipo
 - [ ] Grabar el vídeo (guion en `GUION_VIDEO.md`)
 - [ ] Pasar `RESUMEN.md` a Google Docs, con enlace de lectura para cualquiera
 - [ ] Enviar el formulario: https://tally.so/r/rD64k2 — **uno por equipo y por reto**
