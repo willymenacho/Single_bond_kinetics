@@ -1,0 +1,736 @@
+# Master plan — challenge 2.11
+
+Deadline: **17 December 2026, 23:59 EST** (18 December 00:59 Bolivia, 05:59 Central Europe).
+Rewritten on 15 December 2026, 17:10 Bolivia time, after a planning session that measured the
+example movies (probes P1–P5). It replaces the first plan of the setup session.
+
+Companion: [`07-model-and-methods.md`](07-model-and-methods.md) holds the equations, algorithms
+and module interfaces. This file says **what to build, in which order, how to know it is done,
+and what to do when it is not**.
+
+## 0. How to use this document
+
+A new Claude Code session starts here:
+
+1. Read `CLAUDE.md`, then § 3 (status board) and § 8 (schedule) of this file.
+2. Take the first work package (WP) of § 6 whose status is not `done` and whose dependencies
+   are `done`. Read its section and the sections of `07-model-and-methods.md` it names.
+3. Follow the session protocol of § 9. One WP per session when possible.
+4. Before stopping: update the status board, the score log and the docs, and say what the next
+   session should do.
+
+If a result contradicts this plan, the result wins: write it down (§ 15) and change the plan.
+
+## 1. What winning means
+
+Two audiences, both must be served.
+
+- **The scorer** (`score.py`): share of the 56 million positions with exactly the right bond
+  count, and the mean absolute log10 error of kon, koff, kdig, D_anchor over 150 movies.
+- **The jury**: a panel with a non-disclosed rubric focused on **domain understanding, physical
+  significance and solution robustness**; deliverables are a ~2-minute video, a 1–2-page summary
+  and public code.
+
+A black-box classifier trained on three example movies can serve neither: it has no truth for
+N = 18, dt = 0.2 s, dt = 5 s or high noise, and it explains nothing. Our position:
+**we do not classify motion, we invert the experiment.** Every number we submit is the
+output of an explicit physical model with units, an uncertainty and a check.
+
+## 2. Strategy
+
+### 2.1 Thesis
+
+The dataset follows a generative model that the README states in words. We reconstruct that
+model quantitatively from the examples (model M1, § 1 of `07`), build its exact likelihood,
+and answer with the Bayes-optimal decision for the scorer's own metric. A simulator of the
+same model (the *digital twin*) validates each step where the examples cannot.
+
+### 2.2 Six signature ideas
+
+These are what make the project more than an HMM. Each maps to work packages and to a figure.
+
+| # | Idea | Why it matters | WP |
+|---|---|---|---|
+| 1 | **A mobility law read from the data:** D(k) = D_anchor/(k + δ), δ ≈ 0.25 — friction adds per bond, plus a constant term worth a quarter of an anchor. Consequence: the mobility seen with one bond is about 0.8·D_anchor, not D_anchor | physics discovery in the literal sense; taking D(1) for D_anchor would cost about 0.1 log10 (a factor 1.25) in every movie, and a 1/k ladder misplaces every level | WP2 |
+| 2 | **Particles are individuals:** each has its own mobility scale (sd ≈ 13 %) and rate multipliers; we marginalise them instead of ignoring them | bond accuracy (0.48 → 0.49, 0.50 → 0.57, 0.54 → 0.56 in the prototype) and unbiased movie rates | WP3, WP7 |
+| 3 | **Two clocks for cleavage:** only cleavage uses LPS up, so the binding rate *and* the landing rate decay together; a mass balance over all particles (visible or not) turns the decay into kdig | this is the only route to the koff/kdig split, and the agreement of two independent clocks is a model check the jury can see | WP5 |
+| 4 | **The LPS inventory from a physical bound:** koff ≥ 0 in all 150 movies bounds the one constant that converts depletion into kdig, on top of the two calibration movies | removes the weakest link (a constant calibrated on two movies) | WP5, WP7 |
+| 5 | **Score-aware Bayesian decisions:** posterior mode for bonds, posterior median in log space for rates, a joint koff/kdig choice that prices the risk of answering 0 | the scorer's asymmetric cost is handled by design, not by a tuned threshold | WP7 |
+| 6 | **A digital twin with a Bayes ceiling:** on simulated movies the exact decoder is optimal; if the real examples reach the same accuracy, the remaining errors are irreducible and we can say so. The twin also yields an identifiability atlas: which experimental designs can resolve kdig | robustness with a proof-like argument, and advice an experimentalist can use | WP4, WP9 |
+
+### 2.3 What we deliberately do not do
+
+- No neural decoder as the main method. Under M1 the exact posterior is optimal; a network
+  could only match it. It is a gated stretch (S1) in case the twin shows M1 is incomplete.
+- No condition-level answers. Classes are priors (rule 7 of `CLAUDE.md`).
+- No tuning on `test/`. Test movies enter through their own likelihood and through the shared
+  hierarchical prior, never through truth (there is none) nor through hand-set thresholds.
+  Global constants come from the examples and the twin only.
+
+## 3. Where we stand
+
+### 3.1 Status board (update at the end of every session)
+
+| WP | Title | Status | Evidence / where | Updated |
+|---|---|---|---|---|
+| WP0 | Data, loaders, inventory, documentation | done | `02-dataset.md`, `tests/test_io.py` | 15 Dec |
+| — | Planning probes P1–P5 | done | `scripts/probes/`, `results/tables/probes/` | 15 Dec |
+| WP1 | Submission plumbing, scoring harness, baseline (v0) | done | `prep`, `nuisance`, `submission`, `scoring`, `baseline` modules; 39 tests; v0 valid (150 files, 56,212,606 rows), archived `results/submissions/v0/`; score log row 1 | 15 Dec |
+| WP2 | Emission law from the truth | done (item 7 moves to WP3, as planned) | `scripts/fit_emission.py` → `config/constants.toml`, `results/tables/emission_models.md`; `07` § 1 items 2–4, 7, 13; G1 triggered: δ per particle type | 15 Dec |
+| WP3 | Inference engine and first HMM submission (v1) | done | `bondkin.generator.build_tables`, `bondkin.hmm`, `bondkin.fit`; `scripts/run_fit.py`, `run_decode.py`, `check_delta.py`; v1 installed and archived; G2 passed (0.560) | 15 Dec |
+| WP4 | Digital twin, recovery, Bayes ceiling | done | `bondkin.simulate`, `scripts/run_twin.py`, `summarise_twin.py` → `results/tables/twin_examples_summary.md`; G3 passed (ceiling gap ≤ 0.008); G1 → δ per movie; kloss bias −5 % (to −9.5 %) for § 9.3 | 15 Dec |
+| WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; profiles of all 156 movies (`v2d`); 32 + 8 twins; G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; G5 passed after tempering the bound by its measured over-dispersion; L_ref = 1.68·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
+| WP6 | Test movies: N and class | not started | | |
+| WP7 | Hierarchy, decision layer, bias correction (v2, v3) | not started | | |
+| WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | not started | | |
+| WP9 | Validation report, events, identifiability atlas, figures | not started | | |
+| WP10 | Deliverables and hand-in | not started | | |
+
+Latest scores on the examples (organisers' `score.py`, `results/tables/scores_log.md`):
+
+| version | bonds share exact (8PXAOX, 9HV39E, BWPU3Z) | kon | koff | kdig | D_anchor | in-sample |
+|---|---|---|---|---|---|---|
+| v0 baseline | 0.424 (0.399, 0.468, 0.406) | 0.165 | 0.285 | 0.462 | 0.023 | partly: δ and the first-step ratio come from probes on the examples; D_anchor is effectively in-sample (ratio measured on these three movies) |
+| v1 HMM (WP3) | 0.560 (0.507, 0.580, 0.589) | 0.019 | 0.177 | 0.526 | 0.013 | partly: δ and τ_D were fitted on the bond examples with their truth (WP2); every movie's rates, D_anchor and scales are fitted without truth; the kinetics examples were used only to check |
+| v2 = v1 + δ free per movie (G1) | 0.560 (0.507, 0.580, 0.589) | 0.026 | 0.181 | 0.524 | 0.004 | partly: τ_D from WP2; δ now fitted per movie without truth; the switch was decided on the twin (WP4), not on these scores |
+| v3 = v2 bonds + WP5 kinetics | 0.560 (0.507, 0.580, 0.589) | 0.010 | 0.224 | 0.538 | 0.004 | partly: L_ref is calibrated on SAUJ7P and X6BIQ3 (two of these three movies); τ and the bound's tempering come from twins and data/; f per movie from an interim prior (WP7 replaces it) |
+
+`submission/` holds v3 (valid; 150 files, 56,212,606 rows). Test movies use N = 6 (provisional
+until WP6). v3 takes kon, koff and kdig from the WP5 depletion profiles: kon improves (0.026 →
+0.010) because the profile maximum re-fits the rates with the rate spread and the drift; the
+koff/kdig split comes from an interim prior on f = kdig/kloss that dominates in weakly
+depleted movies such as these three, so it is not better than v2's fixed f = 0.5 here
+(kdig 0.538 vs 0.524, koff 0.224 vs 0.181; v2's 0.5 happens to sit near their true f of 0.55,
+0.73 and 0). The hierarchy of WP7 is what should move these numbers.
+
+### 3.2 What the planning session measured
+
+All numbers are from the probes (prototype code, the six example movies, in-sample). Full list
+with labels in § 1 of `07`; data facts in `02-dataset.md`.
+
+1. The ladder is D(k) = D_anchor/(k + δ): 1/D(k) is linear in k within 0.4–1.5 %, with
+   δ = 0.27, 0.24, 0.20 in the three bond examples; the first step of a track gives 0.76–0.87
+   (mean 0.81) of the true D_anchor in the kinetics examples (P1, P3, P4).
+2. Each particle has its own mobility scale, sd ≈ 0.13 (P4).
+3. Gaps are random, per-movie probability 0.05–4.9 %, independent of k (P1, P5).
+4. Positional noise is small: σ² ≲ 0.001 µm² on average in standard conditions, 0.0016–0.0058
+   µm² per movie in C05; it differs between movies (P5).
+5. With the true parameters and the corrected ladder, a prototype decoder gets **0.49, 0.57,
+   0.56 share exact** on the three bond examples (0.48, 0.50, 0.54 without the mobility scale)
+   (P4). In a C09-like movie a bond state lasts about ten frames, and neighbouring levels of
+   the ladder differ by a factor 1.8 (k = 1, 2) down to 1.19 (k = 5, 6), so a score near
+   0.5–0.6 at dt = 1 s, N = 6 is what the information allows. Expect more at
+   dt = 0.2 s and much less at dt = 5 s and N = 18.
+6. Plain EM does not converge in a useful number of iterations (P2); the truth is nearly a
+   fixed point of the corrected model, within 2–10 % for the rates (P4).
+7. Depletion at reference concentrations is small: with the true k, kon·c falls from 0.0183
+   to 0.0154 1/s between the first and the last ten minutes of 8PXAOX (C09) and stays flat in
+   BWPU3Z (C12) and 9HV39E (C06) (P1). The prototype's
+   error on c(T) is about ±0.07, the size of the effect (P4). Landings fall by about 30 % over
+   the hour in C01, C02, C08, C13 and not in C03, C07, C12, C14, C15 (P5).
+8. One movie suggests L_ref ≈ 2.4·10⁵ LPS (P4); this is an order of magnitude, not a constant.
+9. Movies of one condition differ: loss rate 0.0140 vs 0.0205 1/s in C09; first-step D from
+   0.28 to 0.66 µm²/s across `data/` (P1, P5).
+10. Machine: 28 cores, ~15 GB RAM. One prototype pass over a 3.5·10⁵-position movie costs
+    about 0.1 s (P2).
+
+### 3.3 Consequences
+
+- kon, kloss and D_anchor are identifiable in every movie; the job is to remove biases.
+- The kdig/koff split is identifiable per movie only where many particles digest (6× particle
+  conditions, the N = 18 reference condition, C08). Elsewhere it needs pooling within the class
+  and a decision under uncertainty. **This is where the parameter score is won or lost.**
+- The bond score is capped by information, not by cleverness. The way to stand out is to reach
+  the cap, prove it, and be best in the hard settings (N = 18, dt = 5 s) that a method trained
+  on the examples cannot handle.
+
+## 4. Targets
+
+Goals to steer by, not results. "Examples" numbers are in-sample by construction.
+
+| Quantity | v1 (16 Dec midday) | Final (v3) | Basis |
+|---|---|---|---|
+| Bonds, share exact, mean of the three bond examples | ≥ 0.52 | ≥ 0.55, and within 0.02 of the twin ceiling | prototype 0.49 / 0.57 / 0.56 with truth-derived parameters |
+| kon, kloss (= koff + kdig) on `examples_kinetics` | within 15 % | within 6 % (≤ 0.025 log10) | fixed-point bias 2–10 % before correction |
+| D_anchor on `examples_kinetics` | ≤ 0.04 log10 | ≤ 0.02 log10 | sampling error of a first-step estimate ≈ 1/√n_tracks; the full fit uses every step |
+| kdig = 0 call for FZKVZK | hedged | correct | |
+| kdig for SAUJ7P, X6BIQ3 | hedged | within a factor 2 | calibration movies: in-sample |
+| Twin, all 15 class settings | — | scores per class reported, intervals calibrated | WP9 |
+| Complete valid `submission/` | from v0 on, always | | |
+
+## 5. Architecture
+
+```
+tracks ─► prep ─► nuisance (σ², p_gap, first-step D)
+                    │
+                    ▼
+   global constants (δ, τ_D; WP2) ─► per-movie fit (kon, kloss, D_anchor | κ)  ◄─┐
+                                         │                                       │ refresh A(t), ŝ
+                                         ├─► posterior of k per position ────────┘
+                                         │        │
+                                         │        └─► decide_bonds ─► submission/bonds/<movie>.csv
+                                         ▼
+                             κ profile: binding clock + landing clock
+                                         │
+            N and class (test) ─► hierarchy over movies + L_ref ─► posterior of (kon, kloss, f, D_anchor)
+                                         │
+                                         ▼
+                 twin bias correction ─► decide_params ─► submission/params_{data,test}.csv
+
+digital twin (same model, known truth) ─► recovery tests · Bayes ceiling · zero-call calibration
+                                          · bias correction · identifiability atlas
+```
+
+Artefacts on disk (all git-ignored):
+
+| Path | Content |
+|---|---|
+| `data/interim/steps/<set>/<movie_id>.npz` | step arrays per movie |
+| `data/processed/fits/<movie_id>.json` | fitted parameters, errors, log-likelihood, N, timings, code version |
+| `data/processed/profiles/<movie_id>.parquet` | κ grid with ℓ_bind, ℓ_land and the re-fitted rates |
+| `data/processed/posteriors/<movie_id>.parquet` | per position: P(k), mode, mean |
+| `data/processed/twin/<suite>/…` | twin movies in the dataset's format, with truth |
+| `results/tables/scores_log.md` | one line per scoring run |
+| `results/submissions/v<N>/` | archived copy of every submission with its manifest |
+| `submission/` | the current answer folder |
+
+## 6. Work packages
+
+Each WP lists: goal, dependencies, what to build (module names are binding, see § 13 of `07`),
+checks ("done when"), a time-box, and the fallback. Time-boxes are for a focused session.
+
+### WP1 — Submission plumbing, scoring harness, baseline (v0)
+
+**Goal.** A complete, valid `submission/` and a one-command score on the examples. From this
+point on there is always something to hand in.
+**Depends on:** WP0. **Time-box:** 2.5 h.
+
+Build:
+- `bondkin/prep.py` — `prepare_movie(set, movie_id)`: sorted tracks → step arrays (track
+  offsets, Δframe, Δt_s from the movie's `dt_s`, r²_um2, frame of each position, censoring
+  flag), cached under `data/interim/steps/`.
+- `bondkin/nuisance.py` — σ² from the lag-1 covariance of consecutive displacements, p_gap from
+  missing frames inside tracks, first-step D.
+- `bondkin/submission.py` — `write_bonds`, `write_params`, `validate(folder)`: 150 bond files,
+  each with exactly the (track_id, frame) rows of its tracks file, integer bonds in 1…N;
+  both parameter files in template order, finite and ≥ 0; optional `n_binders` column.
+- `bondkin/scoring.py` + `scripts/score_examples.py` — run the organisers' `score.py`
+  (the copy under `data/raw/`, as a subprocess, unmodified) on `results/examples/…`, parse the
+  output, append one line to `results/tables/scores_log.md` (date, commit or "uncommitted",
+  what, per-movie and overall bonds scores, per-parameter errors, in-sample flag).
+- `scripts/run_baseline.py` — baseline bonds: windowed D (±10 frames in time, gaps respected)
+  snapped in log space to the ladder D_anchor/(k + 0.25), with D_anchor = first-step D / 0.81
+  (probe P3). Baseline parameters: D_anchor as above; kon and kloss from the event counts and exposures
+  of the baseline path; koff/kdig from `decide.py` in its prior-only mode (see WP7; until it
+  exists, kdig = 0.5·kloss with a comment that this is a placeholder). N from the condition in
+  `data/`; in `test/` use N = 6 and flag it in the manifest.
+- `scripts/make_submission.py` — assemble, validate, archive to `results/submissions/v0/`.
+- Tests: `tests/test_submission.py` (round trip, validator catches a missing row, a 0, a 7 at
+  N = 6, a NaN), `tests/test_prep.py` (Δt across gaps, no step across tracks).
+
+Done when: `validate()` passes for all 150 movies; both example scores are in the score log;
+`submission/` is archived as v0. The baseline's scores are the floor every later version beats.
+
+Fallback: none needed; this is plumbing. If the baseline's kon/kloss are poor, leave them: v1
+replaces them.
+
+### WP2 — Emission law from the truth
+
+**Goal.** Fix the global constants of the motion model with a proper likelihood, using the true
+k of `examples_bonds`. **Depends on:** WP1 (prep). **Time-box:** 2.5 h.
+**Read:** `07` § 1 (items 3–8), § 3.3, § 4.
+
+Build (`bondkin/ladder.py`, `scripts/fit_emission.py`, results in `config/constants.toml`):
+1. Per movie and pooled, maximise the likelihood of all steps given the true k at both ends
+   (pair variance = mean of the two levels for steps where k changes by ±1) over D_anchor-free
+   ladders: (a) D₁/(k + δ)-type with δ free, (b) D₁/k, (c) D₁·k^(−α), (d) D₁/(1 + γ ln k). Report
+   ΔlogL and AIC with a track bootstrap (seed 2611, 200 resamples). Expected: (a) with δ ≈ 0.25.
+2. Leave-one-movie-out: δ from two movies, likelihood on the third.
+3. Particle mobility scale: per-track scale given the true k; deconvolve sampling noise; fit
+   log-normal and uniform shapes; store the shape and τ_D. Check that s does not depend on
+   track length or landing time.
+4. Particle rate spread: per-track up and loss rates with the true k (Poisson-gamma or
+   deconvolved moments) → τ_on, τ_loss; test whether they are correlated with s.
+5. Noise: σ² per movie by lag-1 covariance; does it depend on k (wobble shrinking with bonds)?
+6. Does D_anchor = (1 + δ)·D(1)? Use `examples_kinetics`: D_anchor(true) against the first-step
+   estimator and against the k = 1 level of a fit with the truth rates. Store the factor.
+7. Unsupervised cross-checks where no truth exists: free δ per movie inside the HMM (after WP3)
+   on C01, C03 (N = 18), C02, C06, C14 (P22), C10 (0.2 s), C11 (5 s), C05 (noise).
+
+Done when: `config/constants.toml` holds δ, the scale prior, τ's with their errors and the
+command that produced them; § 1 of `07` is updated ([H] → [M] or corrected); the model
+comparison table is in `results/tables/emission_models.md`; `02-dataset.md` has the new facts.
+
+Gate **G1**: if δ differs between movies by more than twice its bootstrap error (the three
+weighted fits of P1 span 0.20–0.27), or between 9NA and P22, δ becomes a per-movie (or
+per-particle-type) parameter with the pooled value as prior.
+
+### WP3 — Inference engine and first HMM submission (v1)
+
+**Goal.** The exact-likelihood machinery of `07` § 3–5, fast enough for 56 million positions,
+and a first complete HMM submission. **Depends on:** WP1, WP2. **Time-box:** 5 h.
+**Read:** `07` § 3, § 4, § 5, § 14.
+
+Build:
+- `bondkin/generator.py` — Q with killing; P(Δt); Van Loan tables for D̄_ab, dwell times and
+  event counts; start vector π0 and end vector β(a) with p_gap. Tests: rows of P sum to the
+  survival probability; D̄ and the counts against numerical quadrature and against 10⁵ simulated
+  bridges (seed 1); N = 6 and N = 18.
+- `bondkin/hmm.py` — Numba scaled forward, backward, per-position posterior, expected
+  statistics, Viterbi. Test against a brute-force enumeration of all paths on tiny chains
+  (N = 3, 6 steps) to 1e-10.
+- `bondkin/fit.py` — `fit_movie`: initialisation, L-BFGS-B on (log kon, log kloss,
+  log D_anchor) at fixed κ, outer refresh of ŝ per track (prior from WP2), Laplace errors.
+  κ = 0 in this WP.
+- `scripts/run_fit.py`, `scripts/run_decode.py` — over sets and movies with `joblib`
+  (20 workers, `NUMBA_NUM_THREADS=1`), resumable, per-movie JSON and posterior Parquet.
+- Decoding: posterior marginalised over the s grid; write the mode.
+- v1 parameters: kon, kloss, D_anchor from the fit; koff/kdig from the prior-only decision.
+
+Done when:
+- unit tests pass; one forward pass over a dt = 1 s movie takes ≤ 0.15 s;
+- on `examples_bonds`: share exact ≥ 0.52 on average (gate **G2**: below 0.50, stop and compare
+  step by step with probe P4, which reaches 0.49/0.57/0.56 with truth-derived parameters);
+- on `examples_kinetics`: kon and kloss within 15 %, D_anchor within 0.04 log10;
+- the full run over 150 movies finishes (target ≤ 2 h wall) and v1 validates and is archived;
+- the score log has the v1 lines; the status board is updated.
+
+Fallbacks: if L-BFGS-B stalls, use Nelder–Mead on the same three parameters from two starting
+points; if the run time is too long, apply the speed-ups of `07` § 14 in order; if dt = 0.2 s
+movies are the bottleneck, fit them on a random half of the tracks (count it) and decode all.
+
+### WP4 — Digital twin, recovery, Bayes ceiling
+
+**Goal.** A simulator of M1 with truth, and the three checks that only it can give.
+**Depends on:** WP2 (constants). Independent of WP3's files: **can run in a second session in
+parallel with WP3** (owns `simulate.py`, `tests/test_simulate.py`, `scripts/run_twin.py`).
+**Time-box:** 4 h. **Read:** `07` § 11, § 12.
+
+Build:
+- `bondkin/simulate.py` — as specified in `07` § 11 (global event queue, depletion, landing
+  ∝ c(t), per-particle multipliers, ladder, noise, gaps, 5-position rule, label fraction),
+  writing the dataset's formats. Seeds explicit.
+- Tests: with kdig = 0 and no heterogeneity, occupancy matches the analytic quasi-stationary
+  law and lifetimes match first-passage times; with kdig > 0, c(T) equals 1 − digested/L0
+  exactly; step variances match 2·D(k)·dt.
+- `scripts/run_twin.py --suite examples` — twins of the six example movies (true parameters
+  where known, fitted otherwise), 5 seeds each (seeds 20261215 + i).
+- **Posterior predictive check** against each example (list in `07` § 11). A mismatch is a
+  finding: record it in `07` § 1 and fix M1 before continuing.
+- **Recovery:** run WP3's fit on the twins; report bias and spread per parameter.
+- **Free δ (G1 reopened in WP3):** on twins with one true δ, the spread and bias of the
+  per-movie free δ (`fit_movie(..., free_delta=True)`), against the 0.06–0.25 seen between
+  real movies of one condition.
+- **Bayes ceiling:** decode the twins with their true parameters; compare with the real
+  examples decoded with fitted parameters.
+
+Done when: PPC table passes or the deviations are explained; recovery within the `07` § 5
+tolerances; ceiling gap reported (gate **G3**: gap > 0.02 means M1 misses something — suspects
+in order: shape of the mobility-scale prior, rate heterogeneity, within-step mixture, noise
+correlation, time-varying rates; test each on the twin before adding it to the engine).
+
+Fallback: if the global event queue is slow, step c(t) on a 1-s grid and simulate particles
+independently between updates (document the approximation).
+
+### WP5 — LPS depletion: closure, two clocks, κ profiles, L_ref
+
+**Goal.** For every movie the profile likelihood of κ; a calibrated L_ref with an honest error.
+**Depends on:** WP3; WP4 for validation. **Time-box:** 5 h. **Read:** `07` § 6, § 7.
+
+Build (`bondkin/depletion.py`, `scripts/run_profiles.py`):
+1. A(t) from the posteriors, with the label fraction and gap corrections; c(t; κ).
+2. c-dependent transition tables (32 levels) inside `fit_movie`; refit at each κ of the grid;
+   store ℓ_bind(κ) and the re-fitted (kon, kloss, D_anchor).
+3. Landing likelihood ℓ_land(κ).
+4. Twin validation first: on twins of classes with strong, weak and no depletion (kdig = 0 and
+   > 0), check that ℓ(κ) peaks at the true κ and that Δℓ between κ̂ and 0 behaves like a
+   likelihood ratio (calibrate its distribution under κ = 0 per class).
+5. Real movies: profiles for all 150 (overnight run if needed).
+6. **Two-clock check** on the strong-depletion movies (gate **G4**: if κ_bind and κ_land
+   disagree beyond their errors in most of them, drop the landing clock and record why).
+7. **L_ref:** calibration on SAUJ7P and X6BIQ3, control on FZKVZK; population bound from all
+   movies (κ·L_ref·rel_lps_conc ≤ kloss). Gate **G5**: if the calibration and the bound differ
+   by more than a factor 1.5, keep both in a wide prior, let the decision layer hedge, and put
+   the question to the organisers (§ 10).
+8. One-off test of the variant "LPS held by bonds counts" (`07` § 6.5).
+
+Done when: κ profiles exist for all movies; a figure shows c(t) from both clocks for one movie
+per class; L_ref and its error are in `config/constants.toml` with provenance; `07` § 6–7 are
+updated with what was found; the examples' kdig errors are in the score log (in-sample).
+
+Fallback: if the binding clock is too noisy everywhere except the 6× classes, rely on the
+hierarchy (WP7) with class-level evidence and say so in the summary.
+
+### WP6 — Test movies: N and class
+
+**Goal.** N for the 75 test movies and class probabilities for the priors.
+**Depends on:** WP3. **Time-box:** 2 h. **Read:** `07` § 8.
+
+Build (`bondkin/select.py`): fit N = 6 and N = 18 for every test movie at dt = 1 s (movies at
+0.2 s and 5 s are N = 6 if the test set mirrors `data/`; verify with the likelihood anyway);
+validate the rule on the 75 `data/` movies where N is known (must be 75/75, report margins);
+class features and probabilities trained on `data/`, balanced assignment as a soft constraint;
+write `data/processed/test_classes.csv` with probabilities and the N margin.
+Add `n_binders` = N to both parameter files (harmless if unscored; `07` § 8).
+
+Done when: N is right for all `data/` movies by the same rule; the test count of N = 18 is
+plausible (≈ 10); bonds of test movies use the inferred N (gate **G6**: for any movie with a
+small margin, mix the two posteriors with their evidence weights instead of choosing).
+
+### WP7 — Hierarchy, decision layer, bias correction (v2, v3)
+
+**Goal.** Final parameters per movie with intervals. **Depends on:** WP5, WP6; WP4 for the
+correction. **Time-box:** 4 h. **Read:** `07` § 7, § 9.
+
+Build:
+- `bondkin/decide.py` first (it is small and v1 needs its prior-only mode): expected-loss
+  minimiser under the scorer's formula for single parameters and for the (koff, kdig) pair;
+  unit test against the cost table of `06-submission.md`.
+- `bondkin/hierarchy.py`: grid-based empirical Bayes over (π, μ_g, τ_f, L_ref) from the stored
+  profiles; posterior draws per movie. Check first whether the zero is a class property (C12).
+- Bias correction with the twin per class (`07` § 9.3), applied only where the bias exceeds
+  twice its standard error (gate **G7**).
+- v2 = WP5 + WP6 with per-movie decisions; v3 = with hierarchy and bias correction. Score both
+  on the examples and on the twin benchmark; keep the better one as final, per parameter if
+  they differ.
+
+Done when: every movie has (kon, koff, kdig, D_anchor) with 90 % intervals; the number of exact
+kdig = 0 answers is reported with the evidence for each; twin coverage of the intervals is
+85–95 %; v3 validates and is archived.
+
+### WP8 — Hard settings
+
+**Goal.** Make sure the engine is right where the examples are silent. **Depends on:** WP3,
+WP4. **Time-box:** 3 h, each item gated by a twin result (gate **G8**: build a refinement only
+if it gains > 0.01 share exact or > 0.02 log10 on the twin of that setting).
+
+| Setting | Movies | Suspect | Refinement |
+|---|---|---|---|
+| dt = 5 s (C11 class) | 5 + 5 | several events per step; the Gaussian step is a poor fit | two-component step mixture (`07` § 3.3) |
+| dt = 0.2 s (C10 class) | 5 + 5 (one third of all positions) | noise term and its correlation; run time | σ² free in the fit; check against the twin |
+| N = 18 (C01, C03 classes) | 10 + ~10 | tiny level spacing at high k; prior-dominated decoding; ladder untested above k = 6 | per-movie δ check; band-limited recursion; report the ceiling |
+| high noise (C05 class) | 5 + 5 | σ² up to 0.006 µm² | σ² free; twin at that level |
+| 6× particles, 1/6 LPS (C15 class) | 5 + 5 | very short tracks; the 5-position rule | truncated likelihood if the twin bias > 5 % |
+
+Done when: the validation table has a row per setting with twin scores before and after.
+
+### WP9 — Validation report, events, identifiability atlas, figures
+
+**Goal.** The evidence the jury sees. **Depends on:** WP7 (numbers), WP4. **Time-box:** 4 h.
+Can start as soon as v2 exists.
+
+Build (`bondkin/events.py`, `bondkin/viz.py`, `scripts/run_validation.py`,
+`scripts/make_figures.py`):
+- Ablation table (examples and twin): baseline → HMM with 1/k ladder → measured ladder → pair
+  emission → mobility scale → c(t) → final.
+- Reliability diagram of the bond posterior; interval coverage of the parameters on the twin.
+- Event metrics (`07` § 10).
+- Identifiability atlas: twin grid over particle concentration {1/6, 1, 6}, LPS {1/6, 1, 6},
+  dt {0.2, 1, 5}, movie length {0.5, 1, 2 h}; expected error of kdig and bond accuracy.
+  Output: one figure and two sentences of advice for the experiment.
+- Figures F1–F8 of § 13.2, all with units and counts, saved under `results/figures/`.
+- `docs/08-results.md`: the validation tables, each number with its command, commit and
+  in-sample flag.
+
+Done when: every claim planned for the summary has a table row or a figure behind it.
+
+### WP10 — Deliverables and hand-in
+
+**Goal.** Everything of `06-submission.md`, part B, plus the final answer folder.
+**Depends on:** WP9. **Time-box:** 4 h. Details in § 13.
+
+Done when: `/submission` reports all green; the repository reproduces from a clean clone with
+the documented commands; the hand-in is confirmed by a human.
+
+### Stretch items (only after v3 is archived, or on a gate)
+
+| ID | Item | Trigger |
+|---|---|---|
+| S1 | Learned decoder (1D CNN or bi-GRU on displacement sequences plus HMM posteriors, trained on twin movies; GPU) | gate G3 still open after its suspects are exhausted, and before 17 Dec 08:00 Bolivia |
+| S2 | Interactive explorer (one HTML page, Plotly: a movie's tracks coloured by inferred k, the posterior ribbon, c(t)) for the video | v3 archived |
+| S3 | Command-line tool for experimental tracks: `scripts/fit_tracks.py tracks.parquet --dt-s 1 --n-sites 6` → bonds, parameters, intervals | v3 archived; it is what the card literally asks for ("an analysis pipeline") |
+| S4 | Simulation-based second opinion on the zero call (a small regressor on twin summary statistics) | G5 open |
+
+## 7. Decision gates (summary)
+
+| Gate | After | Question | If no |
+|---|---|---|---|
+| G1 | WP2 | Is δ one constant (spread within its bootstrap error, same for P22 and 9NA)? | δ per movie or per particle type, with a prior |
+| G2 | WP3 | Bonds ≥ 0.50 on the examples? | stop; compare with probe P4 step by step |
+| G3 | WP4 | Twin reproduces the examples; ceiling gap ≤ 0.02? | find the missing ingredient before adding features |
+| G4 | WP5 | Do the two clocks agree? | drop the landing clock |
+| G5 | WP5 | L_ref from calibration and from the bound within a factor 1.5? | wide prior; hedge; ask the organisers |
+| G6 | WP6 | N margins clear, count plausible? | mix N = 6 and N = 18 posteriors |
+| G7 | WP7 | Is the twin bias stable (> 2 se, same sign across seeds)? | no correction for that parameter |
+| G8 | WP8 | Does a refinement gain on the twin? | do not build it |
+
+## 8. Schedule
+
+Bolivia time (UTC−4); EST is one hour earlier. Written at 17:10 on 15 December; 55.8 h to the
+deadline. The order matters more than the clock; if a block slips, apply § 11.
+
+| Block | When (Bolivia) | Work | Leaves behind |
+|---|---|---|---|
+| B1 | Tue 15, 17:30–20:00 | WP1 | **v0** (valid baseline) |
+| B2 | Tue 15, 20:00–23:00 | WP2 | constants, emission table |
+| B3 | Wed 16, 08:00–13:00 | WP3 (second session: WP4 on its own files) | **v1**; full run over lunch |
+| B4 | Wed 16, 14:00–18:00 | WP4 finish, WP6 | twin, ceiling, N for test |
+| B5 | Wed 16, 18:00–23:00 | WP5; `decide.py` | κ profiles running overnight |
+| B6 | Thu 17, 08:00–12:00 | WP7, WP8 (gated) | **v2**, then **v3** candidate |
+| — | Thu 17, 12:00 | **code freeze** for the answer pipeline; final full run | **v3** archived by 14:00 |
+| B7 | Thu 17, 12:00–18:00 | WP9, WP10 (figures, notebook, summary, video) | deliverables |
+| B8 | Thu 17, 18:00–21:00 | clean-clone reproduction, `/submission`, hand-in | **hand-in by 21:00** (20:00 EST) |
+| buffer | Thu 17, 21:00 – Fri 18, 00:59 | only fixes | |
+
+After the freeze, the answer pipeline changes only for a bug that the validator or the score
+log exposes; every such change needs a new archived version and a score-log line.
+
+## 9. Session protocol
+
+1. **Orient.** `CLAUDE.md`, § 3 and § 8 here, the WP section, the named sections of `07`.
+   `bash scripts/check_env.sh`; `git status --short`.
+2. **Declare.** Say which WP, which files will be created or changed, and the checks that will
+   prove it done. If two sessions run at once they must own disjoint files (module table in
+   `07` § 13).
+3. **Build.** Tests for pure functions first. Model and assumptions in the module docstring.
+   Units in names. `scripts/py` for all Python. Long runs in the background with a log under
+   `results/logs/`, resumable per movie.
+4. **Check.** `scripts/py -m unittest discover -s tests -v`; `/score`; for an estimator, the
+   recovery test on the twin. Show the real output.
+5. **Record.** Status board (§ 3.1); score log; `02-dataset.md` for data facts;
+   `07` labels ([H] → [M]) and constants; § 15 here for anything that changed the plan.
+6. **Hand over.** Five lines: what works, what was measured, what is in-sample, what is open,
+   what the next session starts with. Propose a commit; commit only when the user says so.
+
+Rules that sessions most easily break (all from `CLAUDE.md`): repository text in English;
+no subagents; `data/raw/` read-only; no package installs without asking; never a number that
+was not produced by code in this repository; never an invalid `submission/`.
+
+Fixed seeds: twin suites 20261215 + index; bootstraps 2611; simulated bridges in tests 1;
+class assignment 7. Record any other seed where it is used.
+
+## 10. Human tasks (not for Claude)
+
+| Task | When | Note |
+|---|---|---|
+| ~~Send the questions below on the hackathon Slack and to the contact~~ | — | **dropped (15 Dec): the organisers will not answer questions.** Every open point is settled by a documented working assumption (`00-problem-statement.md`, open questions) and, where possible, checked on the twin |
+| Team card on the Miro *Teams* frame (team, challenge 2.11, members, repository) | 16 Dec | by hand in Miro |
+| Decide the code repository (this one or `willymenacho/Single_bond_kinetics`) and the licence (MIT matches the organisers' repository) | 16 Dec | needed for WP10 |
+| Record the ~2-minute video from the storyboard (§ 13.3) | 17 Dec afternoon | |
+| Paste the summary into a Google Doc, check the references | 17 Dec afternoon | references in `03-background.md` are unverified |
+| Hand in: video, summary, code link, and the `submission/` folder through the channel the organisers name | 17 Dec, by 21:00 Bolivia | |
+
+Questions we would have sent (kept for the record; they will not be answered):
+
+> Team question on challenge 2.11 (Zenodo 10.5281/zenodo.24957323):
+> 1. Where and how should the `submission/` folder be handed in, and is there a leaderboard?
+> 2. `score.py` scores an optional `n_binders` column that the README does not mention. Is it
+>    the maximum multivalency N of the movie (6 or 18), and should we submit it for test movies?
+> 3. Is the LPS concentration c(t) reduced only by digested LPS, with an initial amount
+>    proportional to `rel_lps_conc`? Is the landing rate proportional to c(t) as well?
+> 4. In the examples the mobility with one bond is about 0.8 × D_anchor and
+>    D(k) ≈ D_anchor/(k + 0.25). Is that the intended mobility model?
+
+## 11. If time runs short: cut order
+
+Cut from the bottom; never cut above the line.
+
+1. A valid, complete submission (WP1). Always.
+2. Ladder constants (WP2) and HMM bonds with kon, kloss, D_anchor (WP3): most of the score.
+3. N for test movies (WP6, first half): 20 movies' bonds depend on it.
+4. κ profiles and the decision layer with per-movie evidence (WP5, `decide.py`).
+
+— line: below this, the submission is still competitive —
+
+5. Twin recovery and ceiling (WP4): the robustness argument. Cut the atlas before the ceiling.
+6. Hierarchy and bias correction (WP7).
+7. Hard-setting refinements (WP8).
+8. Events, explorer, command-line tool, learned decoder.
+
+Deliverables (WP10) are never cut: reserve the last six hours for them whatever the state of
+the pipeline. A modest method that is explained and validated beats a better one that is not.
+
+## 12. Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| L_ref rests on two calibration movies with weak depletion | every kdig > 0 shifts by the same factor | population bound (idea 4); wide prior and hedged decisions; question 3 to the organisers |
+| kdig not identifiable in low-concentration classes (C03, C07, C14, C15) | large kdig and koff errors in ~40 movies | class-level pooling; decision layer; report which movies are prior-driven |
+| A hidden ingredient of the simulator is missing in M1 | bonds below the ceiling, biased rates | twin PPC and ceiling gap (G3) expose it early |
+| Class assignment of test movies wrong for C08/C15 types | L0 off by 6×, kdig off by 0.78 log10 | their features are extreme (label fraction, landings, track length); carry probabilities, not labels |
+| N wrong for a test movie | that movie's bonds mostly wrong | likelihood margin; mixing (G6); validated 75/75 on `data/` first |
+| dt = 5 s and N = 18 score low whatever we do | lower average | report the ceiling per setting; the claim is optimality, not a high number |
+| Run time (dt = 0.2 s movies are a third of all positions) | late final run | profile early; speed-ups in `07` § 14; code freeze at noon on the 17th |
+| Over-tuning on six example movies | optimistic claims | twin benchmark, leave-one-movie-out, in-sample flags in every table |
+| Optimiser stuck in a local optimum (slow likelihood surface) | biased rates in some movies | two starting points; compare log L; twin recovery |
+| Submission channel still unknown (no answers from the organisers) | no machine score | the folder is valid from v0 on; watch the hackathon channels for hand-in instructions |
+| A session invents or carries over a number | credibility | rule 3; every number in `08-results.md` carries its command |
+
+## 13. Deliverables blueprint
+
+### 13.1 Summary (1–2 pages)
+
+1. *Problem* (3 lines) and what is asked (bonds per position, four parameters per movie).
+2. *Approach* — "inverting the experiment": the generative model, exact likelihood, decisions.
+   Figure F1.
+3. *What the data taught us* — the mobility law (F2), particle individuality, random gaps.
+4. *Cleavage versus release* — two clocks and the LPS mass balance (F4); where it can and
+   cannot be resolved (F7).
+5. *Validation* — scores on the examples (flagged in-sample), on the twin per setting, the
+   Bayes ceiling (F5), calibration (F6), ablation table.
+6. *Limits and advice for the experiment* — two sentences from the atlas.
+7. *Reproducibility* — repository, one command, dataset citation (Conca & Bally 2026,
+   doi:10.5281/zenodo.24957323, CC BY 4.0).
+
+### 13.2 Figures
+
+| ID | Content |
+|---|---|
+| F1 | Pipeline: tracks → model → posterior → decisions, with the twin loop |
+| F2 | Mobility ladder: D(k) against k for the three bond examples, 1/D linear in k with intercept δ; competing laws |
+| F3 | One real track: positions coloured by inferred k, the posterior ribbon, the true k (bond example) |
+| F4 | c(t) from the binding clock and from the landing clock, one movie per class; C12 flat |
+| F5 | Bayes ceiling: share exact on the twin (true parameters) against the real examples, per setting |
+| F6 | Calibration: reliability of the bond posterior; coverage of the parameter intervals |
+| F7 | Identifiability atlas: expected error of kdig over particle and LPS concentration, dt, movie length |
+| F8 | Parameters per movie by class with intervals: kon, koff, kdig, D_anchor |
+
+### 13.3 Video storyboard (120 s)
+
+| Time | Scene |
+|---|---|
+| 0–15 s | The question: how many bonds does a phage hold, read from its motion alone (F3 animated) |
+| 15–40 s | The idea: invert the experiment; the mobility law found in the data (F2) |
+| 40–70 s | Bonds and events on real tracks, with uncertainty (F3, explorer if built) |
+| 70–95 s | Cleavage versus release: two clocks, one LPS budget (F4) |
+| 95–110 s | Why to trust it: twin, ceiling, calibration (F5, F6) |
+| 110–120 s | What it enables for the experiment (F7); repository and citation |
+
+### 13.4 Repository at hand-in
+
+README rewritten around results and one reproduction path; `environment.yml` matching the
+imports; licence; `notebooks/01_demo.ipynb` (one movie end to end, executed, light);
+`docs/08-results.md`; tests green; no data, submissions or heavy figures in git; dataset cited.
+
+## 14. Reproduction path (target state)
+
+```bash
+bash scripts/download_data.sh                      # data, verified
+bash scripts/check_env.sh
+scripts/py scripts/fit_emission.py                 # WP2 → config/constants.toml
+scripts/py scripts/run_fit.py --version v2 --free-delta --jobs 20
+scripts/py scripts/run_decode.py --version v2 --jobs 20
+scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2d --drift --jobs 27   # WP5
+scripts/py scripts/kdig_from_profiles.py --profiles v2d --base v2 --temper 2.0 --write-constants
+scripts/py scripts/make_submission.py --version v3 # hierarchy, decisions, validate, archive
+scripts/py scripts/score_examples.py               # organisers' score.py, logged
+scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
+```
+
+## 15. Change log
+
+- **15 Dec, setup session.** First plan (six phases) after the data were verified.
+- **15 Dec, planning session.** Probes P1–P5. Changes against the first plan: the ladder is
+  D_anchor/(k + δ) and D(1) is not D_anchor; particles have individual mobility scales; EM is
+  replaced by direct likelihood maximisation; emissions sit on steps with bridge-averaged
+  variance; the kdig split becomes a profile likelihood with two clocks, a global LPS inventory
+  and a decision layer; the simulator moves from "as time allows" to a core work package;
+  the learned decoder becomes a gated stretch. Old phases 1–6 map to WP1, WP2, WP3, WP5–WP7,
+  WP4, WP9–WP10.
+- **15 Dec, WP1 session.** The organisers will not answer questions: the questions of § 10 are
+  dropped and every open point is decided by a documented working assumption. Deviations from
+  the WP1 text: (1) no `.npz` step cache: reading the largest tracks file takes 0.04 s, so
+  `prep` builds the arrays on the fly; (2) the baseline's kon and kloss come from a **flux
+  balance** on the occupancy times (detachments / time at k = 1; net crossings for kon) instead
+  of event counts, because the snapped path flickers (16–17 % of steps change level against
+  2–9 % with the true k) and counting inflated the rates 1.5–7× on the examples; the choice was
+  made after looking at the examples (partly in-sample), and both estimators recover simulated
+  rates within 8 % on true paths (`tests/test_baseline.py`); (3) `config/constants.toml`,
+  `constants.py` and `ladder.py` exist already with the provisional probe values (WP2 replaces
+  the values); (4) two helper modules added: `baseline.py` (WP1 estimator) and `provenance.py`
+  (code version for manifests and logs). Full pass over 156 movies: 3.5 s with 12 workers;
+  assembling, validating and archiving v0: 21 s.
+- **16 Dec, WP5 session.** Built to `07` § 6 with three findings that changed the design
+  (numbers in `07` § 6.6, § 7.1): (1) the clock must integrate each track's binding and loss
+  multipliers (rate spread): without them the particles left late are the sticky ones and a
+  strongly depleted twin reads c(T) = 0.95 for 0.74; (2) a mobility drift of a few %/h reads as
+  depletion (c(T) ≈ 0.84 on a null twin): it is re-fitted with the rates at every c_end; (3) the
+  landing clock fails the kdig = 0 control (FZKVZK) and is not used for kdig, although it agrees
+  with the binding clock in 19 of 20 strong-depletion movies (G4). The population bound on L_ref
+  was first a factor 3.5 below the calibration (G5 failed); its drivers were low-load movies
+  whose c(T) is noisy and truncated at 1, and the data/ movies scatter around the depletion law
+  7.1 × more than their profiles say; tempered by that χ²/dof the bound agrees (G5 passed).
+  Across 81 movies 1 − c(T) follows kloss·A/rel with zero offset. L_ref = 1.68·10⁵ bonds (95 %
+  0.89–2.51·10⁵). Test rel_lps_conc from kon at c = 1 (81/81 on known movies). The kdig
+  answers use an interim prior on f; WP7 must replace it with the class hierarchy (data/
+  medians of f* already order the classes: C12 lowest, 0.20).
+- **16 Dec, v2.** `run_fit.py --free-delta`: the v1 pipeline with δ free per movie (G1). Full
+  fit 30 min wall; 14 movies at the round limit. Against v1 over the 150 scored movies: D_anchor
+  moves by a median +0.002 log10 (90 % within 0.066), kon within 0.09 (max 0.24). δ in data/:
+  5–95 % 0.09–0.57, per-condition medians 0.15–0.41. **Eight test movies get δ < 0** (to
+  −0.21; none in data/, where N is known): the signature expected from N = 18 movies fitted at
+  N = 6 (C01 and C03, fitted at their true N = 18, give normal δ). Their count matches the ~10
+  N = 18 test movies expected; WP6 should use δ < 0 under N = 6 as a feature and refit them.
+- **15 Dec, WP4 session.** Twin built to `07` § 11 (grid h = min(dt, 1 s), exact Gillespie
+  paths inside a step, c(t) per step; tested against exact first-passage times, Poisson
+  landings, exact c(T) and step variances). 30 twins of the six examples (seeds 20261215–19)
+  fitted with the WP3 pipeline; numbers in `07` § 1 items 3, 9, 11 and § 5, § 12.
+  Outcomes: (1) **G3 passed**: the real bond examples sit within 0.008 of their twins'
+  ceiling, and fitted parameters decode as well as true ones; bond accuracy under M1 is at the
+  information limit; (2) **G1 decided: δ per movie** — the free δ is unbiased with sd 0.020 on
+  twins with one δ, against 0.118 between real movies of a condition, and it fixes the 5.5 %
+  one-step-D misfit of SAUJ7P; it also removes the need for the phage of test movies (WP6
+  simplifies to N); (3) recovery: kon −2.3 %, D_anchor −0.6 %, kloss −4.9 % (to −9.5 %); the
+  twin reproduces the kinetics examples' real errors, so the § 9.3 bias correction is
+  calibrated (WP7); Laplace intervals under-cover (33 % for kloss): use the twin; (4) predictive
+  check: 10 of 93 statistics beyond 3σ, explained (twins of the bond examples inherit v1's low
+  rates; SAUJ7P's δ) except two open findings: **landings fall 30 % over the hour in C12 with
+  kdig = 0** (not cleavage: the landing clock of § 6.2 is not clean — WP5 must model or drop
+  it) and **BWPU3Z has fewer early detachments** than M1 predicts. Run time 8 min for 30 twins
+  (3 fits each) on 20 workers.
+- **15 Dec, WP3 session.** Engine built to `07` § 3–5 (`build_tables`, Numba `hmm`, `fit`),
+  tested against path enumeration (1e-10) and on simulated movies; details and numbers in `07`
+  § 4, § 5 ("As built"), § 14. Measured, and acted on: the plug-in particle scale in the
+  θ-step biases the rates up (+10 % kon, +6 % kloss on 4 simulated seeds; nil with the true
+  scales), so the θ-step marginalises the scale (3 Gauss–Hermite nodes per track): +2.5 %,
+  +1.4 %. Full run: 156 movies in 21.6 min wall on 20 workers (dt = 0.2 s movies 13 min each,
+  N = 18 5 min, dt = 1 s 1.5 min, dt = 5 s 20 s); 12 movies stopped at the 6-round limit with
+  last parameter changes of 0.03–1.05 % (accepted, flagged in the manifest); decoding 28 s.
+  v1 beats v0 everywhere except kdig (placeholder). The engine's Laplace errors are too small
+  against the kinetics truth (D_anchor off by 3–5σ): use the twin's spread (WP4).
+  Seen in the v1 fits, for later work packages: (1) the fitted rates of the kinetics examples
+  sit 1–10 % below the truth, as expected from exposure weighting of the rate spread and from
+  depletion (WP4/WP5/WP7); (2) C04 and C12 have a loss rate of ≈ 0.003/s against 0.018/s in
+  C09, with the same known settings — the strongest lead so far for the koff/kdig question
+  (WP5/WP7); (3) C08 (6× LPS) sits near k = N and its kon is poorly determined (between-movie
+  sd 0.53 in ln); (4) test movie 1S8KLB spends 44 % of its positions at k = 6 under N = 6:
+  an N = 18 candidate for WP6.
+  (5) **Gate G1 reopened.** With δ free per movie inside the HMM (46 movies, no truth used;
+  `07` § 1 item 3) the phage separation of WP2 (three movies) does not show: condition means
+  0.17–0.27 for both phages, spread between movies of one condition 0.06–0.25, partly
+  confounded with the particle-scale spread. The free δ improves D_anchor on the kinetics
+  examples (mean log10 error 0.013 → 0.004) but changes it by up to 0.09 log10 elsewhere.
+  v1 keeps δ by type (decided before this check). WP4 must measure the spread and bias of the
+  free δ when the truth has one δ; WP7 then chooses δ by type, by movie, or a shrunk mix.
+- **15 Dec, WP2 session.** Emission law fitted with a marginal likelihood over the particle
+  mobility scale (`bondkin.emission`), 200-resample track bootstrap. Results in `07` § 1.
+  Consequences for the plan:
+  (1) **gate G1 triggered: δ is a property of the phage** (9NA 0.262 ± 0.009, P22 0.184 ±
+  0.010; per-movie δ adds nothing beyond the type, p = 0.63). WP3 uses δ by particle type:
+  from the condition in `data/` and the examples; for test movies, WP6 chooses the type by the
+  ladder likelihood (the ladder shape itself separates the two phages) and, where the margin is
+  small, mixes both; the pooled δ = 0.226 is the fallback. N = 18 is untested (WP3 item 7);
+  (2) D_anchor is confirmed as the constant of the ladder by an independent check on
+  `examples_kinetics`; WP3 initialises D_anchor with `generator.expected_first_step_d` instead
+  of the constant ratio 0.81 (kept only for the v0 baseline);
+  (3) the mobility scale prior is lognormal with τ_D = 0.133 (uniform rejected); the rate
+  multipliers have τ_on ≈ 0.18, τ_loss ≈ 0.145 (gamma); these feed the twin (WP4);
+  (4) **new finding: the mobility drifts during a movie** (β = 7.6, 0.8, 3.6 %/h; `07` § 1
+  item 13). It does not move δ; it could move D_anchor by ≤ 4 % depending on what the truth
+  means. A per-movie β in the WP3 engine is gated by G8; its link to LPS digestion is a
+  hypothesis for WP4/WP5;
+  (5) hints for later, not acted on: σ² larger at k = 1 (2.4σ); the spread of the loss
+  multiplier may carry a weak signal of f = kdig/kloss (`07` § 1 item 2).
+  Run time of `fit_emission.py`: 8.5 min with 20 workers (memory-bound; acceptable for a
+  one-off). The v0 baseline would now read the pooled δ = 0.226 if re-run; v0 as archived used
+  0.25.
