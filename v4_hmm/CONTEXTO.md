@@ -88,19 +88,26 @@ Con solo ~15 simulaciones por condición este diagnóstico es ruidoso: **repetir
 2. Datos del reto en `P1_DATOS` (carpeta `.../public` con `conditions.csv`, `data/`, `test/`, `examples_*`).
 3. Entradas que lee `correr.py` además de los datos (ver `tabla_reales()`):
    - `v2_hmm/resultados/estimaciones_crudas_v2.csv` (en el repo);
-   - `salidas/v1/clasificacion_test.csv` → copiar de `v1_hmm/resultados/clasificacion_test.csv`;
+   - `salidas/v1/clasificacion_test.csv` (ya está en la rama; si falta, copiar de `v1_hmm/resultados/`);
    - opcional: `salidas/v2/<conjunto>/params/<id>.json` (ajustes v2 con π, para arrancar mejor).
-4. Para no repetir lo ya hecho hay `salidas/npe_parcial.zip` (0,6 MB): las 156 películas reales resumidas
-   (~10 min de cálculo) y 321 simulaciones. **`salidas/` no se commitea, así que el zip NO viaja con git: hay
-   que enviarlo aparte** (correo, chat o disco). Se descomprime **dentro de `salidas/`** (el zip trae rutas
-   `npe/reales/` y `npe/sims/`):
-   ```bash
-   mkdir -p salidas && unzip salidas/npe_parcial.zip -d salidas/
-   ```
-   Queda `salidas/npe/reales/*.json` y `salidas/npe/sims/*.json`. Las `reales` valen siempre (no dependen del
-   simulador). Las 321 `sims` valen solo si no se cambia el simulador (paso B); si se cambia, borrar
-   `salidas/npe/sims/`. Las semillas son por índice, así que las nuevas no se duplican (`correr.py` salta las
-   ya hechas). Si el zip no llega, regenerar las reales con `python3 -I v4_hmm/correr.py reales` (~10 min).
+4. **Las entradas ya vienen en la rama `jhonatan`** (commit `9e03cfd`, en `origin/jhonatan`): no hay que enviar
+   nada aparte. Con `git fetch && git checkout jhonatan` quedan en el repo:
+   - `salidas/npe/reales/*.json`: las 156 películas reales ya resumidas (~10 min de cálculo);
+   - `salidas/npe/sims/*.json`: 321 simulaciones (semillas desde 0, casi contiguas);
+   - `salidas/v1/clasificacion_test.csv`, `salidas/v1/clasificacion_ejemplos.csv` y el enlace `salidas/v0`
+     (ajustes v0 de los 6 ejemplos): lo que `correr.py` lee además de los datos;
+   - `salidas/v2/` y `salidas/v3/` solo traen los 6 ejemplos, **no las 150 películas de data/ y test/**: el
+     arranque de `correr.py reales` para esas usa `v2_hmm/resultados/estimaciones_crudas_v2.csv`.
+
+   Las `reales` valen siempre (no dependen del simulador). Las 321 `sims` valen solo si no se cambia el simulador
+   (paso B); si se cambia, **borrar `salidas/npe/sims/`** antes de generar. Las semillas son por índice, así que
+   las nuevas no se duplican (`correr.py` salta las ya hechas). Si falta algo, regenerar las reales con
+   `python3 -I v4_hmm/correr.py reales` (~10 min con 5 procesos).
+
+   **Sobre git y `salidas/`:** `salidas/` está en el `.gitignore` (añadido después del commit `9e03cfd`). Lo que ya
+   estaba subido sigue versionado, pero los archivos NUEVOS de `salidas/` (p. ej. miles de simulaciones) no se
+   subirán con `git add -A`. Para devolver lo generado en la máquina grande, enviar un zip de `salidas/npe/sims/`
+   (unos 4 KB por simulación: 20 000 pesan ~80 MB) o, si se prefiere git, `git add -f` de ese zip.
 
 **B. Corregir el simulador ANTES de las simulaciones masivas** (es lo más valioso; 1–2 h)
 Mirar la primera ventana y `sigma_D` / `off` en `simulador.py` y `correr.py::muestrear`:
@@ -173,5 +180,7 @@ Si no, **entregar v2 con el reparto de v1** (ya hecho en `v2_hmm/resultados/`). 
 
 Contexto de las etapas anteriores: `notas/contexto_etapa1.md` (v0–v2), `v3_hmm/README.md` (v3: emisión por
 par; mejora de solo +0,1 puntos en bonds, no se usó), `notas/tareas_etapa2_npe.md` (lista de tareas).
-Nada de `v0_hmm/`, `v1_hmm/` ni `v2_hmm/` se modificó. Nada está commiteado: subir `v3_hmm/` y `v4_hmm/` por
-git o zip antes de pasar a la otra máquina.
+Nada de `v0_hmm/`, `v1_hmm/` ni `v2_hmm/` se modificó (solo se añadieron `v1_hmm/diagnostico_bonds.py`,
+`v2_hmm/diagnostico_v2.py` y `v2_hmm/prueba_submuestreo.py`). Todo lo descrito está en la rama `jhonatan`
+(`origin/jhonatan`, commit `9e03cfd`), no en `main`. Este documento se corrigió después de ese commit: si
+tu copia no tiene el paso A.4 nuevo, hacer `git pull` de la rama.
