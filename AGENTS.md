@@ -14,6 +14,7 @@ Inferir, a partir de trayectorias de bacteriófagos (P22 / 9NA) sobre una bicapa
 | Ruta | Contenido |
 |---|---|
 | `docs/` | markdown: `reto-2.11.md` (problema) e `informe-2.11.md` (datos, exploración, plan de equipo) |
+| `src/` | código definitivo: contratos, harness con `score.py` y entrega (`uv run python -m src evaluate`); plan en `docs/backlogs/solucion/backlog.md` |
 | `scripts/` | código de exploración y análisis (`explore_211.py`, `explore2_211.py`, `pipeline_211.py`) |
 | `data/` | dataset descargado (gitignored; re-descargable de Zenodo 24957323) |
 | `outputs/` | salidas regenerables de los scripts (gitignored) |
