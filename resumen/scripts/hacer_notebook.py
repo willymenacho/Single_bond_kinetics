@@ -33,9 +33,9 @@ así que se ejecuta entero sin necesidad de los 600 MB del dataset.
 
 | | |
 |---|---|
-| **Entrega** | `v2_hmm/resultados/` — 150 películas, 56 212 606 posiciones |
-| **Código** | `v0_hmm/`, `v1_hmm/`, `v2_hmm/` |
-| **Acierto en enlaces** | **55,0 %** exacto, **96,3 %** con margen de ±1 |
+| **Entrega** | `v5_hmm/resultados/` — 150 películas, 56 212 606 posiciones |
+| **Código** | `v0_hmm/`, `v1_hmm/`, `v2_hmm/`, `v5_hmm/` |
+| **Acierto en enlaces** | **55,8 %** exacto, **96,3 %** con margen de ±1 |
 | **Simulación de control** | 58,9 % en películas gemelas — autoconsistencia del modelo, no un techo del problema |
 """)
 
@@ -211,8 +211,8 @@ Es decir: ese factor no estaba corrigiendo un sesgo del estimador, como habíamo
 ley de emisión equivocada. Los valores de `D_anchor` que entregamos siguen siendo correctos,
 porque el factor se calibra contra verdad conocida, pero el mecanismo que le atribuimos no lo era.
 
-Cambiar la emisión cuesta dos parámetros y ningún tiempo de cálculo extra. Es lo primero que
-haríamos a continuación.
+Cambiar la emisión cuesta dos parámetros y ningún tiempo de cálculo extra, así que lo hicimos:
+es la **v5**, y es la versión que entregamos. Los números están en el apartado 7.
 
 *(Esta comprobación salió de la revisión de un colaborador del equipo; la tabla la genera
 `resumen/scripts/verificar_difusion.py`.)*
@@ -413,6 +413,50 @@ una parte: la ley de difusión del apartado 2.
 """)
 
 md(r"""
+### La versión que entregamos: la ley de difusión corregida
+
+Rehicimos las 156 películas con `1/D(k) = k/D_anchor + c` en lugar de `D_anchor/k + off`. Son los
+**mismos cinco parámetros**, así que las verosimilitudes se comparan directamente: la ley nueva
+gana en **6 de 6** películas de ejemplo, con una mediana de +30,3.
+
+Las dos entregas, armadas con el mismo procedimiento y la misma calibración dejando una fuera:
+""")
+
+co(r"""cv = pd.read_csv(D / "comparacion_v2_v5.csv")
+fig, ax = plt.subplots(figsize=(6.8, 3.4))
+m = cv[cv.mejor_alto.notna()].copy()
+m["mejora"] = np.where(m.mejor_alto.astype(str) == "True",
+                       m.v5 / m.v2 - 1, 1 - m.v5 / m.v2)        # >0 = la v5 es mejor
+col = [AZUL if x > 0 else NARANJA for x in m.mejora]
+ax.barh(m.magnitud, 100 * m.mejora, color=col)
+ax.axvline(0, color=GRIS, lw=1)
+for i, r in enumerate(m.itertuples()):
+    ax.text(100 * r.mejora + (0.4 if r.mejora > 0 else -0.4), i,
+            f"{r.v2:.4f} → {r.v5:.4f}", va="center", fontsize=8,
+            ha="left" if r.mejora > 0 else "right", color=GRIS)
+ax.set(xlabel="mejora de la v5 sobre la v2 (%)  — azul mejor, naranja peor",
+       title="Las dos entregas, misma calibración", xlim=(-60, 60))
+ax.invert_yaxis()
+plt.tight_layout()
+
+print(cv.drop(columns="mejor_alto").to_string(index=False))""")
+
+md(r"""
+Los enlaces suben de **55,0 % a 55,8 %**, y en las tres películas con verdad. `D_anchor` mejora
+un 39 %, y su factor de calibración pasa de **1,22 a 0,99**: deja de hacer falta, que era justo lo
+que buscábamos. `kdig` también mejora.
+
+`kon` empeora, y conviene explicarlo en vez de taparlo. La calibración se hace dejando una
+película fuera, así que lo que importa no es el factor medio sino **lo parecidas que sean las
+tres**. Con la ley vieja pedían 1,25 / 1,15 / 1,15; con la nueva, 1,14 / 1,01 / 1,02, con SAUJ7P
+separada de las otras dos. Al predecirla desde ellas, se falla más. Es el precio de calibrar con
+tres ejemplos, no un defecto de la ley.
+
+En conjunto: los enlaces mejoran, las constantes quedan en tablas (media de las cuatro tasas 0,0427
+frente a 0,0431), y el modelo pasa a ser el que los datos sostienen.
+""")
+
+md(r"""
 **Primera comparación: el azar.** Hay 6 respuestas posibles, no 2. Acertar al azar es 17 %.
 
 **Segunda: lo que daría un método sencillo.** Estimar la difusión en una ventana deslizante y
@@ -531,16 +575,18 @@ plt.tight_layout()
 md(r"""
 | archivo | contenido |
 |---|---|
-| `v2_hmm/resultados/params_data.csv`, `params_test.csv` | las cuatro constantes y `n_binders` |
-| `v2_hmm/resultados/bonds_data.zip`, `bonds_test.zip` | enlaces en cada posición, 150 películas |
-| `v2_hmm/resultados/estimaciones_crudas_v2.csv` | ajuste sin calibrar, para auditar |
+| `v5_hmm/resultados/params_data.csv`, `params_test.csv` | las cuatro constantes y `n_binders` |
+| `v5_hmm/resultados/bonds_data.zip`, `bonds_test.zip` | enlaces en cada posición, 150 películas |
+| `v5_hmm/resultados/estimaciones_crudas_v5.csv` | ajuste sin calibrar, para auditar |
+| `v2_hmm/resultados/` | la entrega anterior, para comparar |
 
 **Para reproducirlo** (hace falta el dataset y fijar `P1_DATOS`):
 
 ```bash
-python3 -I v2_hmm/correr_v2.py                 # 14 min en 76 núcleos
-python3 -I v2_hmm/armar_v2.py --calibrar-fino  # puntúa y escribe la entrega
-python3 -I v2_hmm/prueba_sintetica.py /tmp/p1  # comprobacion en N=18 y otros dt
+python3 -I v5_hmm/correr_v5.py                 # 29 min en 120 núcleos
+python3 -I v2_hmm/armar_v2.py --v2 salidas/v5_completo \
+        --entrega submission_v5 --calibrar-fino    # puntúa y escribe la entrega
+python3 -I v5_hmm/probar_emision.py            # compara las dos leyes de difusión
 ```
 
 ---
@@ -548,16 +594,16 @@ python3 -I v2_hmm/prueba_sintetica.py /tmp/p1  # comprobacion en N=18 y otros dt
 
 1. **El modelo salió de los datos**, no de un supuesto: la estructura de nacimiento y muerte
    y el valor de `N` se miden con dos regresiones.
-2. **Medimos nuestros propios supuestos**, y uno no se sostiene: la ley `D = D_anchor/k` falla
+2. **Medimos nuestros propios supuestos**, y uno no se sostenía: la ley `D = D_anchor/k` falla
    de forma sistemática, y el factor con el que calibrábamos `D_anchor` resultó ser justo ese
-   error. Encontrarlo nos pareció tan importante como el acierto.
+   error. Corregirlo (v5) subió los enlaces y dejó `D_anchor` bien **sin calibrar**.
 3. **Hay una pregunta que estos datos no responden**: separar `koff` de `kdig`. Mostramos la
    huella que sí existe (el consumo de LPS en los aterrizajes) y los dos intentos que
    fracasaron.
 
-**Si tuviéramos más tiempo:** cambiar la emisión a `1/D(k) = k/D_anchor + c`, que cuesta dos
-parámetros y arregla el punto 2; y meter `c(t)` dentro del HMM, que es lo único que convertiría
-la apuesta de `koff`/`kdig` en una medida.
+**Si tuviéramos más tiempo:** meter `c(t)` dentro del HMM, que es lo único que convertiría la
+apuesta de `koff`/`kdig` en una medida; y buscar de dónde sale físicamente la `c` de la ley de
+difusión, que de momento es empírica.
 """)
 
 if __name__ == "__main__":
