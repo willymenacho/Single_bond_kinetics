@@ -36,8 +36,12 @@ def fraccion_kdig(ver):
     return float(fr[fr > 0].mean()), fr
 
 
-def evaluar_params(v0, ej_clas):
-    """score.py en examples_kinetics con el reparto v1 (calibracion dejando una fuera)."""
+def evaluar_params(v0, ej_clas, sin_calibrar=False):
+    """score.py en examples_kinetics con el reparto v1 (calibracion dejando una fuera).
+
+    sin_calibrar: no aplica factores (f = 1). Entonces los ejemplos no se usan para nada,
+    asi que medir el error en ellos es honesto sin dejar una fuera.
+    """
     est = V0.params(v0, "examples_kinetics")
     ver = pd.read_csv(DATOS / "examples_kinetics" / "kinetics.csv").set_index("movie_id")
     r = pd.DataFrame({"kon": ver.kon / est.kon_c, "suma": (ver.koff + ver.kdig) / est.koff_kdig,
@@ -46,7 +50,8 @@ def evaluar_params(v0, ej_clas):
     k0 = ej_clas.set_index("movie_id").P_kdig0 > 0.5
     filas = {"optimista": [], "estricto": []}
     for m in ver.index:
-        f = np.exp(np.log(r.drop(m)).mean())
+        f = pd.Series(1.0, index=["kon", "suma", "D"]) if sin_calibrar \
+            else np.exp(np.log(r.drop(m)).mean())
         S = est.loc[m, "koff_kdig"] * f["suma"]
         com = dict(movie_id=m, kon=est.loc[m, "kon_c"] * f["kon"], D_anchor=est.loc[m, "D_anchor"] * f["D"])
         # optimista: la regla "C04/C12 -> kdig = 0" y la fraccion salen de los 3 ejemplos

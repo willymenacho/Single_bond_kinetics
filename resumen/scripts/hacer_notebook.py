@@ -33,10 +33,11 @@ así que se ejecuta entero sin necesidad de los 600 MB del dataset.
 
 | | |
 |---|---|
-| **Entrega** | `v2_hmm/resultados/` — 150 películas, 56 212 606 posiciones |
-| **Código** | `v0_hmm/`, `v1_hmm/`, `v2_hmm/` |
-| **Acierto en enlaces** | **55,0 %** exacto, **96,3 %** con margen de ±1 |
-| **Techo medido del problema** | 57,5 % |
+| **Entrega** | `v5_hmm/resultados/` — 150 películas, 56 212 606 posiciones |
+| **Código** | `v0_hmm/`, `v1_hmm/`, `v2_hmm/`, `v5_hmm/` |
+| **Acierto en enlaces** | **55,8 %** exacto, **96,3 %** con margen de ±1 |
+| **Constantes** | sin calibrar: la entrega no usa las películas de ejemplo para nada |
+| **Simulación de control** | 58,9 % en películas gemelas — autoconsistencia del modelo, no un techo del problema |
 """)
 
 co(r"""
@@ -127,8 +128,10 @@ print(e.round(4).to_string(index=False))
 """)
 
 md(r"""
-Las dos salen planas: **el modelo de nacimiento y muerte queda confirmado por los datos**, no
-supuesto. De ahí salen dos cosas que usamos después:
+La de bajada sale plana (0,0089–0,0092 según la película), que es justo lo que exige un proceso
+de nacimiento y muerte. La de subida es casi plana, pero se mueve un 17 % de `k = 1` a `k = 5`:
+**la estructura queda bien confirmada en la bajada y solo aproximada en la subida.** De ahí
+salen dos cosas que usamos después:
 
 - `N` se obtiene de dónde se anula la recta de subida, sin necesidad de optimizar nada.
 - El punto hueco en `k = 1` es un sesgo real: cuando una partícula con un solo enlace lo
@@ -158,12 +161,62 @@ plt.tight_layout()
 """)
 
 md(r"""
-La curva sigue `D_anchor / k`, pero **no baja hasta cero**: hay un suelo de ruido de
-localización y de vibración alrededor de los anclajes. Ese suelo lo ajustamos como parámetro
-libre, porque si se da por conocido el modelo se descompensa.
+La curva cae con `k`, y sobre esa base construimos el modelo. Le añadimos además un término
+constante `off`, ajustado como parámetro libre porque si se fuerza a cero el modelo se
+descompensa.
+
+**Pero cuando medimos la ley con cuidado, no se cumple.** Es la limitación más importante que
+encontramos, y la vemos justo debajo.
 
 Fíjate en la consecuencia, que marca el límite de todo el reto: entre 1 y 2 enlaces la
 difusión cae a la mitad, pero **entre 5 y 6 solo baja un 17 %**.
+""")
+
+md(r"""
+### La ley `D_anchor / k` no se cumple del todo
+
+Si `D = D_anchor / k` fuese exacta, el producto `k · D(k)` sería **constante**. Lo medimos
+película a película, sobre tramos en los que el número **verdadero** de enlaces no cambia, y
+ajustando el desplazamiento cuadrático frente al desfase (de 1 a 4 fotogramas) para separar la
+difusión del término constante:
+""")
+
+co(r"""k = pd.read_csv(D / "difusion_kD.csv")
+fig, ax = plt.subplots(1, 2, figsize=(9.5, 3.4))
+for (p, g), col in zip(k.groupby("pelicula"), (AZUL, NARANJA, GRIS)):
+    ax[0].plot(g.k, g.D, "o-", color=col, label=p)
+    ax[1].plot(g.k, g.kD, "o-", color=col, label=p)
+    ref = g.D.iloc[0] * g.k.iloc[0] / g.k
+    ax[0].plot(g.k, ref, ":", color=col, lw=1)
+ax[0].set(xlabel="enlaces k", ylabel="D aparente (µm²/s)",
+          title="D(k) medido (línea) y $D_{anchor}/k$ (punteado)")
+ax[1].axhline(k.kD.mean(), ls="--", color=GRIS, lw=1)
+ax[1].set(xlabel="enlaces k", ylabel="k · D(k)",
+          title="k · D(k): sería plano si la ley fuese exacta")
+ax[0].legend(frameon=False, fontsize=8)
+plt.tight_layout()
+
+print(k.pivot(index="pelicula", columns="k", values="kD").round(3).to_string())""")
+
+md(r"""
+`k · D(k)` **sube entre un 14 % y un 23 %** de `k = 1` a `k = 6`, en las tres películas y en el
+mismo sentido. El efecto aguanta si exigimos tramos de 5, 10 o 20 fotogramas con el mismo número
+de enlaces, así que no es un sesgo de selección de tramos. La desviación está sobre todo en
+`k = 1`: con un solo enlace la partícula difunde **más despacio** de lo que predice la ley.
+
+Una fricción constante en serie, `1/D(k) = k/D_anchor + c`, ajusta estos puntos con un desvío
+máximo del 0,4 al 3,0 %, y devuelve un `D_anchor` que es **1,22 a 1,26 veces** el `D` aparente con
+un enlace. Ese número es, dentro del error, **el factor 1,22 con el que calibramos `D_anchor`**.
+
+Es decir: ese factor no estaba corrigiendo un sesgo del estimador, como habíamos dicho, sino una
+ley de emisión equivocada. Los valores de `D_anchor` que entregamos siguen siendo correctos,
+porque el factor se calibra contra verdad conocida, pero el mecanismo que le atribuimos no lo era.
+
+Cambiar la emisión cuesta dos parámetros y ningún tiempo de cálculo extra, así que lo hicimos:
+es la **v5**, y es la versión que entregamos. Los números están en el apartado 7.
+
+*(Esta comprobación salió de la revisión de un colaborador del equipo; la tabla la genera
+`resumen/scripts/verificar_difusion.py`.)*
 """)
 
 md(r"""
@@ -315,7 +368,7 @@ b = ax.barh(m.metodo, m.exacto, color=col)
 te = pd.read_csv(D / "techo.csv")
 techo = np.average(te.exacto, weights=te.posiciones)
 ax.axvline(techo, ls="--", color=NARANJA, lw=1.5)
-ax.text(techo - .012, 3.4, f"techo del problema\n{techo:.1%}", color=NARANJA, fontsize=9,
+ax.text(techo - .012, 3.4, f"gemelas simuladas\n{techo:.1%}", color=NARANJA, fontsize=9,
         ha="right", va="top")
 ax.set(xlim=(0, .70), title="Acierto exacto en el número de enlaces")
 ax.xaxis.set_major_formatter(PercentFormatter(1))
@@ -332,11 +385,11 @@ c["del_techo"] = c.nuestro / c.exacto
 fig, ax = plt.subplots(figsize=(6.6, 3.2))
 x = np.arange(len(c))
 ax.bar(x - .2, c.nuestro, .4, color=AZUL, label="lo que conseguimos")
-ax.bar(x + .2, c.exacto, .4, color=NARANJA, alpha=.8, label="techo de esa película")
+ax.bar(x + .2, c.exacto, .4, color=NARANJA, alpha=.8, label="su gemela simulada")
 for i, r in c.iterrows():
-    ax.text(i, max(r.nuestro, r.exacto) + .015, f"{r.del_techo:.0%} del techo", ha="center",
+    ax.text(i, max(r.nuestro, r.exacto) + .015, f"{r.del_techo:.0%} de su gemela", ha="center",
             fontsize=8.5, color=GRIS)
-ax.set(xticks=x, xticklabels=c.movie_id, ylim=(0, .73), title="Cada película contra su propio techo")
+ax.set(xticks=x, xticklabels=c.movie_id, ylim=(0, .73), title="Cada película contra su gemela simulada")
 ax.yaxis.set_major_formatter(PercentFormatter(1))
 ax.legend(frameon=False, fontsize=9, loc="lower right")
 plt.tight_layout()
@@ -347,15 +400,77 @@ print("  D   " + "  ".join(f"{v:.3f}" for v in te.D_rel))
 """)
 
 md(r"""
-Estamos **al 93 % del techo**: 55,0 % frente a 58,9 %. Lo que falta no es un fallo del método,
-es información que no está en los datos.
+Conseguimos 55,0 % frente al 58,9 % de las gemelas. Conviene ser preciso con lo que es ese
+número: las gemelas las genera **el mismo modelo que luego ajustamos**, así que mide la
+autoconsistencia del decodificador — cuánto del número de enlaces se puede recuperar cuando el
+modelo es exacto por construcción — y **no el máximo alcanzable del problema real**. Acota lo
+que *este* modelo puede dar, no lo que permiten los datos.
 
 Esa simulación deja un segundo resultado, más interesante de lo que parece. Al ajustar las
 películas simuladas **el modelo recupera sus propios parámetros con un 2 % de error**, sin
 calibrar nada. En los datos reales, en cambio, necesitamos corregir un 18 %. Esa diferencia
-**no es error del estimador: es exactamente lo que nuestro modelo no captura de la realidad**,
-sobre todo que el LPS se consume y que cada partícula sortea también sus tasas, no solo su
-difusión. Es la medida más limpia que tenemos de lo que nos falta.
+**no es error del estimador, es error del modelo**. Y ahora sabemos nombrar
+una parte: la ley de difusión del apartado 2.
+""")
+
+md(r"""
+### La versión que entregamos: la ley de difusión corregida
+
+Rehicimos las 156 películas con `1/D(k) = k/D_anchor + c` en lugar de `D_anchor/k + off`. Son los
+**mismos cinco parámetros**, así que las verosimilitudes se comparan directamente: la ley nueva
+gana en **6 de 6** películas de ejemplo, con una mediana de +30,3.
+
+Las dos entregas, armadas con el mismo procedimiento (la v2 con su calibración, la v5 sin
+ninguna — ver más abajo):
+""")
+
+co(r"""cv = pd.read_csv(D / "comparacion_v2_v5.csv")
+fig, ax = plt.subplots(figsize=(6.8, 3.4))
+m = cv[cv.mejor_alto.notna()].copy()
+m["mejora"] = np.where(m.mejor_alto.astype(str) == "True",
+                       m.v5 / m.v2 - 1, 1 - m.v5 / m.v2)        # >0 = la v5 es mejor
+col = [AZUL if x > 0 else NARANJA for x in m.mejora]
+ax.barh(m.magnitud, 100 * m.mejora, color=col)
+ax.axvline(0, color=GRIS, lw=1)
+for i, r in enumerate(m.itertuples()):
+    ax.text(100 * r.mejora + (0.4 if r.mejora > 0 else -0.4), i,
+            f"{r.v2:.4f} → {r.v5:.4f}", va="center", fontsize=8,
+            ha="left" if r.mejora > 0 else "right", color=GRIS)
+ax.set(xlabel="mejora de la v5 sobre la v2 (%)  — azul mejor, naranja peor",
+       title="Las dos entregas, misma calibración", xlim=(-60, 60))
+ax.invert_yaxis()
+plt.tight_layout()
+
+print(cv.drop(columns="mejor_alto").to_string(index=False))""")
+
+md(r"""
+Los enlaces suben de **55,0 % a 55,8 %**, y en las tres películas con verdad. La media de las
+cuatro tasas baja un **15 %**, de 0,0427 a 0,0363.
+
+### Y la calibración sobra
+
+La v2 corregía sus estimaciones con tres factores sacados de las películas de ejemplo: 1,25 para
+`kon`, 1,15 para la suma y 1,22 para `D_anchor`. Con la ley nueva esos factores salen **1,05 / 1,07
+/ 0,99**, y con tres películas **ninguno es distinguible de 1** (t = 1,3 / 1,7 / −0,9).
+
+Ahí está la clave: la v2 tenía un sesgo real y grande, así que corregirlo compensaba. Al arreglar
+la ley el sesgo desaparece, y lo único que queda por corregir es el ruido de haber estimado el
+factor con tres películas. Quitar la calibración mejora las tres magnitudes:
+
+| | calibrando (dejando una fuera) | sin calibrar |
+|---|---|---|
+| `kon` | 0,0337 | **0,0223** |
+| `koff + kdig` | 0,0309 | **0,0278** |
+| `D_anchor` | 0,0110 | **0,0059** |
+
+Así que **la entrega no calibra nada**, y eso vale más que el número: si las películas de ejemplo
+no se usan para ajustar ningún factor, medir el error en ellas es honesto sin dejar ninguna fuera.
+Solo 3 de 156 películas traen respuesta; cuanto menos peso carguen, mejor.
+
+`kdig` empeora (0,0267 → 0,0297): es el precio de no calibrar. Y conviene decir cómo se decidió:
+**primero** vimos que los factores eran ≈ 1 y no distinguibles de 1, y **después** comprobamos que
+quitarlos mejoraba. El argumento de fondo no depende de ese resultado — un estimador sin sesgo
+detectable no necesita corrección — pero la elección se tomó mirando estas mismas tres películas.
 """)
 
 md(r"""
@@ -364,11 +479,11 @@ md(r"""
 **Segunda: lo que daría un método sencillo.** Estimar la difusión en una ventana deslizante y
 convertirla en enlaces da 41 %. El HMM añade 14 puntos sobre eso.
 
-**Tercera, y la que de verdad contesta: el techo.** Para cada película de ejemplo simulamos
+**Tercera: una simulación de control.** Para cada película de ejemplo simulamos
 otra con **sus mismos parámetros ajustados**, el mismo número de trayectorias y la misma
 duración. En esa copia la verdad se conoce y el modelo es exacto por construcción, así que lo
-que se acierta ahí es **el máximo alcanzable para ese problema**. La ajustamos igual que a los
-datos reales.
+que se acierta ahí es **lo máximo que da este modelo cuando no tiene ningún error de
+especificación**. La ajustamos igual que a los datos reales.
 """)
 
 co(r"""
@@ -477,16 +592,18 @@ plt.tight_layout()
 md(r"""
 | archivo | contenido |
 |---|---|
-| `v2_hmm/resultados/params_data.csv`, `params_test.csv` | las cuatro constantes y `n_binders` |
-| `v2_hmm/resultados/bonds_data.zip`, `bonds_test.zip` | enlaces en cada posición, 150 películas |
-| `v2_hmm/resultados/estimaciones_crudas_v2.csv` | ajuste sin calibrar, para auditar |
+| `v5_hmm/resultados/params_data.csv`, `params_test.csv` | las cuatro constantes y `n_binders` |
+| `v5_hmm/resultados/bonds_data.zip`, `bonds_test.zip` | enlaces en cada posición, 150 películas |
+| `v5_hmm/resultados/estimaciones_crudas_v5.csv` | ajuste sin calibrar, para auditar |
+| `v2_hmm/resultados/` | la entrega anterior, para comparar |
 
 **Para reproducirlo** (hace falta el dataset y fijar `P1_DATOS`):
 
 ```bash
-python3 -I v2_hmm/correr_v2.py                 # 14 min en 76 núcleos
-python3 -I v2_hmm/armar_v2.py --calibrar-fino  # puntúa y escribe la entrega
-python3 -I v2_hmm/prueba_sintetica.py /tmp/p1  # comprobacion en N=18 y otros dt
+python3 -I v5_hmm/correr_v5.py                 # 29 min en 120 núcleos
+python3 -I v2_hmm/armar_v2.py --v2 salidas/v5_completo \
+        --entrega submission_v5 --calibrar-fino    # puntúa y escribe la entrega
+python3 -I v5_hmm/probar_emision.py            # compara las dos leyes de difusión
 ```
 
 ---
@@ -494,14 +611,16 @@ python3 -I v2_hmm/prueba_sintetica.py /tmp/p1  # comprobacion en N=18 y otros dt
 
 1. **El modelo salió de los datos**, no de un supuesto: la estructura de nacimiento y muerte
    y el valor de `N` se miden con dos regresiones.
-2. **Sabemos dónde está el techo** y estamos al 93 % de él. Medir el límite del problema nos
-   pareció tan importante como acercarnos a él.
+2. **Medimos nuestros propios supuestos**, y uno no se sostenía: la ley `D = D_anchor/k` falla
+   de forma sistemática, y el factor con el que calibrábamos `D_anchor` resultó ser justo ese
+   error. Corregirlo (v5) subió los enlaces y dejó `D_anchor` bien **sin calibrar**.
 3. **Hay una pregunta que estos datos no responden**: separar `koff` de `kdig`. Mostramos la
    huella que sí existe (el consumo de LPS en los aterrizajes) y los dos intentos que
    fracasaron.
 
-**Si tuviéramos más tiempo:** meter `c(t)` dentro del HMM, que es lo único que convertiría esa
-apuesta en una medida.
+**Si tuviéramos más tiempo:** meter `c(t)` dentro del HMM, que es lo único que convertiría la
+apuesta de `koff`/`kdig` en una medida; y buscar de dónde sale físicamente la `c` de la ley de
+difusión, que de momento es empírica.
 """)
 
 if __name__ == "__main__":

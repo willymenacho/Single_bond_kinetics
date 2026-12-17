@@ -8,17 +8,19 @@
 
 | | |
 |---|---|
-| **Entrega** | [`v2_hmm/resultados/`](v2_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
-| **Enlaces** | 55,0 % exacto, 96,3 % con margen de ±1 (techo del problema: 58,9 %) |
-| **Constantes** | error \|log10\|: kon 0,024 · koff+kdig 0,029 · D_anchor 0,018 |
+| **Entrega** | [`v5_hmm/resultados/`](v5_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
+| **Enlaces** | 55,8 % exacto (error absoluto medio 0,475) |
+| **Constantes** | error \|log10\|: kon 0,022 · koff 0,087 · kdig 0,030 · D_anchor 0,006 — **sin calibrar** |
 | **Método** | HMM de nacimiento y muerte por película, con escala de difusión por partícula |
+| **Difusión** | `1/D(k) = k/D_anchor + c`, medida en los datos — no `D_anchor/k` |
 
 | carpeta | qué es |
 |---|---|
-| [`resumen/`](resumen/) | notebook resumen, resumen de 2 páginas y guion del vídeo |
+| [`resumen/`](resumen/) | notebook resumen y resumen de 2 páginas |
 | [`v0_hmm/`](v0_hmm/) | el HMM: modelo, ajuste y entrega base |
 | [`v1_hmm/`](v1_hmm/) | reparto de koff/kdig y N en test |
-| [`v2_hmm/`](v2_hmm/) | escala por partícula y paso M exacto — **la entrega** |
+| [`v2_hmm/`](v2_hmm/) | escala por partícula y paso M exacto |
+| [`v5_hmm/`](v5_hmm/) | la ley de difusión corregida — **la entrega** |
 
 El ajuste **nunca lee la columna `bonds`**; solo se usa para puntuar con el `score.py` oficial.
 
