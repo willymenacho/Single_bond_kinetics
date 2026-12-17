@@ -148,6 +148,17 @@ r_on = k_on · [LPS], so it includes the LPS concentration of its condition and 
 `rel_lps_conc`. The authors of the dataset confirmed this reading, and our estimates scale with LPS
 as 4.7× and 0.17× (median per condition) against the expected 6× and 0.167×.
 
+**The cross-condition control fails at high LPS.** Since `kon` scales with LPS, the conditions
+give a check that uses no answers: C08 has six times the LPS of C09, so their `kon` should differ
+by 6×. We get 3.1. The five C08 replicas also scatter far more than any other condition — 0.34 in
+log10 against a median of 0.07 — one of them by a factor of 5 against its own replicas. We read
+this as the statement asking for `kon` at the movie's start (c = 1) while our estimate behaves more
+like an average over the recording, and C08 is exactly where LPS depletes. An estimator that models
+the depletion explicitly reaches 6.1 on this control; it is kept in this repository on branch
+`entrega-v3c`. The effect is confined to the conditions where LPS varies: about 10 of the 150
+movies, plus 5 in `test/` with the same signature. Without C08, the same control favours the
+version submitted here.
+
 ## Deliverable
 
 `v5_hmm/resultados/` — 150 movies, 56,212,606 positions, no missing values, bonds within
