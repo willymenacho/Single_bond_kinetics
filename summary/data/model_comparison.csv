@@ -11,4 +11,5 @@ v2,v2 per-particle scale,0.5504,0.4874,0.0237,0.1023,0.0267,0.0182,v2_hmm/result
 pair,pair-emission HMM,0.5514,0.4857,,,,,,no,tested_models/hmm_pair_emission
 v5,v5 diffusion law,0.5577,0.4747,0.0221,0.0873,0.0297,0.0059,v5_hmm/resultados,no,v5_hmm
 v6,v6 LPS depletion + own rates,0.5648,0.4636,0.0162,0.0902,0.0325,0.0054,v6_hmm/resultados,no,v6_hmm
+bigru,BiGRU corrector on v5,0.5589,0.4731,,,,,,no,tested_models/bigru_corrector
 v3c,LPS-depletion HMM (v3c),0.5600,0.4720,0.0106,0.0811,0.0378,0.0041,lps_depletion_hmm/v3c_submission/resultados,no,lps_depletion_hmm
