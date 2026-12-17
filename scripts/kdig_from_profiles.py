@@ -31,7 +31,8 @@ the profile's maximum: the v2 kon is a time average, pulled down in strongly dep
 kloss and the landing count, calibrated on the data/ conditions (kon0 > 0.05 → 6; kon0 < 0.0045
 with kloss > 0.008 and more than 600 labelled-corrected tracks → 1/6; else 1).
 
-Writes results/tables/lref_calibration.md, results/tables/kdig_<out>.csv and, with ``--out``,
+Writes results/tables/lref_calibration.md, results/tables/kdig_<out>.csv,
+data/processed/lref_posterior.csv (the L_ref log-likelihoods on their grid) and, with ``--out``,
 the prediction store data/processed/predictions/<out>/ (bonds linked from ``--base``).
 """
 
@@ -190,6 +191,9 @@ def main(argv: list[str] | None = None) -> int:
     # joint: calibration × population bound (both are likelihoods of L_ref)
     ll_joint = ll_cal + ll_pop
     L_joint = interval(L_GRID, ll_joint)
+    pd.DataFrame({"L_ref": L_GRID, "ll_cal": ll_cal, "ll_pop": ll_pop, "ll_joint": ll_joint}
+                 ).to_csv(bondkin.PROCESSED_DIR / "lref_posterior.csv", index=False,
+                          float_format="%.8g")   # read by scripts/run_hierarchy.py (WP7)
     wL = np.exp(ll_joint - ll_joint.max())
     sub = slice(None, None, 10)                      # 61 values of L for the per-movie mixture
     L_sub, wL_sub = L_GRID[sub], wL[sub] / wL[sub].sum()

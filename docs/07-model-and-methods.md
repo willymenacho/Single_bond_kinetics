@@ -521,6 +521,42 @@ L_ref = 1.68·10⁵ and a passing G5 after tempering the bound; superseded.)
   pulled down in strongly depleted movies and missed one of the five (TH628Y: 0.028 vs kon0
   0.101).
 
+### 7.2 As built and measured (WP7) [M]
+
+`bondkin.hierarchy`, `bondkin.decide`, `scripts/run_hierarchy.py --profiles v2c v4p18 --base v4dec
+--out v5 --twins` → `results/tables/hierarchy_v5.md`, `results/tables/kinetics_v5.csv`.
+
+- **Per-movie likelihood of f**: M_m(f) = Σ_L w(L) exp ℓ_m(1 − f·kloss_m·A_m/(L·rel_m)), the
+  WP5 L_ref posterior (61 values) integrated movie by movie (conservative: L_ref is shared).
+  A test movie has one M per class (rel_lps_conc follows the class). A profile at another N than
+  the base fit is not used (flat M).
+- **Prior**: per class z_g ∈ {0, 1} (P(z_g = 1) = π); if z_g = 1, f = 0 with probability ε and
+  otherwise logit f ~ N(μ_g, τ²); μ_g ~ N(μ0, s_μ²). Logit-normal as cell masses on f = 0.005,
+  …, 1. Empirical Bayes on grids over (π, μ0, s_μ, τ, ε), μ_g and z_g integrated; test movies
+  enter with their WP6 class probabilities as weights. A movie's prior is the **cavity**: its
+  classes' posteriors without its own profile (otherwise it would count twice); a test movie's
+  class responsibilities are then updated by its own M.
+- **Fit** (data/ + test/, 150 movies): π = 0.9, μ0 = 0.10 (f = 0.52), s_μ = 0.25, τ = 0.35,
+  ε = 0.03. Class centres f = 0.45 (C10) to 0.60 (C02). P(z_g = 0): C12 0.999, C07 0.41, C15
+  0.15, C14 0.12, C03 0.007, others < 10⁻³. The narrow τ and s_μ say that in this dataset the
+  share of cleavage is about one half in every cleaving condition, with movie-to-movie spread.
+- **Decisions** (§ 9): (koff, kdig) by `decide_pair` on the posterior of f; kon and kloss the
+  posterior medians of log10 of the profile's re-fitted values over (L_ref, f). 13 exact kdig = 0.
+- **G7** (§ 9.3): corrections only where |bias| > 2 se with one sign across twins: C08 kon
+  −0.029, kloss −0.022; C09 kloss +0.007 (log10). Not applied: other classes, and D_anchor
+  (−0.003 ± 0.001, one template of six positive).
+- **Intervals (90 %)**: kdig and koff from the posterior of f; kon, kloss and D_anchor from
+  posterior quantiles (D_anchor: the fit's Laplace se) widened in quadrature by the twins' sd
+  (0.023, 0.012 and 0.0055 log10).
+- **Checks**: synthetic recovery (`tests/test_hierarchy.py`: zero class found, ε = 0 recovered,
+  f error 0.038 against 0.140 with a flat prior); depletion twins answered with the real-data
+  hyperparameters: class-consistent twins kdig error 0.029, koff 0.031, 15/15 covered;
+  counterfactual nulls in cleaving classes 1.33, 7/9 covered. Kinetics examples (left out of the
+  fit): kon 0.005, koff 0.100, kdig 0.067 (FZKVZK answered 0 exactly), D_anchor 0.004.
+- **Risk stated**: a movie with kdig = 0 inside a class whose other movies cleave, with a
+  profile too weak to show it, is answered ≈ 0.5·kloss (cost ≈ 2 log10). The data give no sign
+  of such movies (ε = 0.03), but they cannot exclude them.
+
 ## 8. Test movies: N and condition class [D]
 
 - **N.** Fit both N = 6 and N = 18 (same number of parameters) and compare the maximised
@@ -670,9 +706,9 @@ All under `src/bondkin/`; pure functions on NumPy arrays; I/O only in `io.py`, `
 | `provenance.py` | code version and UTC timestamps for manifests and the score log | `code_version()`, `now_utc()` |
 | `fit.py` | WP3: per-movie maximum likelihood (x-step, ridge step, θ-step; § 5 "As built"), Laplace errors, decoding | `initial_guess(...)`, `fit_movie(steps, n_sites, delta, sigma2, p_gap, tau_D, init) -> MovieFit`, `decode_movie(steps, fit, n_nodes)` |
 | `depletion.py` | A(t), c(t; κ), landing likelihood, κ profile (WP5, built) | `bond_load`, `time_bins`, `profile_binding`, `landing_loglik`, `profile_movie`, `read_profile` |
+| `decide.py` | expected-loss answers under score.py | `log_err`, `median_answer`, `decide_pair`, `interval` |
+| `hierarchy.py` | class hierarchy over f = kdig/kloss | `movie_f_loglik`, `fit_hyper`, `class_posteriors`, `class_prior_f`, `movie_posterior` |
 | `select.py` | N by likelihood; class features and assignment | `marginal_loglik(...)`, `choose_n(...)`, `class_features(...)`, `fit_class_model(...)`, `class_logpost(...)`, `balance(...)` |
-| `hierarchy.py` | L_ref inference, class-level pooling, posterior draws | `pool(fits, profiles, classes) -> Posterior` |
-| `decide.py` | score-optimal answers (§ 9) | `decide_params(posterior)`, `decide_bonds(posteriors)` |
 | `simulate.py` | WP4: the twin (§ 11) on a grid h = min(dt, 1 s) with exact Gillespie paths inside a step, c(t) updated per step; per-particle truth; `summary_stats` for the predictive check | `simulate_movie(TwinParams, seed) -> TwinMovie`, `summary_stats(tracks, dt_s, n_frames, n_sites)` |
 | `events.py` | event lists and event metrics (§ 10) | `extract_events(...)`, `score_events(...)` |
 | `submission.py` | writers, the per-version prediction store `data/processed/predictions/<version>/`, `validate()`, install and archive | `write_bonds(...)`, `write_params(...)`, `save_movie_bonds(...)`, `validate(folder, spec)`, `archive(...)` |

@@ -81,7 +81,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP4 | Digital twin, recovery, Bayes ceiling | done | `bondkin.simulate`, `scripts/run_twin.py`, `summarise_twin.py` → `results/tables/twin_examples_summary.md`; G3 passed (ceiling gap ≤ 0.008); G1 → δ per movie; kloss bias −5 % (to −9.5 %) for § 9.3 | 15 Dec |
 | WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; converged profiles of all 156 movies (`v2c`; the first, unconverged run `v2d` read false depletion and is superseded); 32 + 8 + 24 converged twins (τ = 1); G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; § 6.5 variant rejected; two non-unimodal test profiles rescanned; G5 a narrow fail (bound/calibration 0.64 vs 0.67; the calibration is weak and contains the bound), joint L_ref = 1.72·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
 | WP6 | Test movies: N and class | done (N = 18 depletion profiles of the 10 test movies running) | `bondkin.select`, `scripts/run_select.py` (fit/decide/adopt), `tests/test_select.py`; `results/tables/n_selection.md`, `data/processed/test_classes.csv`; N right in 81/81 known movies (with the class prior; 79/81 with equal odds); 10 test movies N = 18; G6: no mixing needed (smallest test |Λ| with N = 18 is 12.6); v4 installed | 17 Dec |
-| WP7 | Hierarchy, decision layer, bias correction (v2, v3) | not started | | |
+| WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run when the N = 18 profiles finish) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.067, koff 0.238 → 0.100; class-consistent twins kdig 0.256 → 0.029, 90 % coverage 22/24; 13 exact kdig = 0 (C12 + D3AN1V); G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
 | WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | not started | | |
 | WP9 | Validation report, events, identifiability atlas, figures | not started | | |
 | WP10 | Deliverables and hand-in | not started | | |
@@ -95,8 +95,13 @@ Latest scores on the examples (organisers' `score.py`, `results/tables/scores_lo
 | v2 = v1 + δ free per movie (G1) | 0.560 (0.507, 0.580, 0.589) | 0.026 | 0.181 | 0.524 | 0.004 | partly: τ_D from WP2; δ now fitted per movie without truth; the switch was decided on the twin (WP4), not on these scores |
 | v3 = v2 bonds + WP5 kinetics | 0.560 (0.507, 0.580, 0.589) | 0.011 | 0.238 | 0.569 | 0.004 | partly: L_ref is calibrated on SAUJ7P and X6BIQ3 (two of these three movies); τ = 1 from twins, the bound from data/; f per movie from an interim prior (WP7 replaces it) |
 | v4 = v3 + WP6 N for test | 0.560 (0.507, 0.580, 0.589) | 0.011 | 0.238 | 0.569 | 0.004 | as v3; identical on the examples by construction (their N is known): WP6 changes only test movies |
+| v5 = v4 + WP7 hierarchy | 0.560 (0.507, 0.580, 0.589) | 0.005 | 0.100 | 0.067 | 0.004 | partly: L_ref still calibrated on SAUJ7P and X6BIQ3; the six examples are left out of the hyperparameter fit (predicted as new movies of their class) |
 
-`submission/` holds v4 (valid; 150 files, 56,212,606 rows): v3 with the WP6 N. Ten test movies
+`submission/` holds v5 (valid; 150 files, 56,212,606 rows): v4 with the WP7 class hierarchy
+over f = kdig/kloss and expected-loss decisions; the ten N = 18 test movies still answer f from
+their class prior (C01/C03 centres ≈ 0.5) until their N = 18 profiles finish, then
+`run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5` is re-run.
+Before WP7: v4 = v3 with the WP6 N. Ten test movies
 are N = 18 (their bonds change at 45–95 % of positions, ≈ 2.4 M positions); `n_binders` = the
 inferred N. Their kon and kloss come from the N = 18 fit and their koff/kdig split from the
 interim prior alone (f* = 0.335) until their N = 18 depletion profiles (`v4p18`, running) are in.
@@ -636,12 +641,38 @@ scripts/py scripts/run_select.py adopt --base v2 --out v4
 scripts/py scripts/run_decode.py --version v4 --jobs 20 && mv data/processed/predictions/v4 data/processed/predictions/v4dec
 scripts/py scripts/run_profiles.py --fit-version v4 --out-version v4p18 --drift --sets test --movies 1MFN9H 5NQ9ZN 76INFX 7LXU2J 7TU8DK 7WTZRV CE0VRB UA9KNA YNOFL6 Z43JAC --jobs 10
 scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v4dec --out v4 --temper 1.0
-scripts/py scripts/make_submission.py --version v4 # hierarchy, decisions, validate, archive
+scripts/py scripts/make_submission.py --version v4
+scripts/py scripts/run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5 --twins   # WP7
+scripts/py scripts/make_submission.py --version v5 # validate, install, archive
 scripts/py scripts/score_examples.py               # organisers' score.py, logged
 scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
 ```
 
 ## 15. Change log
+
+- **17 Dec, WP7.** `bondkin.decide` (expected-loss answers under the scorer's formula; unit
+  test against the cost table of `06`) and `bondkin.hierarchy` (`07` § 7.2). Each movie's
+  profile becomes a likelihood of f = kdig/kloss integrated over the L_ref posterior; classes
+  (known in data/, WP6 probabilities in test/) carry a class spike z_g (no cleavage at all), a
+  movie spike ε and logit f ~ N(μ_g, τ²) with partially pooled μ_g; empirical Bayes on the 150
+  scored movies, the six examples left out and predicted. Two defects of the first version were
+  fixed before any score was taken: the class prior counted the movie's own profile twice (now a
+  leave-one-out cavity), and zeros were allowed only per class (now ε, fitted: 0.03). Result:
+  π = 0.9, f centre 0.52, s_μ = 0.25, τ = 0.35: the cleaving classes all sit at f ≈ 0.45–0.60.
+  **The zero is a class property of C12** (P(z = 0) = 0.999, log Bayes factor +9.1 over its
+  ten scored movies; FZKVZK and BWPU3Z, not in the fit, are answered 0) and nowhere else (C07
+  0.41, C15 0.15, C14 0.12: low-load classes where the profiles barely inform, so they hedge).
+  Exact kdig = 0 answers: 13 (12 C12 movies, and D3AN1V whose own profile excludes the class's
+  depletion). Examples (official score.py): kon 0.011 → 0.005, koff 0.238 → 0.100, kdig
+  0.569 → 0.067. Depletion twins answered with the real-data hyperparameters: the 15 twins that
+  behave like their real class get kdig 0.029 (WP5 interim prior 0.256) and koff 0.031 (0.142),
+  all inside their 90 % intervals; the 9 counterfactual twins with kdig = 0 inside a cleaving
+  class (C09, C13) get 1.33 (interim 0.76), 7 of 9 covered: the price of pooling, paid only if
+  such movies exist in the data. G7: the profile pipeline is unbiased overall (kon +0.004 ±
+  0.005, kloss −0.0005 ± 0.0025 log10 over 24 twins); corrected C08 kon −0.029, kloss −0.022 and
+  C09 kloss +0.007; D_anchor (−0.003 ± 0.001) not corrected (one template of six has the other
+  sign). Coverage of the kon, kloss and D_anchor intervals (posterior quantiles widened by the
+  twins' spread) was not measured separately.
 
 - **17 Dec, WP6.** N by evidence (`bondkin.select`, `07` § 8): every movie fitted at N = 6 and
   N = 18 (δ free; dt = 0.2 s movies thinned to 1 s for both; 312 fits, 115 min wall on 20

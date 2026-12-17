@@ -87,6 +87,10 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
   prior odds from a class model on N-free features: 81/81 known movies right, **10 test movies
   N = 18** (`data/processed/test_classes.csv`). N is not identifiable from motion where
   particles rarely exceed two bonds (C14, C15): there the class prior decides.
+- **koff/kdig (WP7)**: a class hierarchy over f = kdig/kloss (empirical Bayes, leave-one-out
+  priors) finds f ≈ 0.5 in every cleaving condition (τ = 0.35) and **no cleavage in C12**
+  (P = 0.999; 12 movies answered kdig = 0). Examples: kdig 0.569 → 0.067, koff 0.238 → 0.100.
+  Cost stated: a kdig = 0 movie hidden in a cleaving class would be answered ≈ 0.5·kloss.
 - Splitting the loss rate into koff and kdig is only possible at the movie level, through the
   LPS depletion c(t) that only cleavage causes. This is the hardest and most expensive part of
   the score: answering kdig = 0 when it is not costs ~2 log10 units for that movie.
