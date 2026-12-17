@@ -1,2 +1,11 @@
 __pycache__/
 *.pyc
+
+
+data/
+docs/
+outputs/
+figures/
+submission/
+data.zip
+salidas/
