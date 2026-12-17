@@ -8,10 +8,11 @@
 
 | | |
 |---|---|
-| **Entrega** | [`v5_hmm/resultados/`](v5_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
-| **Enlaces** | 55,8 % exacto (error absoluto medio 0,475) |
-| **Constantes** | error \|log10\|: kon 0,022 · koff 0,087 · kdig 0,030 · D_anchor 0,006 — **sin calibrar** |
-| **Método** | HMM de nacimiento y muerte por película, con escala de difusión por partícula |
+| **Entrega** | [`v6_hmm/resultados/`](v6_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
+| **Enlaces** | 55,7 % exacto (error absoluto medio 0,475) |
+| **Constantes** | error \|log10\| en los ejemplos: kon 0,015 · koff+kdig 0,014 · koff 0,092 · kdig 0,032 · D_anchor 0,005 |
+| **Control C08/C09** | `kon` 6,07× (esperado 6×; la v5 daba 4,71×) |
+| **Método** | HMM de nacimiento y muerte por película con agotamiento de LPS, tasas y difusión por partícula, y BIC por película |
 | **Difusión** | `1/D(k) = k/D_anchor + c`, medida en los datos — no `D_anchor/k` |
 
 | carpeta | qué es |
@@ -20,7 +21,9 @@
 | [`v0_hmm/`](v0_hmm/) | el HMM: modelo, ajuste y entrega base |
 | [`v1_hmm/`](v1_hmm/) | reparto de koff/kdig y N en test |
 | [`v2_hmm/`](v2_hmm/) | escala por partícula y paso M exacto |
-| [`v5_hmm/`](v5_hmm/) | la ley de difusión corregida — **la entrega** |
+| [`v5_hmm/`](v5_hmm/) | la ley de difusión corregida |
+| [`hmm_libre_bic/`](hmm_libre_bic/) | HMM gaussiano libre + BIC: evaluación y casos difíciles |
+| [`v6_hmm/`](v6_hmm/) | agotamiento de LPS, tasas por partícula y BIC por película — **la entrega** |
 
 El ajuste **nunca lee la columna `bonds`**; solo se usa para puntuar con el `score.py` oficial.
 
