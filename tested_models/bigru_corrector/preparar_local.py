@@ -78,5 +78,5 @@ def prepare(repo,data_root,output=ROOT,workers=2,quick=False):
     return preparation
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--repo',type=Path,default=ROOT.parent);ap.add_argument('--data',type=Path,default=Path(os.environ.get('P1_DATOS','/home/sthaicy/Documentos/Proyecto_Hackaton_Microscopia/data/Phage_tracking_kinetics_hackaton/public')));ap.add_argument('--workers',type=int,default=2)
+    ap=argparse.ArgumentParser();ap.add_argument('--repo',type=Path,default=ROOT.parents[1]);ap.add_argument('--data',type=Path,default=Path(os.environ.get('P1_DATOS','/path/to/Phage_tracking_kinetics_hackaton/public')));ap.add_argument('--workers',type=int,default=2)
     args=ap.parse_args();prepare(args.repo,args.data,workers=args.workers)

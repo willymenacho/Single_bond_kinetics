@@ -14,7 +14,7 @@ from modelo import Corrector
 from metricas import decode,paired_bootstrap,acceptance
 
 torch.set_num_threads(1)
-REPO=Path(os.environ.get('V6_SOURCE_REPO','/home/sthaicy/Documentos/PROY_NEW_HACK_MICROSCOPIA/Single_bond_kinetics'))
+REPO=Path(os.environ.get('V6_SOURCE_REPO',str(ROOT.parents[1])))
 
 def tiny_domain(folder,seed=0,origin='synthetic'):
     rng=np.random.default_rng(seed);n=36

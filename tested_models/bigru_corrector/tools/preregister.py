@@ -15,4 +15,4 @@ def register(repo):
     write(ROOT/'reports/preregistration.json',result);return result
 
 if __name__=='__main__':
-    print(register(sys.argv[1] if len(sys.argv)>1 else ROOT.parent))
+    print(register(sys.argv[1] if len(sys.argv)>1 else ROOT.parents[1]))

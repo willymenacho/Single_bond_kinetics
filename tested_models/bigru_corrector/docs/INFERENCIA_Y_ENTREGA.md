@@ -13,9 +13,9 @@ El notebook 02 guarda tres checkpoints finales. Para aplicar el corrector se nec
 Con los JSON originales disponibles, la siguiente operación CPU solo repite el paso E y no lee `bonds`:
 
 ```bash
-export P1_DATOS=/home/sthaicy/Documentos/Proyecto_Hackaton_Microscopia/data/Phage_tracking_kinetics_hackaton/public
+export P1_DATOS=/ruta/a/Phage_tracking_kinetics_hackaton/public
 python preparar_inferencia.py \
-  --repo /home/sthaicy/Documentos/PROY_NEW_HACK_MICROSCOPIA/Single_bond_kinetics \
+  --repo /ruta/a/Single_bond_kinetics \
   --data "$P1_DATOS" \
   --full-params /ruta/a/salidas/v5_completo \
   --out prepared_delivery
