@@ -2,7 +2,7 @@
 
 Each folder keeps its own code, notes and results, and its git history. Bonds are the share of positions
 with exactly the right number, on the same three real movies with known bonds. For reference, v5 gets
-55.8 %.
+55.8 % and v6, our main solution, 56.5 %.
 
 | Folder | Idea | Bonds | Outcome |
 |---|---|---|---|

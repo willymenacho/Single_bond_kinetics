@@ -27,7 +27,8 @@ The fit measures their sum. Only digestion uses up LPS, so the loss of LPS gives
 - in the other conditions the share stays at 64 %;
 - C04 and C12 have `kdig = 0`, as in v1.
 
-This uses one constant taken from the example movies, so the split is an estimate, not a measurement.
+This uses one constant taken from the example movies, so the split is an estimate, not a measurement. In the
+examples it does not beat the fixed 64 %, which gives 0.086 for `koff` and 0.030 for `kdig`.
 
 ## Results on the example movies
 
@@ -37,10 +38,10 @@ This uses one constant taken from the example movies, so the split is an estimat
 | Bonds, mean error | 0.475 | 0.475 | **0.464** |
 | `kon`, mean \|log10\| error | 0.022 | **0.015** | 0.016 |
 | `koff + kdig` | 0.028 | 0.014 | **0.012** |
-| `koff` | 0.087 | 0.092 | PENDING-V6 |
-| `kdig` | 0.030 | 0.032 | PENDING-V6 |
+| `koff` | **0.087** | 0.092 | 0.090 |
+| `kdig` | **0.030** | 0.032 | 0.033 |
 | `D_anchor` | 0.006 | **0.005** | **0.005** |
-| `kon` ratio C08/C09, expected 6 | 3.1 | 5.9 | PENDING-V6 |
+| `kon` ratio C08/C09, expected 6 | 3.1 | **5.9** | 6.4 |
 
 We set the minimum for the single fit before running it: 55.5 % of the bonds. With only three movies, small
 differences between columns are not conclusive. The last row uses no answers.
