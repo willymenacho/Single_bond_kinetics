@@ -709,15 +709,16 @@ better fit.
 `scripts/run_hard_twins.py` (template: the median-size data/ movie of the class, its v4 fit,
 no depletion; seeds 20261217 + i) and `scripts/run_depletion_twin.py --only C15_hard C05_hard
 C11_hard C03_hard` (same templates with their WP7 share f and depletion; the production clock:
-3 + 3 rate-spread nodes, drift). Errors in log10; "fit" = fitted parameters, "ceiling" = true
+3 + 3 rate-spread nodes, drift; C01 and C10 added with `--only C01_hard C10_hard --seeds 5
+--tag _hard2`, the C10 clock thinned to 1 s as in production). Errors in log10; "fit" = fitted parameters, "ceiling" = true
 parameters with the same decoder; share exact by the organisers' score.py.
 
 | setting | twins | share fit | ceiling | D_anchor bias (fit) | kon / kloss bias (profile) | action |
 |---|---|---|---|---|---|---|
 | C09 reference (control) | 3 (+12 WP5) | 0.519 | 0.517 | −0.003 (n.s.) | −0.003 / −0.007 | kloss C09 corrected (WP7) |
-| C10 dt = 0.2 s | 3 | 0.703 | 0.701 | −0.004 (passes) | not tested (thinned clock) | D_anchor corrected |
+| C10 dt = 0.2 s | 3 (+5 profile) | 0.703 | 0.701 | −0.004 (passes) | +0.007 (n.s.) / **+0.012** (5 of 5 positive) | D_anchor, kloss corrected |
 | C11 dt = 5 s | 3 | 0.375 | 0.374 | +0.000 | **+0.060 / +0.027** | kon, kloss corrected; step mixture not built |
-| C01 N = 18 | 8 | 0.424 | 0.424 | −0.016 (one twin +0.0004) | not tested (8 h per twin) | none |
+| C01 N = 18 | 8 (+5 profile) | 0.424 | 0.424 | −0.016 (one twin +0.0004) | −0.025 (one twin +) / −0.005 (n.s.) | none |
 | C03 N = 18 | 8 | 0.536 | 0.537 | −0.024 (passes) | −0.008 (n.s.) / +0.005 | D_anchor, kloss corrected |
 | C05 high noise | 8 | 0.511 | 0.509 | −0.005 (n.s.) | −0.003 / +0.001 (n.s.) | none; σ² unbiased |
 | C15 6× particles, 1/6 LPS | 8 | 0.828 | 0.828 | −0.014 (one twin positive) | **−0.099 / −0.044** | kon, kloss corrected |
@@ -752,10 +753,10 @@ All under `src/bondkin/`; pure functions on NumPy arrays; I/O only in `io.py`, `
 | `hierarchy.py` | class hierarchy over f = kdig/kloss | `movie_f_loglik`, `fit_hyper`, `class_posteriors`, `class_prior_f`, `movie_posterior` |
 | `select.py` | N by likelihood; class features and assignment | `marginal_loglik(...)`, `choose_n(...)`, `class_features(...)`, `fit_class_model(...)`, `class_logpost(...)`, `balance(...)` |
 | `simulate.py` | WP4: the twin (§ 11) on a grid h = min(dt, 1 s) with exact Gillespie paths inside a step, c(t) updated per step; per-particle truth; `summary_stats` for the predictive check | `simulate_movie(TwinParams, seed) -> TwinMovie`, `summary_stats(tracks, dt_s, n_frames, n_sites)` |
-| `events.py` | event lists and event metrics (§ 10) | `extract_events(...)`, `score_events(...)` |
+| `events.py` | event lists and event metrics (§ 10; built WP9: from the per-position mode, no Viterbi path) | `change_events(track_id, frame, k)`, `match_events(true, pred, tol)`, `event_metrics(...)` |
 | `submission.py` | writers, the per-version prediction store `data/processed/predictions/<version>/`, `validate()`, install and archive | `write_bonds(...)`, `write_params(...)`, `save_movie_bonds(...)`, `validate(folder, spec)`, `archive(...)` |
 | `scoring.py` | runs the organisers' `score.py` as a subprocess, parses and logs | `score_examples(...)`, `score_twin(...)` |
-| `viz.py` | figures (Agg, units, counts) | one function per figure of the plan |
+| `viz.py` | figures (Agg, units, counts) | built as `scripts/make_figures.py` (one function per figure F1–F8; F4 in `scripts/plot_depletion.py`) |
 
 Scripts (thin, argparse, `--jobs`, `--sets`, `--movies`, `--seed`, resumable per movie):
 `scripts/run_baseline.py`, `run_fit.py`, `run_decode.py`, `run_twin.py`, `run_validation.py`,

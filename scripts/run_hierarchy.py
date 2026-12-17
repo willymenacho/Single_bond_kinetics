@@ -18,7 +18,7 @@ loss under the posterior of f; kon and kloss = posterior medians in log of the p
 re-fitted values over (L_ref, f); D_anchor from the base fit. Bias correction (gate G7,
 07 § 9.3): a parameter is corrected only where the twins show a bias beyond 2 standard errors
 with one sign across twins — per class for kon and kloss (depletion twins of WP5 and of the
-WP8 hard settings, results/tables/depletion_twin_{conv,hard}_rows.csv: the profile pipeline
+WP8 hard settings, results/tables/depletion_twin_{conv,hard*}_rows.csv: the profile pipeline
 itself), per class for D_anchor where a WP8 hard-setting twin exists
 (results/tables/twin_hard{,_more}_rows.csv, free δ), otherwise globally (WP4 twins,
 results/tables/twin_examples_fits.csv). 90 % intervals: posterior quantiles,
@@ -81,8 +81,8 @@ def twin_bias() -> dict:
     hard twin); a bias is kept only if |mean| > 2 se and every twin of the group has the same
     sign."""
     out = {"kon": {}, "kloss": {}, "D_anchor": {}, "D_anchor_sd_by": {}, "rows": []}
-    r = pd.concat([pd.read_csv(f) for f in (TABLES / "depletion_twin_conv_rows.csv",
-                                            TABLES / "depletion_twin_hard_rows.csv")
+    r = pd.concat([pd.read_csv(f) for f in [TABLES / "depletion_twin_conv_rows.csv",
+                                            *sorted(TABLES.glob("depletion_twin_hard*_rows.csv"))]
                    if f.exists()], ignore_index=True)
     r["cls"] = r.setting.str.slice(0, 3)
     r["kon"] = np.log10(r.kon_at_hat / r.kon_true)

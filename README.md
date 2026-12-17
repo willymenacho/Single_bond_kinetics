@@ -25,59 +25,45 @@ The organisers' `score.py` scores the share of positions with exactly the right 
 the mean absolute log10 error of each parameter. Ground truth is available only for six example
 movies (three with bond counts, three with parameters).
 
-## Current status
+## Results
 
-**Setup and planning done (15 December 2026):** dataset downloaded and verified (MD5 against
-Zenodo v0), loaders, inventory, documentation of the verified data structure, and a planning
-session whose probes measured the example movies (mobility ladder D(k) ≈ D_anchor/(k + 0.25),
-particle-to-particle mobility spread, random gaps, weak LPS depletion at reference
-concentrations). The work is laid out in the [master plan](docs/04-technical-plan.md) (work
-packages, checks, schedule) and specified in [model and methods](docs/07-model-and-methods.md).
+The approach, in one line: write the physics down as a generative model (bond count as a
+continuous-time Markov chain, mobility D(k) = D_anchor/(k + δ), a mobility scale per particle,
+localisation noise, missing frames) and invert it exactly with a hidden Markov model fitted per
+movie; split loss into release and cleavage through the LPS depletion that only cleavage causes;
+validate every step on a digital twin with known truth. Full account with every number, its
+command and its in-sample flag: [`docs/08-results.md`](docs/08-results.md). Two-page summary:
+[`deliverables/summary.md`](deliverables/summary.md).
 
-**WP1 done (15 December 2026):** step bookkeeping, nuisance estimators, submission writers and
-validator, scoring harness around the organisers' `score.py`, and a baseline (v0: windowed D
-snapped to the mobility ladder). `submission/` holds a valid v0; its example scores are in the
-[plan's status board](docs/04-technical-plan.md#31-status-board-update-at-the-end-of-every-session).
-**WP2 done (15 December 2026):** the mobility law fitted with the true bond counts —
-D(k) = D_anchor/(k + δ) with δ 0.18–0.26 (whether δ follows the phage or the movie is open
-after WP3), lognormal particle
-mobility scale (sd 0.13), rate spread between particles, and a slow drift of the mobility within
-a movie ([model](docs/07-model-and-methods.md), constants in `config/constants.toml`).
-**WP3 done (15 December 2026):** an exact hidden Markov model of the bond count per track
-(continuous-time chain with detachment, Van Loan bridge means, particle mobility scale
-marginalised), fitted per movie by maximum likelihood; `submission/` holds **v1**: bonds
-0.560 share exact on the examples (v0: 0.424), kon/D_anchor log10 errors 0.019/0.013.
-**WP4 done (15 December 2026):** a digital twin of the model (`bondkin.simulate`) reproduces the
-examples; the v1 bonds sit at the twin's information limit (gap ≤ 0.008), the rate biases are
-measured (kloss −5 %, to be corrected), and δ is shown to vary by movie (fitted per movie from
-now on). `submission/` holds **v2** (v1 with δ per movie; D_anchor log10 error 0.004 on the
-kinetics examples).
-**WP5 done (16 December 2026):** the LPS left on the surface, c(t), is measured per movie by a
-binding clock inside the HMM (with per-particle rate spread and mobility drift, iterated to
-convergence and calibrated on 24 simulated twins); it falls to ≈ 0.47–0.67 at 6× particles or
-LPS and stays at 1 in C12 and C14, and across conditions it grows with the bond load as
-cleavage predicts. The LPS inventory L_ref = 1.72·10⁵ bonds combines two weak calibration
-movies with a physical bound (koff ≥ 0) that is a factor 1.6 tighter (gate G5 a narrow fail;
-the answers integrate over the uncertainty). `submission/` holds **v3** (kon log10 error 0.011
-on the kinetics examples; in weakly depleted movies the koff/kdig split still relies on an
-interim prior). Figure: `results/figures/wp5_depletion_clocks.png`.
-**WP6 done (17 December 2026, UTC):** the number of binding sites N of every test movie is
-chosen by comparing the N = 6 and N = 18 fits (marginal likelihood, with prior odds from a
-condition-class model): right in 81/81 movies with a known N (in-sample with respect to the
-prior clip), 10 test movies are N = 18. Where particles rarely hold more than two bonds N cannot
-be read from the motion and the class prior decides. `submission/` held **v4**.
-**WP7 done (17 December 2026, UTC):** the koff/kdig split comes from a class hierarchy over
-f = kdig/kloss (empirical Bayes with leave-one-out class priors) and answers chosen to minimise
-the expected score loss: f ≈ 0.5 in the cleaving conditions, no cleavage in C12 (13 movies
-answered kdig = 0). `submission/` holds **v5**: on the kinetics examples koff 0.238 → 0.100 and
-kdig 0.569 → 0.067 (log10 errors; partly in-sample, three movies). Stated limits: one example's
-true f (0.73) falls outside its 90 % interval, and a movie without cleavage hidden in a cleaving
-class would be answered ≈ 0.5·kloss. Nine N = 18 test movies await their depletion profiles.
-Next: WP8 (hard settings), WP9 (validation) and WP10 (deliverables).
+Organisers' `score.py` on the example movies (bonds: share of positions exact; parameters: mean
+|log10 error|; partly in-sample, three movies each):
+
+| version | bonds | kon | koff | kdig | D_anchor |
+|---|---|---|---|---|---|
+| v0 baseline (windowed D on the ladder) | 0.424 | 0.165 | 0.285 | 0.462 | 0.023 |
+| **v5 final** (`submission/`) | **0.560** | **0.005** | **0.110** | **0.077** | **0.004** |
+
+What the data showed:
+
+- Each bond slows the phage by D(k) = D_anchor/(k + δ) with δ ≈ 0.2 per movie, not by 1/k.
+- Particles are individuals (own mobility, sd 0.13; own rates): modelling this is the largest gain.
+- Bonds sit at the information limit: twins decoded with their true parameters score the same;
+  four in five individual bond changes are not visible one by one, and the posterior is calibrated.
+- LPS depletion measured per movie (c(T) 0.47–1.00) separates cleavage from release: about half
+  of the losses are cleavage wherever the enzyme acts, none in condition C12.
+- N (6 or 18) of the test movies chosen by evidence: right in 81/81 movies of known N.
+- To separate cleavage from release in one movie, deplete the surface (6× phages narrows the
+  90 % range of the cleaved share from 0.80 to 0.34); to count bonds, film fast (0.70 exact at
+  dt = 0.2 s, 0.42 at 5 s).
+
+Figures F1–F8 (`results/figures/`, regenerated by `scripts/py scripts/make_figures.py`): pipeline,
+mobility ladder, one track, depletion clocks, information ceiling, calibration and coverage,
+identifiability atlas, parameters per condition.
 
 Deadline: **17 December 2026, 23:59 EST** (18 December 00:59 in Bolivia, 05:59 in Central
-Europe). Deliverables: a ~2-minute video, a 1–2-page summary and a code link, plus the
-machine-scored `submission/` folder. See [submission](docs/06-submission.md).
+Europe). Deliverables: a ~2-minute video ([script](deliverables/video_script.md)), a 1–2-page
+summary and a code link, plus the machine-scored `submission/` folder. See
+[submission](docs/06-submission.md).
 
 ## Quick start
 
@@ -96,10 +82,28 @@ scripts/py scripts/inspect_dataset.py -o docs/_inventory.md   # dataset inventor
 ```
 
 ```bash
-scripts/py -c "import bondkin as b; print(b.load_movies('data').head())"
+scripts/py -m unittest discover -s tests        # unit and recovery tests
 ```
 
-`scripts/py` runs the environment's Python with `src/` on the path; no activation needed.
+`scripts/py` runs the environment's Python with `src/` on the path; no activation needed. A
+light end-to-end demonstration on one example movie (fit, bonds, score) is
+[`notebooks/01_demo.ipynb`](notebooks/01_demo.ipynb).
+
+## Reproduce the submission
+
+The full path, with run times, is § 14 of the [plan](docs/04-technical-plan.md#14-reproduction-path-target-state).
+The core of it (20+ cores; the depletion profiles are the long step, ~180 CPU-hours):
+
+```bash
+scripts/py scripts/fit_emission.py                                   # mobility law -> config/constants.toml
+scripts/py scripts/run_fit.py --version v2 --free-delta --jobs 20    # HMM fit per movie
+scripts/py scripts/run_decode.py --version v2 --jobs 20              # bonds per position
+scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --jobs 24   # LPS depletion
+scripts/py scripts/run_select.py fit --jobs 20 && scripts/py scripts/run_select.py decide # N of test movies
+scripts/py scripts/run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5 --twins     # koff/kdig split
+scripts/py scripts/make_submission.py --version v5                   # validate, install, archive
+scripts/py scripts/score_examples.py --version v5 --what "v5" --in-sample partly   # score.py, logged
+```
 
 ## Documentation
 
@@ -113,16 +117,21 @@ scripts/py -c "import bondkin as b; print(b.load_movies('data').head())"
 | [`docs/05-environment.md`](docs/05-environment.md) | execution environment |
 | [`docs/06-submission.md`](docs/06-submission.md) | answer format, how it is scored, checklists |
 | [`docs/07-model-and-methods.md`](docs/07-model-and-methods.md) | the generative model as measured, likelihood, algorithms, module interfaces, validation |
+| [`docs/08-results.md`](docs/08-results.md) | **results and validation**: every number with its command and in-sample flag; figures F1–F8 |
+| [`deliverables/`](deliverables/) | hackathon summary and video script |
 | [`docs/challenge/`](docs/challenge/README.md) | official material verbatim (Miro card, organisers' README, dataset README, `score.py`, Zenodo record) and every link |
 
 ## Layout
 
 ```
 docs/          problem documentation; docs/challenge/ = official material, verbatim
-scripts/       Python wrapper, environment check, data download/verification, inventory,
-               probes/ (planning probes P1–P5)
-src/bondkin/   the package: readers, step arrays, nuisance, ladder, baseline, submission,
-               scoring (models next)
+scripts/       pipeline (fit, decode, profiles, select, hierarchy, submission, scoring),
+               twins and validation (run_twin, run_hard_twins, run_atlas, run_validation),
+               figures (make_figures), environment and data tools, probes/ (planning probes)
+src/bondkin/   the package: readers, step arrays, nuisance, ladder, emission, HMM (generator,
+               hmm, fit), simulator, depletion, N selection, hierarchy, decisions, events,
+               submission, scoring
+deliverables/  hackathon summary and video script
 config/        constants.toml: global model constants with provenance
 tests/         unittest checks
 notebooks/     exploration and final demonstration

@@ -98,7 +98,13 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
 - **Hard settings (WP8)**: the bond fit reaches its decoder's ceiling on twins of every hard
   setting (dt = 0.2 s 0.70, dt = 5 s 0.37, N = 18 0.42–0.54, C15 0.83); no engine refinement
   pays. The profile pipeline's rates are biased in C15 (kon −0.10 log10) and at dt = 5 s
-  (kon +0.06): corrected per class from twins (`07` § 12.1).
+  (kon +0.06), slightly at dt = 0.2 s (kloss +0.012) and N = 18 (C03 kloss +0.005; C01
+  none): corrected per class from twins where G7 passes (`07` § 12.1).
+- **Validation (WP9, `docs/08-results.md`)**: four in five bond changes are not visible one by
+  one (event F1 0.27, real = twin); the bond posterior is calibrated; the particle mobility scale
+  is the largest single model gain. One movie separates cleavage from release only when it
+  depletes the surface (90 % width of f: 0.80 at reference, 0.34 at 6× particles); dt does not
+  matter for f but matters for bonds (0.70 at 0.2 s, 0.42 at 5 s).
 - Splitting the loss rate into koff and kdig is only possible at the movie level, through the
   LPS depletion c(t) that only cleavage causes. This is the hardest and most expensive part of
   the score: answering kdig = 0 when it is not costs ~2 log10 units for that movie.
@@ -118,6 +124,7 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
 | [`docs/05-environment.md`](docs/05-environment.md) | the conda environment, packages present and missing, platform |
 | [`docs/06-submission.md`](docs/06-submission.md) | `submission/` format, how `score.py` scores, cost of errors, both checklists |
 | [`docs/07-model-and-methods.md`](docs/07-model-and-methods.md) | **technical specification**: the generative model as measured (M1), likelihood, algorithms, module interfaces, validation protocol |
+| [`docs/08-results.md`](docs/08-results.md) | **results and validation** (WP9): every number with its command, commit and in-sample flag; figures F1–F8 |
 | [`docs/challenge/`](docs/challenge/README.md) | **official material, verbatim**: Miro card transcription, organisers' README, dataset README, `score.py`, Zenodo record; all links and checksums |
 
 Sources, local copies first: [`docs/challenge/`](docs/challenge/README.md) holds verbatim copies
@@ -209,7 +216,7 @@ scripts/py -c "import bondkin; print(bondkin.DATA_ROOT)"
 ├── config/                 constants.toml: global model constants with provenance (WP2 refits)
 ├── src/bondkin/            the package: io, prep, nuisance, ladder, baseline, constants,
 │                            emission, spread, generator, hmm, fit, simulate, depletion,
-│                            select, hierarchy, decide, submission, scoring, provenance
+│                            select, hierarchy, decide, events, submission, scoring, provenance
 │                            (07 § 13)
 ├── tests/                  unittest checks and recovery tests on simulated movies (simtools.py)
 ├── notebooks/              exploration and the final demonstration notebook

@@ -39,8 +39,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--profiles", default="v2d")
     ap.add_argument("--temper", type=float, default=2.0,
-                    help="binding profile divided by this (production: 2, WP5 twins)")
+                    help="binding profile divided by this (production since v3c: 1)")
     ap.add_argument("--movies", nargs="*", help="set:movie_id pairs (default: MOVIES)")
+    ap.add_argument("--out", default="wp5_depletion_clocks.png",
+                    help="file name under results/figures/ (WP9: F4_depletion_clocks.png)")
     args = ap.parse_args(argv)
     movies = [tuple(m.split(":")) for m in args.movies] if args.movies else MOVIES
     cond = pd.concat([bondkin.load_movies(s) for s in bondkin.SETS]).set_index("movie_id")
@@ -99,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
                  f"bands = 95 % profile intervals, binding profile tempered by "
                  f"{args.temper:g})", fontsize=10)
     fig.tight_layout()
-    out = bondkin.REPO_ROOT / "results" / "figures" / "wp5_depletion_clocks.png"
+    out = bondkin.REPO_ROOT / "results" / "figures" / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=130)
     print(f"wrote {out}")

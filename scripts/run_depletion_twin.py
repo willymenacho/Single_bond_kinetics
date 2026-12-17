@@ -11,8 +11,9 @@ bondkin.simulate (M1 with depletion: c(t) = 1 − cleavages/L0, landings ∝ c),
 - ``C12_null``: FZKVZK's true parameters (kdig = 0; long-lived particles);
 - ``C13_strong`` / ``C13_null``: the v2 fit of 8UY7RY (6× particles) with kdig = kloss/2 / 0;
 - ``C08_strong``: the v2 fit of BA4UGK (6× LPS, L0 = 6 L_ref) with kdig = kloss/2;
-- WP8, with ``--only``: ``C15_hard``, ``C05_hard``, ``C11_hard``, ``C03_hard`` (N = 18): the v4
-  fit of the median-size data/ movie of the class with its WP7 share f = kdig/kloss.
+- WP8, with ``--only``: ``C15_hard``, ``C05_hard``, ``C11_hard``, ``C03_hard`` and ``C01_hard``
+  (N = 18), ``C10_hard`` (dt = 0.2 s, clock thinned to 1 s as in production): the v4 fit of the
+  median-size data/ movie of the class with its WP7 share f = kdig/kloss.
 
 Each twin goes through the real pipeline: nuisance, κ = 0 fit with δ free (v2), decoding,
 bond load A(t) from the posterior mean k, binding profile over c_end (each track's binding
@@ -38,7 +39,7 @@ from bondkin.constants import load_constants
 from bondkin.depletion import STOP_DROP, bond_load, profile_movie, read_profile
 from bondkin.fit import decode_movie, fit_movie, initial_guess
 from bondkin.nuisance import estimate_nuisance
-from bondkin.prep import prepare_movie, steps_from_tracks
+from bondkin.prep import prepare_movie, steps_from_tracks, thin_steps
 from bondkin.provenance import code_version, now_utc
 from bondkin.simulate import TwinParams, simulate_movie
 
@@ -94,7 +95,8 @@ def settings(consts: dict) -> list[dict]:
     k5 = pd.read_csv(bondkin.REPO_ROOT / "results" / "tables" / "kinetics_v5.csv"
                      ).set_index("movie_id")
     for name, mid, rel in (("C15_hard", "6XUEVO", 1 / 6), ("C05_hard", "D9IXT9", 1),
-                           ("C11_hard", "6HPY7T", 1), ("C03_hard", "ZHC6P8", 1)):
+                           ("C11_hard", "6HPY7T", 1), ("C03_hard", "ZHC6P8", 1),
+                           ("C01_hard", "CZU2XZ", 1), ("C10_hard", "L7GDB1", 1)):
         f, share = v4.loc[mid], float(k5.loc[mid, "f_star"])
         n0 = len(out)
         add(name, "data", mid, f.kon, (1 - share) * f.kloss, share * f.kloss, f.D_anchor,
@@ -129,7 +131,11 @@ def run_one(cfg: dict, i: int, consts: dict, u_nodes: int, v_nodes: int = 1,
                       init, free_delta=True)
         _, _, k_mean = decode_movie(st, f)
         t_fit = time.perf_counter() - t0
+        # as in production (run_profiles.py --thin-to-s 1): the binding clock of a dt < 1 s
+        # movie runs on one position per second
+        factor = max(1, int(round(1.0 / p.dt_s)))
         pr, load = profile_movie(st, f, f.x_hat, f.x_sd, k_mean, u_nodes=u_nodes,
+                                 steps_fit=thin_steps(st, factor),
                                  tau_on=consts["rate_spread"]["tau_on"], v_nodes=v_nodes,
                                  tau_loss=consts["rate_spread"]["tau_loss"], nodes=x_nodes,
                                  stop_drop=STOP_DROP, drift=drift)

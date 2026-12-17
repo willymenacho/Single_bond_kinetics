@@ -96,11 +96,13 @@ These are in-sample numbers if the method was tuned on the same movies. Say so w
 
 ### Checklist (machine-scored part)
 
-- [ ] `params_data.csv`: 75 rows, template order, all four parameters finite and ≥ 0.
-- [ ] `params_test.csv`: 75 rows, idem.
-- [ ] `bonds/`: 150 files, each with exactly the rows of its tracks file, integer bonds in 1…N
-      (N inferred for test movies).
-- [x] Format check passes (`bondkin.submission.validate`; v0, 15 Dec: 150 files, 56,212,606 rows).
+- [x] `params_data.csv`: 75 rows, template order, all four parameters finite and ≥ 0 (v5).
+- [x] `params_test.csv`: 75 rows, idem; `n_binders` 6 (65) / 18 (10), scored by `score.py`.
+- [x] `bonds/`: 150 files, each with exactly the rows of its tracks file, integer bonds in 1…N
+      (N inferred for test movies). kdig = 0 in 11 movies (5 data, 6 test; WP7).
+- [x] Format check passes (`bondkin.submission.validate`; v0, 15 Dec: 150 files, 56,212,606 rows;
+      v5 re-checked 17 Dec 12:40 UTC: no errors, no warnings; keys of 7LXU2J, UA9KNA and DV6T6B
+      re-checked independently against their tracks files).
 - [x] Scores on the examples recorded (`results/tables/scores_log.md`; v0 code was uncommitted:
       re-score after the commit).
 - [ ] Hand-in channel known (the organisers will not answer questions; watch the channels).
@@ -131,9 +133,17 @@ scripts/py scripts/plot_depletion.py --profiles v2c --temper 1.0
 From the [agenda](https://kaliningroup.github.io/mic_hackathon_3/agenda/) and the FAQ (checked
 15 December 2026):
 
-- [ ] **~2-minute video** about the project.
+- [ ] **~2-minute video** about the project. Script and shot list: `deliverables/video_script.md`
+      (17 Dec); recording by a person.
 - [ ] **1–2-page summary** (Google Docs preferred): problem, method, results with the scores and
-      their caveats (in-sample vs simulation-validated), limitations, dataset citation.
+      their caveats (in-sample vs simulation-validated), limitations, dataset citation. Draft:
+      `deliverables/summary.md` (17 Dec, ~1,100 words); team names and the Google Docs copy
+      missing.
+- [ ] **Which pipeline is handed in.** `origin/main` carries a parallel line of work (folders
+      `v0_hmm/`…`v5_hmm/`, `resumen/`; 17 Dec 01:00 Bolivia) that declares its own v5 as the
+      submission (examples: bonds 0.558, kon 0.022, koff 0.087, kdig 0.030, D_anchor 0.006) and
+      its own summary. This branch (`pabloux/problem-2.11`) is not merged into it. A team
+      decision.
 - [ ] **Code**: GitHub link (team repository, see [`01-hackathon.md`](01-hackathon.md)) or a shared
       drive folder. Public, with README, environment file and a reproduction command.
 - [ ] **Open data and results** (FAQ): link the Zenodo record; publish derived results (the
