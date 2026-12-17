@@ -97,6 +97,40 @@ Las tasas de la v3c salen sistemáticamente más altas (media de `|log10(v3c/v5)
 | test | 6 | 65 | 0,084 | 0,043 | 0,047 | 0,008 |
 | test | 18 | 10 | 0,054 | 0,034 | 0,034 | 0,016 |
 
+## Qué entra del `score.py` y de las respuestas
+
+Esto vale para las dos entregas, y conviene saberlo antes de leer ninguna tabla de arriba.
+
+**El `score.py` no es parte de ningún modelo.** Es el evaluador de los organizadores. El ajuste
+—`v5_hmm/hmm_v5.py` y `correr_v5.py` en la v5, el estimador de Pablo en la v3c— no lo importa, y
+**nunca lee la columna `bonds`**. Es máxima verosimilitud sobre las posiciones `x`, `y`, y no hay
+ningún bucle que optimice contra la puntuación. `score.py` solo aparece en los scripts que arman
+la entrega, y casi siempre nada más que para imprimir el resultado.
+
+Dicho eso, las **6 películas con respuesta** (`examples_bonds` y `examples_kinetics`, de 156) sí
+entran en la cadena en tres sitios:
+
+1. **Moda o mediana para los enlaces** (`v0_hmm/armar_v0.py`). Se puntuaron las dos con `score.py`
+   sobre `examples_bonds` y se eligió la mejor. Aquí el score sí decide, aunque sea una elección
+   entre dos opciones tomada con 3 películas.
+2. **El reparto de `koff` y `kdig`**: la fracción del 64 % sale de `kinetics.csv`, que son las
+   respuestas. **Es el punto importante.** Por eso los errores de `koff` y `kdig` de las tablas de
+   arriba son optimistas, en las dos entregas: sin usar la película que se evalúa, el error de la
+   v5 sube de 0,087 a 0,303 en `koff` y de 0,030 a 0,538 en `kdig`.
+3. **La ley de difusión de la v5** se midió con los enlaces **verdaderos** de `examples_bonds`
+   ([`resumen/scripts/verificar_difusion.py`](../resumen/scripts/verificar_difusion.py)). Es para
+   lo que están los ejemplos, pero es una decisión de estructura del modelo tomada mirando 3
+   películas. En la v3c, la calibración de `L_ref` usa el `kdig` real de `SAUJ7P` y `X6BIQ3`.
+
+La v2 además corregía sus estimaciones con factores sacados de `kinetics.csv`. La v5 los quitó, y
+mejoró: parte de la ganancia de la v5 es justo haber reducido esta dependencia.
+
+**Cómo leer entonces los números.** `kon` y `D_anchor` no llevan calibración en la v5, así que sus
+errores son razonablemente honestos; los de `koff` y `kdig` no lo son en ninguna de las dos. Y
+nada de esto es la nota real: los organizadores puntúan las 150 películas contra una verdad que no
+tenemos. El control entre condiciones de más arriba no tiene este problema, porque no usa ninguna
+respuesta.
+
 ## Qué hay aquí
 
 | archivo | qué es |

@@ -29,6 +29,12 @@
 > repositorio. A favor de **v3c**: arregla un fallo concreto y localizado, y es un segundo
 > estimador independiente que confirma el resto.
 >
+> **Antes de comparar puntuaciones**, lee
+> [qué entra del `score.py` y de las respuestas](v3c_pablo/README.md#qué-entra-del-scorepy-y-de-las-respuestas):
+> el ajuste nunca usa el `score.py` ni la columna `bonds`, pero las 6 películas con respuesta sí
+> entran en tres decisiones, y por eso los errores de `koff` y `kdig` son optimistas en las dos
+> entregas.
+>
 > El resto de este README describe el trabajo de `main`, que sigue valiendo entero: la v3c
 > comparte con él el `N` de test y el reparto de `koff`/`kdig`.
 
