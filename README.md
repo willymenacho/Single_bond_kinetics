@@ -2,13 +2,43 @@
 
 **Reto 2.11 — ML for Microscopy Hackathon 3, sede UMSS (Cochabamba, Bolivia).**
 
+> ## ⚠ Rama `entrega-v3c`: segunda entrega candidata, para decidir entre las dos
+>
+> Esta rama **no es `main`**. Existe para que el equipo compare dos entregas completas y decida
+> cuál se envía. No hay que descargar las dos ramas: esta las lleva las dos.
+>
+> | | entrega | de quién |
+> |---|---|---|
+> | **`main`** | [`v5_hmm/resultados/`](v5_hmm/resultados/) | nuestro HMM, v0 → v5 |
+> | **esta rama** | [`v3c_pablo/resultados/`](v3c_pablo/resultados/) | el estimador de Pablo + nuestro reparto de koff/kdig |
+>
+> **Lee [`v3c_pablo/README.md`](v3c_pablo/README.md)**: qué es, qué gana, y la reserva que tiene.
+> Para ver las diferencias con tus propios ojos:
+> ```bash
+> P1_DATOS=/ruta/a/public python3 -I v3c_pablo/comparar.py
+> ```
+>
+> **En resumen.** Las dos dan casi lo mismo en los enlaces y en las tres películas de ejemplo
+> (v3c algo mejor en `kon`, `koff` y `D_anchor`; v5 mejor en `kdig`). Lo que las separa es una
+> condición: en C08, la de LPS ×6, la v5 parece subestimar `kon` en un factor 2, y sus cinco
+> réplicas se le dispersan mucho más de lo normal. La v3c modela el agotamiento del LPS y ahí
+> acierta. Pero si se quita C08, el mismo control favorece a la v5. Afecta a unas 10 películas
+> de 150.
+>
+> A favor de **v5**: está documentada en el notebook y el resumen, y su código entero está en el
+> repositorio. A favor de **v3c**: arregla un fallo concreto y localizado, y es un segundo
+> estimador independiente que confirma el resto.
+>
+> El resto de este README describe el trabajo de `main`, que sigue valiendo entero: la v3c
+> comparte con él el `N` de test y el reparto de `koff`/`kdig`.
+
 > **Empieza aquí:** [`resumen/resumen_2.11.ipynb`](resumen/resumen_2.11.ipynb) — el trabajo
 > completo con figuras y vídeo. El resumen de 2 páginas está en
 > [`resumen/RESUMEN.md`](resumen/RESUMEN.md).
 
 | | |
 |---|---|
-| **Entrega** | [`v5_hmm/resultados/`](v5_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
+| **Entrega de `main`** | [`v5_hmm/resultados/`](v5_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
 | **Enlaces** | 55,8 % exacto (error absoluto medio 0,475) |
 | **Constantes** | error \|log10\|: kon 0,022 · koff 0,087 · kdig 0,030 · D_anchor 0,006 — **sin calibrar** |
 | **Método** | HMM de nacimiento y muerte por película, con escala de difusión por partícula |
@@ -20,7 +50,8 @@
 | [`v0_hmm/`](v0_hmm/) | el HMM: modelo, ajuste y entrega base |
 | [`v1_hmm/`](v1_hmm/) | reparto de koff/kdig y N en test |
 | [`v2_hmm/`](v2_hmm/) | escala por partícula y paso M exacto |
-| [`v5_hmm/`](v5_hmm/) | la ley de difusión corregida — **la entrega** |
+| [`v5_hmm/`](v5_hmm/) | la ley de difusión corregida — **la entrega de `main`** |
+| [`v3c_pablo/`](v3c_pablo/) | el estimador de Pablo con nuestro reparto — **la candidata de esta rama** |
 
 El ajuste **nunca lee la columna `bonds`**; solo se usa para puntuar con el `score.py` oficial.
 

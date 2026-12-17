@@ -1,0 +1,21 @@
+Salida del score.py oficial sobre la entrega v3c, tal como la dio el clúster el 17 dic 2026.
+Las tres películas de examples_bonds y las tres de examples_kinetics.
+
+v3c: fraccion 0.6402; kdig = 0 en {'data': 10, 'examples_bonds': 1, 'examples_kinetics': 1, 'test': 8}
+VALID: 150 bond files, 56212606 rows, 0 warnings
+
+$ score.py bonds examples_bonds/tracks results/examples/v3c/bonds
+movie_id  positions  answered  share_exact  mean_abs_err
+  8PXAOX     349055    349055     0.506551      0.546513
+  9HV39E     361964    361964     0.579685      0.450280
+  BWPU3Z     398980    398980     0.588927      0.427643
+
+all                    share exact 0.560 (of all positions), mean abs error 0.472 (answered), answered 1109999 of 1109999
+
+$ score.py params examples_kinetics/kinetics.csv results/examples/v3c/params.csv
+group  movies  kon_answered  kon_mean_abs_log10_err  koff_answered  koff_mean_abs_log10_err  kdig_answered  kdig_mean_abs_log10_err  D_anchor_answered  D_anchor_mean_abs_log10_err
+  all       3             3                0.010645              3                 0.081134              3                 0.037782                  3                     0.004059
+
+Aviso: koff y kdig son optimistas. La fracción que separa la suma koff + kdig sale de estas
+mismas tres películas, y solo una de ellas tiene kdig = 0. Sin usar la película que se evalúa,
+el error de koff y kdig sube mucho (en la v5, a 0,303 y 0,538).
