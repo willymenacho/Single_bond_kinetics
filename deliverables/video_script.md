@@ -22,6 +22,9 @@ Closing card text:
 
 Checks on the numbers used:
 
+- "over k plus 0.2": δ = 0.226 pooled over the bond examples with their true k (WP2); fitted
+  per movie in the submission, median 0.24 over the 150 scored movies;
+  `07-model-and-methods.md` § 1 item 3.
 - "four in five ... cannot be seen one by one": event recall 0.199 on the bond examples, F1 0.27
   (real) against 0.275 (twins); `08-results.md` § 4.
 - "within one to thirty percent": mean |log10 error| on the kinetics examples, kon 0.005 (1 %),

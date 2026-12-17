@@ -34,8 +34,9 @@ public (CC BY 4.0); cite it. The software licence is a team decision.
 
 Independently of the hackathon deliverables, the dataset defines its own machine-scored
 submission (the `submission/` folder with bond counts and kinetic parameters for 150 movies,
-scored by `score.py`). Where and how to hand that folder in is **not stated anywhere yet**: ask on
-Slack. See [`06-submission.md`](06-submission.md).
+scored by `score.py`). Where and how to hand that folder in is **not stated anywhere yet**, and
+the organisers will not answer questions (team information, 15 December 2026): watch the
+hackathon channels. See [`06-submission.md`](06-submission.md).
 
 Judging runs from 18 December to January 2027; awards are expected about 2–3 weeks after the
 deadline. Check the agenda for updates.
@@ -99,8 +100,10 @@ A team repository already exists: [`willymenacho/Single_bond_kinetics`](https://
 (created 15 December 2026). It holds the dataset README, a short slide deck *"Single bond kinetics
 from Bacteriophage particle diffusion"* (4 slides: project, bacteriophages, motion model), the
 team's agenda (submission times in EST, Bolivia and Central Europe) and a generic
-*Machine Learning Project Checklist* PDF. Decide with the team whether this folder's work is pushed
-there or to a separate repository, and whose repository goes on the Teams card.
+*Machine Learning Project Checklist* PDF. This project lives there on the branch
+`pabloux/problem-2.11` (imported on 16 December 2026); its `main` holds a parallel line of work.
+Which pipeline the team hands in, and which link goes on the Teams card, is a team decision
+([`06-submission.md`](06-submission.md), part B).
 
 Keep member contact details out of the public project documentation unless the team has agreed.
 
@@ -111,7 +114,8 @@ Keep member contact details out of the public project documentation unless the t
 - Dataset — Dario Valter Conca and Marta Bally, [Zenodo v0](https://zenodo.org/records/24957323).
 - Event logistics — [organisers](https://kaliningroup.github.io/mic_hackathon_3/) and the
   [Slack workspace](https://join.slack.com/t/mic-hackathon/shared_invite/zt-4jwkw8moj-_UYRwIcsIZgUjmk6KyM0dQ).
-  Open questions to send are listed in [`00-problem-statement.md`](00-problem-statement.md#open-questions-for-the-challenge-contact).
+  The open questions (not sent: the organisers will not answer) and the working assumptions
+  that replace the answers are in [`00-problem-statement.md`](00-problem-statement.md#open-questions-for-the-challenge-contact).
 
 ## Computing
 

@@ -185,7 +185,9 @@ Read from `public/score.py` (full analysis in [`06-submission.md`](06-submission
 - Mobility decreases with k; the README says one bond gives D_anchor. The functional form of
   D(k) for k > 1 is **not given** ("several bonds slow it further"): it has to be learnt from
   `examples_bonds/`. Measured on 15 December: D(k) ≈ D_anchor/(k + 0.25), so the observed D(1)
-  is about 0.8·D_anchor ([`02-dataset.md`](02-dataset.md), item 11).
+  is about 0.8·D_anchor ([`02-dataset.md`](02-dataset.md), item 11). Later fits give δ = 0.226
+  pooled over the bond examples and a δ of its own for each movie (median 0.24;
+  [`07-model-and-methods.md`](07-model-and-methods.md) § 1 item 3).
 - Localisation noise (two levels) plus "wobble" of the particle around its anchors: the observed
   displacement is not pure Brownian motion of the anchor.
 - c(t) is the LPS concentration relative to the start of each movie (c(0) = 1); it is shared by
@@ -226,7 +228,7 @@ Working assumptions in place of answers (15 December 2026):
 1. `n_binders` is N (6 or 18); we submit it in both parameter files, inferred for test movies
    (WP6). Unscored if the organisers' answers lack it.
 2. D(k) = D_anchor/(k + δ) as measured (07 § 1 item 3); the same law for N = 18 and both phages,
-   checked by a free δ per movie (WP2 item 7).
+   checked by a free δ per movie (WP2 item 7). Outcome: δ is fitted per movie (gate G1, WP4).
 3. Tracks start at landing with k = 1 and are not cut at the field edge: verified in the data
    (no track at frame 0; 95–99.5 % start at k = 1; `02-dataset.md`).
 4. kon is per free site at c = 1; the effective binding rate is kon·c(t) (07 § 1 item 1).

@@ -101,14 +101,18 @@ These are in-sample numbers if the method was tuned on the same movies. Say so w
 - [x] `bonds/`: 150 files, each with exactly the rows of its tracks file, integer bonds in 1…N
       (N inferred for test movies). kdig = 0 in 11 movies (5 data, 6 test; WP7).
 - [x] Format check passes (`bondkin.submission.validate`; v0, 15 Dec: 150 files, 56,212,606 rows;
-      v5 re-checked 17 Dec 12:40 UTC: no errors, no warnings; keys of 7LXU2J, UA9KNA and DV6T6B
-      re-checked independently against their tracks files).
+      v5 validated at installation, 17 Dec 10:23 UTC (`submission/manifest.json`), and the
+      installed folder re-checked at 12:41 UTC: 150 files, 56,212,606 rows, no errors, no
+      warnings; keys of 7LXU2J, UA9KNA (test) and DV6T6B (data) compared row by row with their
+      tracks files: identical, bonds integer in 1…N).
 - [x] Scores on the examples recorded (`results/tables/scores_log.md`; v0 code was uncommitted:
       re-score after the commit).
 - [ ] Hand-in channel known (the organisers will not answer questions; watch the channels).
 
-Pipeline commands (WP1 baseline v0; WP3 HMM v1; v2 = v1 with `--free-delta`; WP5 v3, the
-current submission):
+Pipeline commands up to v3 (WP1 baseline v0; WP3 HMM v1; v2 = v1 with `--free-delta`; WP5 v3).
+The current submission is v5: the steps from v3 to v5 (WP6 N of test movies, WP7 hierarchy, WP8
+corrections) and the complete sequence are in § 14 of
+[`04-technical-plan.md`](04-technical-plan.md#14-reproduction-path-target-state).
 
 ```bash
 scripts/py scripts/run_baseline.py --version v0 --jobs 12   # answers -> data/processed/predictions/v0/

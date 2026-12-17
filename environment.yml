@@ -28,6 +28,7 @@ dependencies:
   - joblib
   - threadpoolctl
   - tqdm
+  - tabulate        # DataFrame.to_markdown, used by the scripts that write results/tables/*.md
   - trackpy
   # Notebooks
   - jupyterlab

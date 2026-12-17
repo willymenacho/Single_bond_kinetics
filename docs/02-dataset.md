@@ -223,8 +223,9 @@ full tables in `results/tables/emission_models.md` (generated).
     0.184 ± 0.010 for P22 (C06 example); D(1) = D_anchor/(1 + δ). The kinetics examples agree
     roughly (first-step D against the true D_anchor and rates). **Revised in WP3:** δ fitted
     freely per movie over 46 movies shows no phage separation and a between-movie spread of
-    0.06–0.25 within conditions (07 § 1 item 3); whether δ is a phage or a movie property is
-    open.
+    0.06–0.25 within conditions (07 § 1 item 3). **Settled in WP4 (gate G1):** on twins with one
+    true δ the free δ is unbiased with sd 0.020, so the variation between real movies is real
+    (δ differs by movie, or a non-M1 effect enters it the same way) and δ is fitted per movie.
 22. **Particle mobility scale:** lognormal (or gamma) with sd 0.133 ± 0.003, the same in the
     three movies; not uniform; independent of track length and of the bonds held.
 23. **Particle spread of the rates:** sd ≈ 0.18 for binding and ≈ 0.145 for loss (gamma);
@@ -280,7 +281,8 @@ full tables in `results/tables/emission_models.md` (generated).
   per-movie medians.) To be estimated, not assumed.
 - **Landing counts are too noisy to read c(t) per movie.** The ratio of landings in the last
   20 min to the first 20 min ranges 0.35–1.35 between movies; condition means range 0.68 (C13)
-  to 1.12 (C07). In the two C12 example movies landings fall by ~40 % over the hour, but across
+  to 1.12 (C07). In the two C12 example movies landings fall by about 30 % over the hour (first
+  against last 20 min: 91 → 62 in BWPU3Z, 105 → 74 in FZKVZK; item 27), but across
   the five C12 movies of `data/` the ratio is 0.71–1.32 (mean 1.05): no systematic decline.
   The decay of c(t) will have to be read from the binding events, pooled over all tracks of a
   movie, rather than from landings alone. At the level of a condition the landing ratio does

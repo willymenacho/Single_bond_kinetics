@@ -63,7 +63,9 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
   provenance: `config/constants.toml`.
 - **Particles are individuals**: each has its own mobility scale (lognormal, sd 0.133) besides
   its own rates (sd ≈ 0.18 binding, ≈ 0.145 loss). The mobility also drifts slowly during a
-  movie (up to ~8 %/h; cause unknown). Gaps are random with a per-movie probability (0.05–4.9 %), independent of k.
+  movie (+1 to +8 %/h at fixed true k in the bond examples; fitted per movie in the depletion
+  clock: −14 % to +33 % over the hour, median +2.5 %; cause unknown). Gaps are random with a
+  per-movie probability (0.05–4.9 %), independent of k.
   Positional noise is small (σ² ≲ 0.001 µm², up to 0.006 µm² in C05).
 - **The fitted HMM (WP3, v1) reaches 0.51–0.59 share exact** on the bond examples (0.560
   overall; a prototype with truth-derived parameters gave 0.49–0.57): the bond score is
@@ -90,9 +92,10 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
   in-sample with respect to the prior clip [0.02, 0.98]).
 - **koff/kdig (WP7)**: a class hierarchy over f = kdig/kloss (empirical Bayes, leave-one-out
   priors) finds f ≈ 0.5 in every cleaving condition (τ = 0.35) and **no cleavage in C12**
-  (P = 0.999 with the test movies assigned to C12; log BF +2.7 on data/ alone). 13 movies
+  (P = 0.998, log BF +8.6, with the test movies assigned to C12; log BF +2.7 on data/ alone,
+  audited on the first v5 fit). 13 movies
   answered kdig = 0 (12 of C12, two of them examples, and D3AN1V; 11 in the submission).
-  Examples: kdig 0.569 → 0.067, koff 0.238 → 0.100; X6BIQ3 (true f 0.73) falls outside its
+  Examples: kdig 0.569 → 0.077, koff 0.238 → 0.110; X6BIQ3 (true f 0.73) falls outside its
   90 % interval, so τ may be too narrow. Hyperparameters are soft (Δ log L < 1 over τ 0.2–0.5).
   Cost stated: a kdig = 0 movie hidden in a cleaving class would be answered ≈ 0.5·kloss.
 - **Hard settings (WP8)**: the bond fit reaches its decoder's ceiling on twins of every hard

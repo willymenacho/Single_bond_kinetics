@@ -30,9 +30,10 @@ the organisers' `score.py`.
 
 - **Each bond slows the phage by a fixed law**, D(k) = D_anchor/(k + δ), with δ ≈ 0.2 (1/D is
   linear in k with an offset; F2). Hence D(1) ≈ 0.8·D_anchor: reading the one-bond mobility as
-  D_anchor costs ~0.1 log10. δ varies between movies (0.06–0.25) and is fitted per movie.
+  D_anchor costs ~0.1 log10. δ is fitted per movie (median 0.24, 5–95 % 0.11–0.60).
 - **Particles are individuals**: each has its own mobility (lognormal, sd 0.13) and its own
-  rates (sd ≈ 0.15–0.18), and mobility drifts by up to ~8 % per hour within a movie. Modelling
+  rates (sd ≈ 0.15–0.18), and the mobility drifts within a movie (fitted change over the hour
+  −14 % to +33 %, median +2.5 %). Modelling
   the particle's mobility is the single largest gain of the model (ablation: +0.05–0.06 in bond
   accuracy, rate errors ÷4–7).
 - **Bonds are only partly visible.** Adjacent bond levels differ in mobility by 1.2–1.8×, while
@@ -49,7 +50,7 @@ LPS, 0.85–0.94 at reference settings, and stays at 1.00 in condition C12. Conv
 depletion into kdig needs the LPS inventory (L_ref = 1.7·10⁵ bonds, from two example movies
 and a physical bound). Where one movie depletes too little, movies of the same
 condition are pooled by an empirical-Bayes hierarchy over f = kdig/kloss: **f ≈ 0.5 in every
-cleaving condition, and no cleavage at all in C12** (posterior probability 0.999). Answers
+cleaving condition, and no cleavage at all in C12** (posterior probability 0.998). Answers
 minimise the scorer's expected loss. Cleavage versus release is resolved statistically per
 movie, never per event.
 
@@ -73,7 +74,7 @@ Why to trust it (twins and held-out checks, F5–F7):
 - **The bond posterior is calibrated** (expected calibration error 0.016 over 1.1 M positions).
 - **N is right in 81 of 81 movies of known N** (leave-one-out condition prior); ten test movies
   hold N = 18.
-- **kdig on twins**: 0.029 log10 error when a movie behaves like its condition; its 90 %
+- **kdig on twins**: 0.037 log10 error when a movie behaves like its condition; its 90 %
   interval covers the truth in 22 of 24 twins; kon and kloss intervals cover 89 % and 83 % on
   independent twins. Rate biases found on twins in hard settings (kon −0.10 log10 with six
   times more particles at 1/6 LPS, +0.06 at dt = 5 s) are corrected per condition.

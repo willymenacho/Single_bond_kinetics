@@ -85,12 +85,17 @@ bonds and kon·N is all the motion fixes). Test: 10 movies N = 18 (margins Λ 12
 
 ## 6. Release versus cleavage (WP5, WP7)
 
-Commands in `04` § 14 (commits cb1a42f, b603911, 6a28540). The split of kloss into koff and kdig
+Commands in `04` § 14 (commits cb1a42f, b603911, 6a28540; final table `hierarchy_v5.md` generated
+17 Dec 10:23 UTC with c424df7+uncommitted). The split of kloss into koff and kdig
 is decided per movie by the LPS depletion it causes (binding clock c(t)), pooled per class:
-f ≈ 0.5 in every cleaving class (τ = 0.35), no cleavage in C12 (P = 0.999; log BF +9.1 with the
-test movies). Twins (`hierarchy_v5.md`, **validated**): class-consistent twins kdig error 0.029
-log10 (interim prior 0.256), koff 0.031; a kdig = 0 movie hidden in a cleaving class costs 1.33
-log10 (the stated price of pooling); kdig inside its 90 % interval in 22 of 24 twins.
+f ≈ 0.5 in every cleaving class (class centres 0.45–0.59, τ = 0.35), no cleavage in C12
+(P = 0.998; log BF +8.6 with the test movies assigned to it). Twins (`hierarchy_v5.md`,
+**validated**): class-consistent twins kdig error 0.037 log10 (interim prior 0.256), koff 0.037;
+a kdig = 0 movie hidden in a cleaving class costs 1.32 log10 on average (1.97 in C09, where the
+profile is weak; 0 in C13, where the profile finds the zero): the stated price of pooling. kdig
+is inside its 90 % interval in 22 of 24 twins. These are the numbers of the final v5; the first
+v5 (17 Dec 00:57 UTC, before the WP8 corrections and the N = 18 test profiles) gave 0.999,
++9.1, 0.029, 0.031 and 1.33.
 
 ## 7. Ablation (WP9)
 

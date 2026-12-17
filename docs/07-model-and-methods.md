@@ -35,7 +35,7 @@ exact `t_s = frame·dt_s`, no left censoring, clean tables). M1 is our reconstru
 |---|---|---|---|
 | 1 | Bond chain | k ∈ {0…N}; up-rate kon·u·(N − k)·c(t); down-rate (koff·v + kdig·w)·k; k = 0 absorbing (track ends) | README. [M] P1: with the true k, the down-rate per bond is flat in k and in time (8PXAOX: 0.0131–0.0141 1/s for k = 2…6) |
 | 2 | Particle spread of rates | each particle has multipliers u, v, w around 1 ("about ±20 %") | README. [M] P1: the up-rate per free site rises with k (8PXAOX: 0.0157 at k = 1 → 0.0189 at k = 5), the signature of particle-to-particle spread. [M] WP2 (true path, counting-process likelihood, `bondkin.spread`): sd of the binding multiplier τ_on = 0.182 ± 0.009, of the loss multiplier τ_loss = 0.145 ± 0.009 (pooled over the bond examples, gamma prior; uniform worse by 10 and 4 log units); a simulation with τ = 0.2 recovers 0.18–0.19, so both are slightly low. τ_loss per movie 0.146, 0.206, 0.117 (8PXAOX, BWPU3Z, 9HV39E). u and v are uncorrelated with the mobility scale s; u–v uncorrelated except in 9HV39E (ρ = 0.20, p = 8e-5). [H] With independent multipliers v (koff) and w (kdig) of equal sd τ, the loss multiplier has sd τ·√((1 − f)² + f²), f = kdig/kloss: largest at f = 0 or 1. BWPU3Z (C12, the condition whose kinetics example has kdig = 0) has the largest τ_loss: a possible weak signal of f, to test on the twin (WP4, WP5) |
-| 3 | Mobility ladder | **D(k) = D_anchor / (k + δ), δ ≈ 0.25**, i.e. D(1) ≈ 0.8·D_anchor and D(1)/D(k) = 1 + 0.8 (k − 1) | [M] P1: 1/D(k) is linear in k in all three bond examples (largest residual 0.4–1.5 %): D(1)/D(k) = 1, 1.80–1.83, 2.56–2.67, 3.37–3.51, 4.15–4.31, 4.95–5.25; weighted fits give δ = 0.27, 0.24, 0.20 and D(1) = 0.79, 0.81, 0.84 of the fitted D_anchor. [M] P3: first-step D over **true** D_anchor = 0.79, 0.76, 0.87 in the three kinetics examples (mean 0.81). [M] P4: with D_anchor fixed at truth the likelihood peaks at δ = 0.15–0.25 (grid 0, 0.15, 0.25, 0.35) and the D update factor is 1.000–1.004 at δ = 0.25. **[M] WP2** (`scripts/fit_emission.py`, marginal likelihood over the particle scale, true k, 200-resample track bootstrap, seed 2611): k + δ fits as well as one free level per k (ΔlogL 0.3–1.9 for 4 more parameters) and beats D₁·k^−α by 16–24 (in 100 % of resamples), D₁/k by 190–317 and D₁/(1 + γ ln k) by 1,720–1,800. **δ depends on the phage**: 9NA 0.262 ± 0.009 (8PXAOX 0.259 ± 0.011, BWPU3Z 0.268 ± 0.015), P22 0.184 ± 0.010 (9HV39E); per-particle δ against one shared δ: ΔlogL = 17.4 (p = 4·10⁻⁹); per-movie against per-particle: 0.11 (p = 0.63). Gate G1: **δ per particle type**. So D(1) = 0.792·D_anchor (9NA) and 0.844·D_anchor (P22). Independent check on `examples_kinetics` (true D_anchor, no k): the first-step D predicted from the true rates and the type's δ (`generator.expected_first_step_d`) matches the measured one (z = 1.1, −0.4, 1.3); the δ implied there is 0.22 (0.18–0.26) and 0.30 (0.22–0.39) for 9NA, 0.125 (0.08–0.17) for P22. Hence D_anchor is the constant of the ladder. Physical reading: friction ξ(k) = ξ_anchor·(k + δ), δ = the capsid's own drag in units of one anchor's drag, smaller for P22. N = 18 untested (WP3 item 7). **[M] WP3, unsupervised (HMM with δ free per movie, 40 data + 6 example movies, `scripts/check_delta.py` → `results/tables/delta_free.csv`): the phage separation is not confirmed.** Inverse-variance means per condition: 9NA C01 (N = 18) 0.18, C04 0.17, C09 0.27, C12 0.26; P22 C02 0.24, C03 (N = 18) 0.27, C06 0.27, C14 0.22. The spread between movies of one condition (sd 0.06–0.25; C01 from 0.05 to 0.69) is 4–10 times the per-movie Laplace se (0.013–0.038). On the bond examples the free δ is close to the truth-based one (8PXAOX 0.289 vs 0.259, BWPU3Z 0.233 vs 0.268, 9HV39E 0.194 vs 0.184), and on the kinetics examples it improves D_anchor (log10 errors 0.014, 0.020, 0.004 with δ by type → 0.003, 0.006, 0.004). It correlates with the spread of the fitted particle scales (Spearman −0.38, p = 0.009), so it is partly confounded with τ_D. Moving from δ by type to the free δ changes D_anchor by up to 0.089 log10 (90 % of movies ≤ 0.062). Open [H]: δ varies by movie, or the free δ absorbs a misfit (scale spread, drift, depletion). To decide on the twin (WP4): spread and bias of the free δ when the truth has one δ. v1 keeps δ by type **[M] WP4 (twin, 30 movies with one true δ each): the free δ is unbiased (mean error −0.001) with sd 0.020 per movie** (its Laplace se is 1.23× too small), against a median sd of 0.118 between real movies of one condition. The between-movie variation of the free δ is therefore real: either δ differs by movie or a non-M1 effect enters it the same way. The twin of SAUJ7P with the type δ (0.262) under-predicts its one-step D by 5.5 % (z = 16); its free δ is 0.215. **Gate G1 outcome: δ per movie** (free in the fit), which also removes the need to know the phage of a test movie. |
+| 3 | Mobility ladder | **D(k) = D_anchor / (k + δ)**; δ ≈ 0.25 in the probes, 0.226 pooled in WP2, fitted per movie since v2 (median 0.24); i.e. D(1) ≈ 0.8·D_anchor and D(1)/D(k) ≈ 1 + 0.8 (k − 1) | [M] P1: 1/D(k) is linear in k in all three bond examples (largest residual 0.4–1.5 %): D(1)/D(k) = 1, 1.80–1.83, 2.56–2.67, 3.37–3.51, 4.15–4.31, 4.95–5.25; weighted fits give δ = 0.27, 0.24, 0.20 and D(1) = 0.79, 0.81, 0.84 of the fitted D_anchor. [M] P3: first-step D over **true** D_anchor = 0.79, 0.76, 0.87 in the three kinetics examples (mean 0.81). [M] P4: with D_anchor fixed at truth the likelihood peaks at δ = 0.15–0.25 (grid 0, 0.15, 0.25, 0.35) and the D update factor is 1.000–1.004 at δ = 0.25. **[M] WP2** (`scripts/fit_emission.py`, marginal likelihood over the particle scale, true k, 200-resample track bootstrap, seed 2611): k + δ fits as well as one free level per k (ΔlogL 0.3–1.9 for 4 more parameters) and beats D₁·k^−α by 16–24 (in 100 % of resamples), D₁/k by 190–317 and D₁/(1 + γ ln k) by 1,720–1,800. **δ depends on the phage**: 9NA 0.262 ± 0.009 (8PXAOX 0.259 ± 0.011, BWPU3Z 0.268 ± 0.015), P22 0.184 ± 0.010 (9HV39E); per-particle δ against one shared δ: ΔlogL = 17.4 (p = 4·10⁻⁹); per-movie against per-particle: 0.11 (p = 0.63). Gate G1: **δ per particle type**. So D(1) = 0.792·D_anchor (9NA) and 0.844·D_anchor (P22). Independent check on `examples_kinetics` (true D_anchor, no k): the first-step D predicted from the true rates and the type's δ (`generator.expected_first_step_d`) matches the measured one (z = 1.1, −0.4, 1.3); the δ implied there is 0.22 (0.18–0.26) and 0.30 (0.22–0.39) for 9NA, 0.125 (0.08–0.17) for P22. Hence D_anchor is the constant of the ladder. Physical reading: friction ξ(k) = ξ_anchor·(k + δ), δ = the capsid's own drag in units of one anchor's drag, smaller for P22. N = 18 untested (WP3 item 7). **[M] WP3, unsupervised (HMM with δ free per movie, 40 data + 6 example movies, `scripts/check_delta.py` → `results/tables/delta_free.csv`): the phage separation is not confirmed.** Inverse-variance means per condition: 9NA C01 (N = 18) 0.18, C04 0.17, C09 0.27, C12 0.26; P22 C02 0.24, C03 (N = 18) 0.27, C06 0.27, C14 0.22. The spread between movies of one condition (sd 0.06–0.25; C01 from 0.05 to 0.69) is 4–10 times the per-movie Laplace se (0.013–0.038). On the bond examples the free δ is close to the truth-based one (8PXAOX 0.289 vs 0.259, BWPU3Z 0.233 vs 0.268, 9HV39E 0.194 vs 0.184), and on the kinetics examples it improves D_anchor (log10 errors 0.014, 0.020, 0.004 with δ by type → 0.003, 0.006, 0.004). It correlates with the spread of the fitted particle scales (Spearman −0.38, p = 0.009), so it is partly confounded with τ_D. Moving from δ by type to the free δ changes D_anchor by up to 0.089 log10 (90 % of movies ≤ 0.062). Open [H]: δ varies by movie, or the free δ absorbs a misfit (scale spread, drift, depletion). To decide on the twin (WP4): spread and bias of the free δ when the truth has one δ. v1 keeps δ by type **[M] WP4 (twin, 30 movies with one true δ each): the free δ is unbiased (mean error −0.001) with sd 0.020 per movie** (its Laplace se is 1.23× too small), against a median sd of 0.118 between real movies of one condition. The between-movie variation of the free δ is therefore real: either δ differs by movie or a non-M1 effect enters it the same way. The twin of SAUJ7P with the type δ (0.262) under-predicts its one-step D by 5.5 % (z = 16); its free δ is 0.215. **Gate G1 outcome: δ per movie** (free in the fit), which also removes the need to know the phage of a test movie. [M] Final fits (`data/processed/predictions/v5/params.csv`, the 150 scored movies at their adopted N): median δ 0.24, 5–95 % 0.11–0.60 (the 75 data/ movies: 0.26, 0.09–0.57). |
 | 4 | Particle spread of D | each particle has its own mobility scale s (D_i(k) = s_i·D(k)); sd(s) ≈ 0.13 | [M] P4: per-track scale from the true k has sd 0.131–0.138 after removing sampling noise; the scale of one track correlates 0.72–0.87 between its k = 2, 3, 4 segments. Not mentioned in the README. [M] WP2: τ_D = 0.133 ± 0.003 (0.132–0.134 per movie); lognormal and gamma priors equal within 1.6 log units, uniform worse by 41–63 per movie, no scale worse by 2,420–3,130; the per-track MLE of s is independent of track length and of the track's mean k (Spearman |ρ| ≤ 0.03) and correlates weakly with the landing time in two movies (ρ = 0.14–0.15, p ≈ 0.003; see item 13) |
 | 5 | Within-frame mixing | positions are sampled from a continuous path; a step during which k changes has a variance between the two levels | [M] P1: steps 1→2 have variance 0.736 µm² per axis, between 0.909 (k = 1) and 0.506 (k = 2); no extra jump at bond changes |
 | 6 | Displacements | Gaussian at fixed k and fixed particle; pooled kurtosis 3.03–3.10 (explained by item 4) | [M] P1 |
@@ -61,7 +61,7 @@ bond·s); A(t) = ∫₀ᵗ B_all(s) ds (bond·s), B_all = bonds held by all part
 
 | Symbol | Level | Meaning | How it is obtained |
 |---|---|---|---|
-| δ | particle type | ladder offset, D(k) = D_anchor/(k + δ): 9NA 0.262, P22 0.184 (pooled 0.226) | `examples_bonds` with truth (WP2); test movies: type by likelihood (WP6) |
+| δ | movie (since v2, gate G1; particle type in v1) | ladder offset, D(k) = D_anchor/(k + δ). With the true k of the bond examples (WP2): 9NA 0.262, P22 0.184, pooled 0.226 | free parameter of the per-movie fit (`fit_movie(..., free_delta=True)`, bounds −0.5…3, no prior; § 1 item 3). The WP2 values are the starting point of that fit, the v1 constants and the twins' truth |
 | τ_D | global | sd of the particle mobility scale s (lognormal): 0.133 | `examples_bonds` (WP2) |
 | τ_on, τ_loss | global | sd of the particle rate multipliers (gamma): 0.18, 0.145 | `examples_bonds` (WP2), twin check |
 | L_ref | global | LPS inventory of the field at rel_lps_conc = 1 | calibration + population bound (§ 7) |
@@ -197,7 +197,8 @@ by −0.0004 to +0.003 on the bond examples.
 ## 5. Per-movie fit [D]
 
 Movie parameters θ = (kon, kloss, D_anchor, κ); nuisance σ², p_gap from their direct
-estimators (lag-1 covariance, missing-frame share); δ, τ_D global; N fixed per run.
+estimators (lag-1 covariance, missing-frame share); τ_D global; δ by particle type in v1 and a
+fourth free parameter per movie since v2 (gate G1, § 1 item 3); N fixed per run.
 
     log L(θ) = Σ_tracks log [ π0ᵀ · Π_steps ( P(Δt; c(t)) ∘ E(r²) ) · β ]        (forward algorithm)
 
@@ -536,21 +537,30 @@ L_ref = 1.68·10⁵ and a passing G5 after tempering the bound; superseded.)
   enter with their WP6 class probabilities as weights. A movie's prior is the **cavity**: its
   classes' posteriors without its own profile (otherwise it would count twice); a test movie's
   class responsibilities are then updated by its own M.
-- **Fit** (data/ + test/, 150 movies): π = 0.9, μ0 = 0.10 (f = 0.52), s_μ = 0.25, τ = 0.35,
-  ε = 0.03. Class centres of the cleaving classes f = 0.47 (C10, C13) to 0.60 (C02). P(z_g = 0): C12 0.999, C07 0.41, C15
-  0.15, C14 0.12, C03 0.007, others < 10⁻³. The narrow τ and s_μ say that in this dataset the
+- **Fit** (data/ + test/, 150 movies; final v5, `hierarchy_v5.md` of 17 Dec 10:23 UTC): π = 0.9,
+  μ0 = 0.00 (f = 0.50), s_μ = 0.25, τ = 0.35, ε = 0.03. Class centres of the cleaving classes
+  f = 0.45 (C10, C01) to 0.59 (C02). P(z_g = 0): C12 0.998 (log Bayes factor +8.6), C07 0.39,
+  C15 0.15, C14 0.12, C03 0.006, others < 10⁻³. The narrow τ and s_μ say that in this dataset the
   share of cleavage is about one half in every cleaving condition, with movie-to-movie spread.
-  **How firm this is** (audit check with a scratch script on these functions, 17 Dec; not a
-  pipeline output): the marginal likelihood changes by less than 1 unit for τ in 0.2–0.5, s_μ
+  The first v5 (17 Dec 00:57 UTC, before the WP8 corrections and the N = 18 test profiles) had
+  μ0 = 0.10 (f = 0.52), centres 0.47–0.60, C12 0.999 (+9.1) and C07 0.41: the global centre
+  stepped one grid point, which is the size of the softness described next.
+  **How firm this is** (audit check with a scratch script on these functions, 17 Dec, on the
+  first v5 fit; not a pipeline output, and not repeated on the final fit): the marginal
+  likelihood changes by less than 1 unit for τ in 0.2–0.5, s_μ
   in 0.15–0.5 and ε in 0.01–0.05 (ε = 0: −1.2), so the hyperparameters are soft. C12's zero:
   fitted on data/ alone the log Bayes factor is +2.7 (P(z = 0) = 0.13 under that fit's
-  π = 0.99); the rest of the +9.1 comes from the five test movies the class model assigns to
+  π = 0.99); the rest of the +9.1 of that fit (+8.6 in the final one) comes from the five test
+  movies the class model assigns to
   C12 (P ≥ 0.86 each). FZKVZK (truth kdig = 0) and BWPU3Z are outside the fit and agree.
 - **Decisions** (§ 9): (koff, kdig) by `decide_pair` on the posterior of f; kon and kloss the
   posterior medians of log10 of the profile's re-fitted values over (L_ref, f). 13 exact kdig = 0.
-- **G7** (§ 9.3): corrections only where |bias| > 2 se with one sign across twins: C08 kon
-  −0.029, kloss −0.022; C09 kloss +0.007 (log10). Not applied: other classes, and D_anchor
-  (−0.003 ± 0.001, one template of six positive).
+- **G7** (§ 9.3): corrections only where |bias| > 2 se with one sign across twins. Corrections
+  applied in WP7 (the negative of the measured bias, log10): C08 kon −0.029, kloss −0.022; C09
+  kloss +0.007. § 12.1 and `hierarchy_v5.md` list the biases themselves, with the opposite
+  sign (C09 kloss −0.007). Not corrected in WP7: the other classes, and D_anchor (bias
+  −0.003 ± 0.001, one template of six positive). WP8 added the per-class corrections of the
+  hard settings (§ 12.1).
 - **Intervals (90 %)**: kon, kloss and D_anchor from
   posterior quantiles (D_anchor: the fit's Laplace se) widened in quadrature by the twins' sd
   (0.023, 0.012 and 0.0055 log10). kdig = f·kloss and koff = (1 − f)·kloss from the joint
@@ -559,14 +569,17 @@ L_ref = 1.68·10⁵ and a passing G5 after tempering the bound; superseded.)
   at exactly 0 stays 0. A movie answered kdig = 0 therefore has the koff interval of its kloss.
 - **Checks**: synthetic recovery (`tests/test_hierarchy.py`: zero class found, ε = 0 recovered,
   f error 0.038 against 0.140 with a flat prior); depletion twins answered with the real-data
-  hyperparameters: class-consistent twins kdig error 0.029, koff 0.031, 15/15 covered;
-  counterfactual nulls in cleaving classes 1.33, 7/9 covered (C09, weak profiles: 1.99 each,
-  worse than the WP5 interim prior's 1.14; C13, strong load: 0, the profile finds the zero).
+  hyperparameters (final v5): class-consistent twins kdig error 0.037, koff 0.037, 15/15
+  covered; counterfactual nulls in cleaving classes 1.32, 7/9 covered (C09, weak profiles: 1.97
+  on average, worse than the WP5 interim prior's 1.14; C13, strong load: 0, the profile finds
+  the zero).
   Kinetics examples (left out of the
-  fit): kon 0.005, koff 0.100, kdig 0.067 (FZKVZK answered 0 exactly), D_anchor 0.004; truth
+  fit): kon 0.005, koff 0.110, kdig 0.077 (FZKVZK answered 0 exactly), D_anchor 0.004; truth
   inside the 90 % interval: kdig 2/3, koff 2/3. The miss is X6BIQ3 (C06): true f = 0.73,
-  answered 0.52, a 2.5 τ outlier of the fitted prior: with three movies no more than a warning
-  that τ = 0.35 may be too narrow and the kdig/koff intervals too tight.
+  answered 0.50, a 2.7 τ outlier of the fitted prior (logit distance to the C06 centre): with
+  three movies no more than a warning
+  that τ = 0.35 may be too narrow and the kdig/koff intervals too tight. (First v5: twins
+  0.029, 0.031, 1.33 and 1.99; examples koff 0.100, kdig 0.067; X6BIQ3 answered 0.52.)
 - **Risk stated**: a movie with kdig = 0 inside a class whose other movies cleave, with a
   profile too weak to show it, is answered ≈ 0.5·kloss (cost ≈ 2 log10). The data give no sign
   of such movies (ε = 0.03), but they cannot exclude them.
@@ -800,7 +813,7 @@ posterior mean per position). All under `bondkin.PROCESSED_DIR`, never under the
 | c(t) quantised to 32 levels | negligible | refine to 128 on one movie |
 | L0 ∝ rel_lps_conc | kdig off by 6× in C08/C15 classes | population bound of § 7 within those classes; plausibility of kdig ≤ kloss |
 | Landing ∝ c(t) | wrong second clock | two-clock agreement § 6.2 |
-| δ per particle type, τ_D global (WP2) | δ may vary by movie (WP3 free-δ check: between-movie sd 0.06–0.25, no phage separation); test movies carry no particle label | twin: free-δ spread under a single true δ (WP4); then δ by type or by movie (WP7) |
+| δ per particle type (v1 only), τ_D global (WP2) | δ may vary by movie (WP3 free-δ check: between-movie sd 0.06–0.25, no phage separation); test movies carry no particle label | done (WP4): on twins with a single true δ the free δ is unbiased with sd 0.020, so δ is fitted per movie from v2 on (§ 1 item 3) |
 | D constant within a movie | drift of 1–8 %/h (item 13) moves D_anchor by ≤ 4 % (≤ 0.016 log10) if the truth is the t = 0 value | per-movie β in the HMM on real movies (G8); twin |
 | Noise independent of k | σ² possibly larger at k = 1 (item 7, 2.4σ) | C10 movies with the HMM |
 | No motion blur, no drift | biased σ², D | mean displacement per track; lag-1 covariance versus dt across C10, C04, C11 |

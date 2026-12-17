@@ -84,7 +84,8 @@ If so, the **decline of the landing rate over the movie is a second, independent
 
 - k = 1: the README says the particle moves with the mobility of one LPS anchor (D_anchor,
   µm²/s). **Measured on 15 December: the observed D(1) is about 0.8·D_anchor**, and the ladder is
-  D(k) = D_anchor/(k + δ) with δ ≈ 0.25 — friction that adds per bond plus a constant term. See
+  D(k) = D_anchor/(k + δ) with δ ≈ 0.25 (probe value; 0.226 pooled in the WP2 fit, and fitted
+  per movie since v2) — friction that adds per bond plus a constant term. See
   [`07-model-and-methods.md`](07-model-and-methods.md), § 1, and items 11–12 of
   [`02-dataset.md`](02-dataset.md#verified-structure-15-december-2026).
 - k > 1: "several bonds slow it further". The form of D(k) is **not given**. Candidates:

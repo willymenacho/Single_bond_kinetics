@@ -51,7 +51,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 
 | # | Idea | Why it matters | WP |
 |---|---|---|---|
-| 1 | **A mobility law read from the data:** D(k) = D_anchor/(k + δ), δ ≈ 0.25 — friction adds per bond, plus a constant term worth a quarter of an anchor. Consequence: the mobility seen with one bond is about 0.8·D_anchor, not D_anchor | physics discovery in the literal sense; taking D(1) for D_anchor would cost about 0.1 log10 (a factor 1.25) in every movie, and a 1/k ladder misplaces every level | WP2 |
+| 1 | **A mobility law read from the data:** D(k) = D_anchor/(k + δ), δ ≈ 0.25 in the probes (0.226 pooled in WP2; fitted per movie since v2, median 0.24) — friction adds per bond, plus a constant term worth about a quarter of an anchor. Consequence: the mobility seen with one bond is about 0.8·D_anchor, not D_anchor | physics discovery in the literal sense; taking D(1) for D_anchor would cost about 0.1 log10 (a factor 1.25) in every movie, and a 1/k ladder misplaces every level | WP2 |
 | 2 | **Particles are individuals:** each has its own mobility scale (sd ≈ 13 %) and rate multipliers; we marginalise them instead of ignoring them | bond accuracy (0.48 → 0.49, 0.50 → 0.57, 0.54 → 0.56 in the prototype) and unbiased movie rates | WP3, WP7 |
 | 3 | **Two clocks for cleavage:** only cleavage uses LPS up, so the binding rate *and* the landing rate decay together; a mass balance over all particles (visible or not) turns the decay into kdig | this is the only route to the koff/kdig split, and the agreement of two independent clocks is a model check the jury can see | WP5 |
 | 4 | **The LPS inventory from a physical bound:** koff ≥ 0 in all 150 movies bounds the one constant that converts depletion into kdig, on top of the two calibration movies | removes the weakest link (a constant calibrated on two movies) | WP5, WP7 |
@@ -80,11 +80,11 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP3 | Inference engine and first HMM submission (v1) | done | `bondkin.generator.build_tables`, `bondkin.hmm`, `bondkin.fit`; `scripts/run_fit.py`, `run_decode.py`, `check_delta.py`; v1 installed and archived; G2 passed (0.560) | 15 Dec |
 | WP4 | Digital twin, recovery, Bayes ceiling | done | `bondkin.simulate`, `scripts/run_twin.py`, `summarise_twin.py` → `results/tables/twin_examples_summary.md`; G3 passed (ceiling gap ≤ 0.008); G1 → δ per movie; kloss bias −5 % (to −9.5 %) for § 9.3 | 15 Dec |
 | WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; converged profiles of all 156 movies (`v2c`; the first, unconverged run `v2d` read false depletion and is superseded); 32 + 8 + 24 converged twins (τ = 1); G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; § 6.5 variant rejected; two non-unimodal test profiles rescanned; G5 a narrow fail (bound/calibration 0.64 vs 0.67; the calibration is weak and contains the bound), joint L_ref = 1.72·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
-| WP6 | Test movies: N and class | done (N = 18 depletion profiles of the 10 test movies running) | `bondkin.select`, `scripts/run_select.py` (fit/decide/adopt), `tests/test_select.py`; `results/tables/n_selection.md`, `data/processed/test_classes.csv`; N right in 81/81 known movies (with the class prior; 79/81 with equal odds); 10 test movies N = 18; G6: no mixing needed (smallest test |Λ| with N = 18 is 12.6); v4 installed | 17 Dec |
-| WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run 17 Dec 07:30 UTC with all ten N = 18 profiles) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.067, koff 0.238 → 0.100; class-consistent twins kdig 0.256 → 0.029, 90 % coverage 22/24; 13 exact kdig = 0 (12 C12 movies, two of them examples, + D3AN1V: 11 in the submission); koff/kdig intervals from the joint (f, kloss) posterior; G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
+| WP6 | Test movies: N and class | done (the N = 18 depletion profiles of the ten N = 18 test movies, `v4p18`, finished 17 Dec 05:23 UTC) | `bondkin.select`, `scripts/run_select.py` (fit/decide/adopt), `tests/test_select.py`; `results/tables/n_selection.md`, `data/processed/test_classes.csv`; N right in 81/81 known movies (with the class prior; 79/81 with equal odds); 10 test movies N = 18; G6: no mixing needed (smallest test |Λ| with N = 18 is 12.6); v4 installed | 17 Dec |
+| WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run 17 Dec 07:30 UTC with all ten N = 18 profiles; last regenerated 10:24 UTC with the C10 kloss correction of WP8) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.077, koff 0.238 → 0.110 (first v5: 0.067, 0.100); class-consistent twins kdig 0.256 → 0.037 (first v5: 0.029), 90 % coverage 22/24; 13 exact kdig = 0 (12 C12 movies, two of them examples, + D3AN1V: 11 in the submission); koff/kdig intervals from the joint (f, kloss) posterior; G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
 | WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | done | `scripts/run_hard_twins.py` → `results/tables/twin_hard{,_more}_{rows,summary}`; `run_depletion_twin.py --only C15_hard C05_hard C11_hard C03_hard` → `depletion_twin_hard_*`, `--only C01_hard C10_hard --tag _hard2` → `depletion_twin_hard2_*`; no engine refinement passes G8 (fit = ceiling within 0.002 in every setting); per-class G7 corrections in `run_hierarchy.py` (C15, C11 kon/kloss; C03 kloss, D_anchor; C10 kloss, D_anchor; C01 none); validation table in `07` § 12.1 | 17 Dec |
 | WP9 | Validation report, events, identifiability atlas, figures | done | `bondkin.events`, `scripts/run_validation.py` (events, reliability, ablation, coverage), `scripts/run_atlas.py`, `scripts/make_figures.py`, `tests/test_events.py`; `docs/08-results.md` (all numbers with command and flag); figures F1–F8; event F1 0.27 (twins 0.275); calibration error 0.016; coverage kon 0.89, kloss 0.83, kdig 0.92; atlas: one-factor-at-a-time (9 cells × 2), not factorial | 17 Dec |
-| WP10 | Deliverables and hand-in | in progress | `deliverables/summary.md`, `deliverables/video_script.md`, README rewritten (results, reproduction), `notebooks/01_demo.ipynb` (executed, BWPU3Z: 0.589 exact, fit 87 s), 85 tests green; open: licence, video recording, Google Docs copy, hand-in channel, Miro card, and which pipeline the team hands in (`origin/main` has its own v5; `06` part B) | 17 Dec |
+| WP10 | Deliverables and hand-in | in progress | `deliverables/summary.md`, `deliverables/video_script.md`, README rewritten (results, reproduction), `notebooks/01_demo.ipynb` (executed, BWPU3Z: 0.589 exact, fit 56 s in the stored run), 85 tests green; open: licence, video recording, Google Docs copy, hand-in channel, Miro card, and which pipeline the team hands in (`origin/main` has its own v5; `06` part B) | 17 Dec |
 
 Latest scores on the examples (organisers' `score.py`, `results/tables/scores_log.md`):
 
@@ -101,7 +101,8 @@ Latest scores on the examples (organisers' `score.py`, `results/tables/scores_lo
 `submission/` holds v5 (valid; 150 files, 56,212,606 rows): v4 with the WP7 class hierarchy
 over f = kdig/kloss and expected-loss decisions, the WP8 per-class twin corrections, and the
 N = 18 depletion profiles of all ten N = 18 test movies (`v4p18`, finished 17 Dec 05:23 UTC;
-regenerated 07:30 UTC). The five C01-like ones show clear depletion (c(T) 0.64–0.85, f* 0.40–0.47),
+regenerated 07:30 UTC, and once more at 10:24 UTC with the C10 kloss correction: manifest
+10:23:50 UTC, example scores unchanged). The five C01-like ones show clear depletion (c(T) 0.64–0.85, f* 0.40–0.47),
 the five C03-like ones little (c(T) 0.81–1.00, f* ≈ 0.51 from the class).
 Before WP7: v4 = v3 with the WP6 N. Ten test movies
 are N = 18 (their bonds change at 45–95 % of positions, ≈ 2.4 M positions); `n_binders` = the
@@ -363,8 +364,8 @@ Build (`bondkin/depletion.py`, `scripts/run_profiles.py`):
    disagree beyond their errors in most of them, drop the landing clock and record why).
 7. **L_ref:** calibration on SAUJ7P and X6BIQ3, control on FZKVZK; population bound from all
    movies (κ·L_ref·rel_lps_conc ≤ kloss). Gate **G5**: if the calibration and the bound differ
-   by more than a factor 1.5, keep both in a wide prior, let the decision layer hedge, and put
-   the question to the organisers (§ 10).
+   by more than a factor 1.5, keep both in a wide prior and let the decision layer hedge
+   (asking the organisers, as first planned, is not possible: § 10).
 8. One-off test of the variant "LPS held by bonds counts" (`07` § 6.5).
 
 Done when: κ profiles exist for all movies; a figure shows c(t) from both clocks for one movie
@@ -472,7 +473,7 @@ the documented commands; the hand-in is confirmed by a human.
 | G2 | WP3 | Bonds ≥ 0.50 on the examples? | stop; compare with probe P4 step by step |
 | G3 | WP4 | Twin reproduces the examples; ceiling gap ≤ 0.02? | find the missing ingredient before adding features |
 | G4 | WP5 | Do the two clocks agree? | drop the landing clock |
-| G5 | WP5 | L_ref from calibration and from the bound within a factor 1.5? | wide prior; hedge; ask the organisers |
+| G5 | WP5 | L_ref from calibration and from the bound within a factor 1.5? | wide prior; hedge (the organisers will not answer, § 10) |
 | G6 | WP6 | N margins clear, count plausible? | mix N = 6 and N = 18 posteriors |
 | G7 | WP7 | Is the twin bias stable (> 2 se, same sign across seeds)? | no correction for that parameter |
 | G8 | WP8 | Does a refinement gain on the twin? | do not build it |
@@ -528,7 +529,7 @@ class assignment 7. Record any other seed where it is used.
 |---|---|---|
 | ~~Send the questions below on the hackathon Slack and to the contact~~ | — | **dropped (15 Dec): the organisers will not answer questions.** Every open point is settled by a documented working assumption (`00-problem-statement.md`, open questions) and, where possible, checked on the twin |
 | Team card on the Miro *Teams* frame (team, challenge 2.11, members, repository) | 16 Dec | by hand in Miro |
-| Decide the code repository (this one or `willymenacho/Single_bond_kinetics`) and the licence (MIT matches the organisers' repository) | 16 Dec | needed for WP10 |
+| Decide which pipeline is handed in (this branch, `pabloux/problem-2.11` of the team repository `willymenacho/Single_bond_kinetics`, or the parallel work on its `main`; `06` part B) and the licence (MIT matches the organisers' repository) | 17 Dec | needed for WP10; the repository itself is settled |
 | Record the ~2-minute video from the storyboard (§ 13.3) | 17 Dec afternoon | |
 | Paste the summary into a Google Doc, check the references | 17 Dec afternoon | references in `03-background.md` are unverified |
 | Hand in: video, summary, code link, and the `submission/` folder through the channel the organisers name | 17 Dec, by 21:00 Bolivia | |
@@ -567,7 +568,7 @@ the pipeline. A modest method that is explained and validated beats a better one
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| L_ref rests on two calibration movies with weak depletion | every kdig > 0 shifts by the same factor | population bound (idea 4); wide prior and hedged decisions; question 3 to the organisers |
+| L_ref rests on two calibration movies with weak depletion | every kdig > 0 shifts by the same factor | population bound (idea 4); wide prior and hedged decisions (the question to the organisers was dropped, § 10) |
 | kdig not identifiable in low-concentration classes (C03, C07, C14, C15) | large kdig and koff errors in ~40 movies | class-level pooling; decision layer; report which movies are prior-driven |
 | A hidden ingredient of the simulator is missing in M1 | bonds below the ceiling, biased rates | twin PPC and ceiling gap (G3) expose it early |
 | Class assignment of test movies wrong for C08/C15 types | L0 off by 6×, kdig off by 0.78 log10 | their features are extreme (label fraction, landings, track length); carry probabilities, not labels |
@@ -630,13 +631,17 @@ imports; licence; `notebooks/01_demo.ipynb` (one movie end to end, executed, lig
 ```bash
 bash scripts/download_data.sh                      # data, verified
 bash scripts/check_env.sh
-scripts/py scripts/fit_emission.py                 # WP2 → config/constants.toml
+scripts/py scripts/fit_emission.py --boot 200 --jobs 20 --write-constants   # WP2 → config/constants.toml
+scripts/py scripts/run_fit.py --version v1 --jobs 20                  # WP3 fit, δ by particle type: the WP4 twins are built on it
+scripts/py scripts/run_twin.py --suite examples --seeds 5 --jobs 20   # WP4: 30 twins → twin_examples_*.csv (read by run_hierarchy.py and WP9)
+scripts/py scripts/summarise_twin.py --suite examples
 scripts/py scripts/run_fit.py --version v2 --free-delta --jobs 20
 scripts/py scripts/run_decode.py --version v2 --jobs 20
 scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --jobs 24   # WP5
 scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --sets test --movies UA9KNA KC844L --rescan-from-peak
 scripts/py scripts/landing_profiles.py --profiles v2c --jobs 16
 scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v2 --out v3 --temper 1.0 --write-constants
+scripts/py scripts/run_depletion_twin.py --seeds 3 --jobs 20 --u-nodes 3 --v-nodes 3 --x-nodes 1 --drift --tag _conv   # WP5: 24 calibration twins (read by run_hierarchy.py)
 scripts/py scripts/run_select.py fit --jobs 20    # WP6: N = 6 and N = 18 fits of every movie (115 min)
 scripts/py scripts/run_select.py decide           # N rule, check on known movies, classes
 scripts/py scripts/run_select.py adopt --base v2 --out v4
@@ -649,19 +654,44 @@ scripts/py scripts/run_hard_twins.py --settings C01 C03 C05 C15 --seeds 5 --seed
 scripts/py scripts/run_depletion_twin.py --only C15_hard C05_hard C11_hard C03_hard --seeds 3 --jobs 12 --u-nodes 3 --v-nodes 3 --x-nodes 1 --drift --tag _hard
 scripts/py scripts/run_depletion_twin.py --only C01_hard C10_hard --seeds 5 --jobs 10 --u-nodes 3 --v-nodes 3 --x-nodes 1 --drift --tag _hard2
 scripts/py scripts/run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5 --twins   # WP7 (+ WP8 corrections)
-scripts/py scripts/run_validation.py events                                              # WP9
+scripts/py scripts/make_submission.py --version v5                                       # validate, install, archive
+scripts/py scripts/score_examples.py --version v5 --what "v5" --in-sample partly         # organisers' score.py, logged
+scripts/py scripts/run_validation.py events                                              # WP9 (reads the v5 answers on the examples)
 scripts/py scripts/run_validation.py reliability
 scripts/py scripts/run_validation.py ablation --jobs 4
 scripts/py scripts/run_atlas.py --seeds 2 --jobs 8
 scripts/py scripts/run_validation.py coverage
 scripts/py scripts/make_figures.py
 scripts/py scripts/plot_depletion.py --profiles v2c --temper 1 --out F4_depletion_clocks.png
-scripts/py scripts/make_submission.py --version v5 # validate, install, archive
-scripts/py scripts/score_examples.py               # organisers' score.py, logged
-scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
 ```
 
+The version table of the ablation (`08` § 7) reads the score log: it also needs v0, v1, v2 and
+v3 built and scored (pipeline commands in [`06-submission.md`](06-submission.md), part A; each
+scored with `score_examples.py --version <v> --what "…" --in-sample partly`).
+
 ## 15. Change log
+
+- **17 Dec, documentation audit.** The documents of the branch read against each other, the
+  generated tables, the code and the git history; no pipeline output changed. Corrected:
+  (1) numbers of the first v5 that had survived the final regeneration (`hierarchy_v5.md` of
+  10:23 UTC): μ0 0.10 → 0.00, C12 P(z = 0) 0.999 → 0.998 and log BF +9.1 → +8.6,
+  class-consistent twins kdig 0.029 → 0.037 and koff 0.031 → 0.037, hidden-zero cost 1.33 →
+  1.32, examples koff/kdig 0.100/0.067 → 0.110/0.077 (`08` § 6, `07` § 7.2, the status board,
+  `CLAUDE.md`, the summary). The WP7 and audit entries below keep the first-v5 numbers they
+  were written with. (2) The format re-check in `06` carried a time later than its commit: the
+  check was re-run and recorded (12:41 UTC, valid). (3) § 14: `score_examples.py` and
+  `run_validation.py` had no arguments; the WP4 twins and the 24 calibration twins that
+  `run_hierarchy.py` reads were missing; the v5 submission and its score now precede the WP9
+  steps that read them; `tabulate` added to `environment.yml`. (4) Text that described a
+  superseded state: δ per movie (`07` § 2, § 5, § 15; `02` item 21), v3 as "the current
+  submission" (`06`), questions to the organisers (`01`, G5, § 12), the repository decision
+  (`01`, § 10). (5) Wording: the range of δ and the drift in the summary and `CLAUDE.md`,
+  landings in the C12 examples (about 30 %, not ~40 %), the sign convention of the G7
+  corrections (`07` § 7.2), δ ≈ 0.25 marked as the probe value. Numbers computed in the audit
+  session from stored outputs, not by a pipeline script: per-movie δ of the final fits (median
+  0.24, 5–95 % 0.11–0.60; `data/processed/predictions/v5/params.csv`), landing counts per C12
+  example (tracks files), the 2.7 τ distance of X6BIQ3 from its class centre
+  (`hierarchy_v5.md`, `kinetics.csv`). Not checked: external links and the references of `03`.
 
 - **17 Dec, WP9.** Validation report `docs/08-results.md` and figures F1–F8. Bond events
   (`bondkin.events`, ±3 frames): F1 0.269 on the bond examples against 0.275 on their twins

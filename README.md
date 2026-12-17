@@ -45,7 +45,8 @@ Organisers' `score.py` on the example movies (bonds: share of positions exact; p
 
 What the data showed:
 
-- Each bond slows the phage by D(k) = D_anchor/(k + δ) with δ ≈ 0.2 per movie, not by 1/k.
+- Each bond slows the phage by D(k) = D_anchor/(k + δ), not by 1/k; δ ≈ 0.2 (0.23 pooled on the
+  bond examples; fitted per movie, median 0.24).
 - Particles are individuals (own mobility, sd 0.13; own rates): modelling this is the largest gain.
 - Bonds sit at the information limit: twins decoded with their true parameters score the same;
   four in five individual bond changes are not visible one by one, and the posterior is calibrated.
@@ -91,11 +92,11 @@ light end-to-end demonstration on one example movie (fit, bonds, score) is
 
 ## Reproduce the submission
 
-The full path, with run times, is § 14 of the [plan](docs/04-technical-plan.md#14-reproduction-path-target-state).
-The core of it (20+ cores; the depletion profiles are the long step, ~180 CPU-hours):
+The complete sequence is § 14 of the [plan](docs/04-technical-plan.md#14-reproduction-path-target-state):
+run that one. Its main stages (20+ cores; the depletion profiles are the long step, ~180 CPU-hours):
 
 ```bash
-scripts/py scripts/fit_emission.py                                   # mobility law -> config/constants.toml
+scripts/py scripts/fit_emission.py --boot 200 --jobs 20 --write-constants   # mobility law -> config/constants.toml
 scripts/py scripts/run_fit.py --version v2 --free-delta --jobs 20    # HMM fit per movie
 scripts/py scripts/run_decode.py --version v2 --jobs 20              # bonds per position
 scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --jobs 24   # LPS depletion
@@ -104,6 +105,10 @@ scripts/py scripts/run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5 -
 scripts/py scripts/make_submission.py --version v5                   # validate, install, archive
 scripts/py scripts/score_examples.py --version v5 --what "v5" --in-sample partly   # score.py, logged
 ```
+
+These lines are the stages, not the whole chain. Between them § 14 has the L_ref calibration,
+the adoption of the inferred N with a new decoding (`v4dec`), the N = 18 profiles of the ten
+N = 18 test movies (`v4p18`) and the twin runs whose tables `run_hierarchy.py` reads.
 
 ## Documentation
 
