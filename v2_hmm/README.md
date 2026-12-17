@@ -105,7 +105,7 @@ parámetro peor entendido (crece mucho con dt = 5 s), pero no se entrega.
    `kon` pedido es el del inicio (c = 1), el nuestro sale bajo donde c cae más.
 3. **Bonds altos.** k = 5 y k = 6 producen trayectorias muy parecidas y se confunden.
 
-### Duda abierta: ¿qué `kon` se puntúa?
+### Qué `kon` se puntúa: el que incluye el LPS (confirmado)
 
 La v2 separa con claridad las condiciones por concentración de LPS, cosa que la v0 no hacía:
 
@@ -117,10 +117,11 @@ La v2 separa con claridad las condiciones por concentración de LPS, cosa que la
 
 Lo que mide el HMM es la tasa **efectiva**, que incluye la concentración, y así va en la entrega.
 El enunciado lo apoya: `c` es la concentración relativa al inicio de **cada** película, y `kon` se
-define «at the start of the movie (c = 1)», así que kon ya llevaría dentro el nivel de LPS. Los 3
-ejemplos con constantes tienen `rel_lps_conc = 1` y no permiten comprobarlo, por lo que está
-**preguntado a los organizadores**. Si fuera la constante intrínseca, habría que dividir por
-`rel_lps_conc` en C08, C15 y sus equivalentes de test. No toca los bonds.
+define «at the start of the movie (c = 1)», así que kon ya lleva dentro el nivel de LPS. Los 3
+ejemplos con constantes tienen `rel_lps_conc = 1` y no permiten comprobarlo, por lo que se preguntó
+a los autores de los datos. **Confirmado el 17 dic 2026:** el `kon` incluye la concentración de LPS;
+es una frecuencia de unión, r_on = k_on · [LPS]. **No hay que dividir por `rel_lps_conc`**, y los
+resultados entregados no cambian.
 
 ## 6. Archivos
 
@@ -156,7 +157,7 @@ N = 18 (827 s) y las de dt = 0,2 s (unos 700 s). Las 156 convergieron, sin fallo
 
 ## 8. Qué revisar (lista para el equipo)
 
-1. La duda del `kon` y el LPS (§5). Es lo único que puede mover la puntuación sin tocar código.
+1. ~~La duda del `kon` y el LPS (§5).~~ Resuelta: el `kon` incluye el LPS y no se divide.
 2. ¿Entregamos la v2 o la v1? La v2 gana en bonds, kon, D y la suma; el reparto de koff / kdig
    es idéntico en las dos.
 3. La rejilla de escalas va de `ln e = −0,48` a `+0,48` con 9 puntos. Con `sigma_D ≈ 0,17` cubre
