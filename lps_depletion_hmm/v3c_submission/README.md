@@ -5,7 +5,7 @@ A complete answer for the 150 movies, made of two parts:
 | Part | Source |
 |---|---|
 | Bonds, `D_anchor`, `kon`, `N` in `data/`, and the sum `koff + kdig` | the LPS-depletion HMM of this folder, at commit `0431caa` |
-| `N` of the test movies, and the split of the sum into `koff` and `kdig` | the rules of [`v1_hmm/`](../../../v1_hmm/) |
+| `N` of the test movies, and the split of the sum into `koff` and `kdig` | the rules of [`v1_hmm/`](../../v1_hmm/) |
 
 The model's own split did not pass its internal check at that commit, so we used the v1 rule.
 

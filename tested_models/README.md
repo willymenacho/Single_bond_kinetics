@@ -2,23 +2,17 @@
 
 Each folder keeps its own code, notes and results, and its git history. Bonds are the share of positions
 with exactly the right number, on the same three real movies with known bonds. For reference, v5 gets
-55.8 % and v6, our main solution, 56.5 %.
+55.8 % and v6, our main solution, 56.5 %. The second solution, with 56.0 %, has its
+own folder: [`lps_depletion_hmm/`](../lps_depletion_hmm/).
 
 | Folder | Idea | Bonds | Outcome |
 |---|---|---|---|
-| [`lps_depletion_hmm/`](lps_depletion_hmm/) | physical HMM that follows how LPS runs out | **56.0 %** | **second solution** |
 | [`hmm_pair_emission/`](hmm_pair_emission/) | v2, but each step depends on the bonds before and after it | 55.1 % | gain too small |
 | [`lstm/`](lstm/) | neural network trained on the true bonds | 45.9 % | below the first HMM |
 | [`free_hmm_bic/`](free_hmm_bic/) | HMM without physics; the data choose the number of states | 42.5 % | useful as a check |
 | [`npe_sbi/`](npe_sbi/) | neural estimator of `koff` and `kdig`, trained on simulations | not applicable | worse than the v1 rule |
 
 ## What each one taught us
-
-**`lps_depletion_hmm/`.** Written separately from v0–v5. It recovers the expected factor of 6 in `kon` when
-LPS is 6 times higher (it gives 6.1), where v5 fails. Our second solution takes its bonds, `D_anchor`,
-`kon` and the sum `koff + kdig`, and uses the v1 rules for the split and for `N` in test: see
-[`v3c_submission/`](lps_depletion_hmm/v3c_submission/). The folder also holds the model's own later
-version, with its own split.
 
 **`hmm_pair_emission/`** (called v3 in its notes). The bonds improve by 0.1 points over v2. The gain is
 consistent but about ten times smaller than expected. It was run only on the example movies.

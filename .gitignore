@@ -2,10 +2,12 @@ __pycache__/
 *.pyc
 
 
-data/
-docs/
-outputs/
-figures/
-submission/
-data.zip
-salidas/
+# only at the root: summary/data, summary/figures and similar folders are part of the repository
+/data/
+/docs/
+/outputs/
+/figures/
+/submission/
+/data.zip
+/salidas/
+/lps_depletion_hmm/data/

@@ -12,7 +12,7 @@ the constants that govern those bonds: `kon`, `koff`, `kdig` and `D_anchor`.
 
 | | Main: v6 | Second: LPS-depletion HMM (v3c) |
 |---|---|---|
-| Folder | [`v6_hmm/`](v6_hmm/) | [`tested_models/lps_depletion_hmm/`](tested_models/lps_depletion_hmm/) |
+| Folder | [`v6_hmm/`](v6_hmm/) | [`lps_depletion_hmm/`](lps_depletion_hmm/) |
 | Bonds, exactly right | **56.5 %** | 56.0 % |
 | `kon`, mean \|log10\| error | 0.016 | **0.011** |
 | `koff` / `kdig` | 0.090 / **0.033** | **0.081** / 0.038 |
@@ -23,17 +23,21 @@ Scores come from the organisers' `score.py` on the example movies: three with kn
 known constants. Both solutions are hidden Markov models that follow how LPS runs out during the movie. They
 have separate code, but both start from the v1 rule that splits `koff` and `kdig`.
 
+The second solution takes its bonds, `D_anchor`, `kon` and the sum `koff + kdig` from its own model, and the split
+and the `N` of the test movies from v1. Its folder also holds a later version of that model, with its own split.
+
 ## Folders
 
 | Folder | What it is |
 |---|---|
 | [`summary/`](summary/) | notebook, two-page summary, figures and the scripts behind them |
 | [`v6_hmm/`](v6_hmm/) | **main solution**, with an [interactive viewer](v6_hmm/visor/) |
+| [`lps_depletion_hmm/`](lps_depletion_hmm/) | **second solution**; its answers are in [`v3c_submission/`](lps_depletion_hmm/v3c_submission/) |
 | [`v5_hmm/`](v5_hmm/) | corrected diffusion law |
 | [`v2_hmm/`](v2_hmm/) | diffusion scale for each particle, exact fit of the rates |
 | [`v1_hmm/`](v1_hmm/) | split of `koff` and `kdig`, and `N` of the test movies |
 | [`v0_hmm/`](v0_hmm/) | the first hidden Markov model |
-| [`tested_models/`](tested_models/) | the other models we tried, and the second solution |
+| [`tested_models/`](tested_models/) | the other models we tried |
 
 The versions build on each other: v6 starts from the results of v5 and v1, so the folders stay together.
 The fit **never reads the true bonds**.

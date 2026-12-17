@@ -23,7 +23,7 @@ import numpy as np
 import pandas as pd
 
 AQUI = Path(__file__).resolve().parent
-BASE = AQUI.parents[2]
+BASE = AQUI.parents[1]
 DATOS = Path(os.environ.get("P1_DATOS", str(BASE / "datos")))
 TASAS = ["kon", "koff", "kdig", "D_anchor"]
 

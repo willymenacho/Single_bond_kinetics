@@ -80,5 +80,5 @@ both start from the `koff`/`kdig` rule of v1, and v6 was written with the other 
 ## What we submit
 
 150 movies and 56,212,606 positions, in two solutions: `v6_hmm/` (main) and
-`tested_models/lps_depletion_hmm/v3c_submission/` (second). The repository also holds the earlier versions and
+`lps_depletion_hmm/v3c_submission/` (second). The repository also holds the earlier versions and
 every model we tried.

@@ -39,7 +39,7 @@ final one, and what these data cannot answer.
 | | |
 |---|---|
 | **Main solution** | `v6_hmm/`: 150 movies, 56,212,606 positions |
-| **Second solution** | `tested_models/lps_depletion_hmm/`: separate code, same physics |
+| **Second solution** | `lps_depletion_hmm/`: separate code, same physics |
 | **Earlier versions** | `v0_hmm/`, `v1_hmm/`, `v2_hmm/`, `v5_hmm/` |
 | **Other models tried** | `tested_models/` |
 | **Bonds, exactly right** | {v6("bonds_exact", "{:.1%}")} on the three example movies with known bonds |
@@ -405,7 +405,7 @@ md(r"""
 | Folder | Content |
 |---|---|
 | `v6_hmm/` | main solution: code and answers |
-| `tested_models/lps_depletion_hmm/` | second solution |
+| `lps_depletion_hmm/` | second solution |
 | `v0_hmm/`, `v1_hmm/`, `v2_hmm/`, `v5_hmm/` | earlier versions; v6 starts from their results |
 | `tested_models/` | the other models, each with its own code and results |
 | `summary/scripts/` | scripts behind the figures and tables |

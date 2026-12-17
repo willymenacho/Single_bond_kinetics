@@ -247,7 +247,8 @@ are not versioned: get them with `scripts/download_data.sh`.
 
 ## Working with Claude Code
 
-The repository is configured for Claude Code. [`CLAUDE.md`](CLAUDE.md) sets the context and the
+The original branch, `pabloux/problem-2.11`, is configured for Claude Code (those files are not copied
+here). `CLAUDE.md` sets the context and the
 rules: replies in the language of the question but everything in the repository in English, no
 subagents, read-only raw data, explicit units, no invented results, scoring with the organisers'
 code. `.claude/settings.json` fixes the environment variables and permissions (installs, commits
