@@ -60,8 +60,20 @@ cleavage predicts. The LPS inventory L_ref = 1.72·10⁵ bonds combines two weak
 movies with a physical bound (koff ≥ 0) that is a factor 1.6 tighter (gate G5 a narrow fail;
 the answers integrate over the uncertainty). `submission/` holds **v3** (kon log10 error 0.011
 on the kinetics examples; in weakly depleted movies the koff/kdig split still relies on an
-interim prior). Figure: `results/figures/wp5_depletion_clocks.png`. Next: WP6 (N and condition
-of test movies) and WP7 (class hierarchy for the split).
+interim prior). Figure: `results/figures/wp5_depletion_clocks.png`.
+**WP6 done (17 December 2026, UTC):** the number of binding sites N of every test movie is
+chosen by comparing the N = 6 and N = 18 fits (marginal likelihood, with prior odds from a
+condition-class model): right in 81/81 movies with a known N (in-sample with respect to the
+prior clip), 10 test movies are N = 18. Where particles rarely hold more than two bonds N cannot
+be read from the motion and the class prior decides. `submission/` held **v4**.
+**WP7 done (17 December 2026, UTC):** the koff/kdig split comes from a class hierarchy over
+f = kdig/kloss (empirical Bayes with leave-one-out class priors) and answers chosen to minimise
+the expected score loss: f ≈ 0.5 in the cleaving conditions, no cleavage in C12 (13 movies
+answered kdig = 0). `submission/` holds **v5**: on the kinetics examples koff 0.238 → 0.100 and
+kdig 0.569 → 0.067 (log10 errors; partly in-sample, three movies). Stated limits: one example's
+true f (0.73) falls outside its 90 % interval, and a movie without cleavage hidden in a cleaving
+class would be answered ≈ 0.5·kloss. Nine N = 18 test movies await their depletion profiles.
+Next: WP8 (hard settings), WP9 (validation) and WP10 (deliverables).
 
 Deadline: **17 December 2026, 23:59 EST** (18 December 00:59 in Bolivia, 05:59 in Central
 Europe). Deliverables: a ~2-minute video, a 1–2-page summary and a code link, plus the

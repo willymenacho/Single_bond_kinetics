@@ -9,7 +9,7 @@ kdig_from_profiles.py). A profile computed at another N than the base fit (test 
 WP6 changed and whose N = 18 profile is not in yet) carries no information on f (flat M_m).
 Classes: condition_id in data/ and the examples; WP6 probabilities for test movies
 (data/processed/test_classes.csv), whose rel_lps_conc follows the class. Empirical Bayes over
-(π, μ0, s_μ, τ) on data/ + test/ movies; the six example movies are left out of the fit and
+(π, μ0, s_μ, τ, ε) on data/ + test/ movies; the six example movies are left out of the fit and
 predicted like new movies of their known class (their scores stay honest about the hierarchy;
 L_ref is still calibrated on two of them, WP5).
 
@@ -20,7 +20,10 @@ re-fitted values over (L_ref, f); D_anchor from the base fit. Bias correction (g
 with one sign across twins — per class for kon and kloss (depletion twins of WP5,
 results/tables/depletion_twin_conv_rows.csv: the profile pipeline itself), globally for D_anchor
 (WP4 twins, free δ, results/tables/twin_examples_fits.csv). 90 % intervals: posterior quantiles,
-widened in quadrature by the twins' spread for kon, kloss and D_anchor.
+widened in quadrature by the twins' spread for kon, kloss and D_anchor; koff = (1 − f)·kloss and
+kdig = f·kloss take their quantiles from the joint posterior of (f, kloss), so that they carry
+the uncertainty of kloss too (a movie answered kdig = 0 has the koff interval of its kloss), and
+their non-zero bounds are widened by the twins' kloss spread.
 
 --twins: the depletion twins (truth known) are answered with the hyperparameters fitted on the
 real movies, the L_ref posterior moved to each twin's true L0 (same relative width), to measure
@@ -107,6 +110,28 @@ def movie_curves(pr: pd.DataFrame, kl: float, A: float, rels, L, wL):
     return out
 
 
+def pair_intervals(log10_kloss, w, level: float = 0.90) -> dict:
+    """Central intervals (1/s) of kdig = f·kloss and koff = (1 − f)·kloss under joint weights
+    ``w`` (kloss nodes × F_GRID) with ``log10_kloss`` per node (same shape, or one column)."""
+    kl = 10 ** np.broadcast_to(log10_kloss, w.shape)
+    kd = interval((F_GRID[None, :] * kl).ravel(), w.ravel(), level)
+    ko = interval(((1 - F_GRID[None, :]) * kl).ravel(), w.ravel(), level)
+    return {"kdig_lo": kd[0], "kdig_hi": kd[1], "koff_lo": ko[0], "koff_hi": ko[1]}
+
+
+def widen(lo: float, hi: float, ans: float, extra_log10: float) -> tuple[float, float]:
+    """Widen the non-zero bounds of (lo, hi) around the answer by ``extra_log10`` in quadrature
+    (log10 distances); a bound at exactly 0 stays 0, and the answer is always inside."""
+    def side(b, sign):
+        if b <= 0:
+            return 0.0
+        d = sign * np.log10(b / ans) if ans > 0 else 0.0
+        return ans * 10 ** (sign * np.hypot(d, extra_log10)) if d > 0 else b * 10 ** (
+            sign * extra_log10)
+    lo, hi = side(lo, -1), side(hi, +1)
+    return min(lo, ans), max(hi, ans)
+
+
 def answer(post_f, lf, c, pr, kl):
     """Decision and intervals of one movie from its posterior of f and its profile."""
     f_star, el = decide_pair(post_f, F_GRID, kl)
@@ -121,12 +146,9 @@ def answer(post_f, lf, c, pr, kl):
     q = [0.05, 0.5, 0.95]
     kon_q = weighted_quantile(lk, w.ravel(), q)
     kl_q = weighted_quantile(ll, w.ravel(), q)
-    kd = interval(F_GRID * kl, post_f)
-    ko = interval((1 - F_GRID) * kl, post_f)
     return {"f_star": f_star, "expected_pair_loss": el, "p_f0": float(post_f[0]),
             "f_median": weighted_quantile(F_GRID, post_f, 0.5),
-            "kon_l10": kon_q, "kloss_l10": kl_q, "kdig_lo": kd[0], "kdig_hi": kd[1],
-            "koff_lo": ko[0], "koff_hi": ko[1]}
+            "kon_l10": kon_q, "kloss_l10": kl_q, **pair_intervals(ll.reshape(c.shape), w)}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -208,12 +230,13 @@ def main(argv: list[str] | None = None) -> int:
             f_star, el = decide_pair(post, F_GRID, kl)
             kon_q = np.log10(float(b.kon)) + np.array([-1, 0, 1]) * Z90 * float(b.se_log_kon) / np.log(10)
             kl_q = np.log10(kl) + np.array([-1, 0, 1]) * Z90 * float(b.se_log_kloss) / np.log(10)
+            zn = np.linspace(-3.0, 3.0, 25)                # kloss: normal in log (Laplace se)
+            wn = np.exp(-0.5 * zn**2)
             a = {"f_star": f_star, "expected_pair_loss": el, "p_f0": float(post[0]),
                  "f_median": weighted_quantile(F_GRID, post, 0.5), "kon_l10": kon_q,
-                 "kloss_l10": kl_q, "kdig_lo": interval(F_GRID * kl, post)[0],
-                 "kdig_hi": interval(F_GRID * kl, post)[1],
-                 "koff_lo": interval((1 - F_GRID) * kl, post)[0],
-                 "koff_hi": interval((1 - F_GRID) * kl, post)[1]}
+                 "kloss_l10": kl_q,
+                 **pair_intervals((np.log10(kl) + zn * float(b.se_log_kloss) / np.log(10))[:, None],
+                                  (wn / wn.sum())[:, None] * post[None, :])}
             src = "class prior only (no profile at this N)"
         else:
             post, resp = movie_posterior(logM[i], R[i], pg)
@@ -237,17 +260,21 @@ def main(argv: list[str] | None = None) -> int:
         hw_kl = np.hypot((kl_c[2] - kl_c[0]) / 2, Z90 * bias["kloss_sd"])
         sdD = np.hypot(float(b.se_log_D_anchor) / np.log(10), bias["D_anchor_sd"])
         scale = kloss / (10 ** a["kloss_l10"][1])
+        koff, kdig = (1 - f_star) * kloss, f_star * kloss
+        ko_lo, ko_hi = widen(a["koff_lo"] * scale, a["koff_hi"] * scale, koff,
+                             Z90 * bias["kloss_sd"])
+        kd_lo, kd_hi = widen(a["kdig_lo"] * scale, a["kdig_hi"] * scale, kdig,
+                             Z90 * bias["kloss_sd"])
         rows.append({
             "set": s, "movie_id": m, "class": cls, "p_class": float(resp[g_map]),
             "source": src, "n_binders": int(b.n_binders),
-            "kon": kon, "koff": (1 - f_star) * kloss, "kdig": f_star * kloss, "D_anchor": D,
+            "kon": kon, "koff": koff, "kdig": kdig, "D_anchor": D,
             "kloss": kloss, "f_star": f_star, "p_f0": a["p_f0"], "f_median": a["f_median"],
             "expected_pair_loss": a["expected_pair_loss"],
             "kon_lo90": 10 ** (np.log10(kon) - hw_kon), "kon_hi90": 10 ** (np.log10(kon) + hw_kon),
             "kloss_lo90": 10 ** (np.log10(kloss) - hw_kl),
             "kloss_hi90": 10 ** (np.log10(kloss) + hw_kl),
-            "koff_lo90": a["koff_lo"] * scale, "koff_hi90": a["koff_hi"] * scale,
-            "kdig_lo90": a["kdig_lo"] * scale, "kdig_hi90": a["kdig_hi"] * scale,
+            "koff_lo90": ko_lo, "koff_hi90": ko_hi, "kdig_lo90": kd_lo, "kdig_hi90": kd_hi,
             "D_anchor_lo90": D * 10 ** (-Z90 * sdD), "D_anchor_hi90": D * 10 ** (Z90 * sdD),
             "bias_kon_log10": dkon, "bias_kloss_log10": dkl, "bias_D_log10": dD,
             "kon_base": float(b.kon), "koff_base": float(b.koff), "kdig_base": float(b.kdig)})
@@ -278,11 +305,14 @@ def main(argv: list[str] | None = None) -> int:
             "kon": log_err(ex.kon, t.kon), "koff": log_err(ex.koff, t.koff),
             "kdig": log_err(ex.kdig, t.kdig), "D_anchor": log_err(ex.D_anchor, t.D_anchor, EPS_D),
             "kdig_pred": ex.kdig, "kdig_true": t.kdig, "p_f0": ex.p_f0,
-            "kdig_in_90": (t.kdig >= ex.kdig_lo90 - 1e-12) & (t.kdig <= ex.kdig_hi90 + 1e-12)})
+            "kdig_in_90": (t.kdig >= ex.kdig_lo90 - 1e-12) & (t.kdig <= ex.kdig_hi90 + 1e-12),
+            "koff_in_90": (t.koff >= ex.koff_lo90 - 1e-12) & (t.koff <= ex.koff_hi90 + 1e-12)})
         lines += ["Kinetics examples (scorer's log10 error; L_ref calibrated on SAUJ7P and "
                   "X6BIQ3, in-sample):", "", cmp.round(4).to_markdown(), "",
                   f"Mean: kon {cmp.kon.mean():.3f}, koff {cmp.koff.mean():.3f}, kdig "
-                  f"{cmp.kdig.mean():.3f}, D_anchor {cmp.D_anchor.mean():.3f}", ""]
+                  f"{cmp.kdig.mean():.3f}, D_anchor {cmp.D_anchor.mean():.3f}; truth inside the "
+                  f"90 % interval: kdig {int(cmp.kdig_in_90.sum())}/{len(cmp)}, koff "
+                  f"{int(cmp.koff_in_90.sum())}/{len(cmp)}", ""]
         print(cmp.round(4).to_string())
     if args.twins:
         lines += twin_check(h, cp, prior_g, classes, rel_g, L, wL)
@@ -343,6 +373,7 @@ def twin_check(h, cp, prior_g, classes, rel_g, L, wL) -> list[str]:
         f_int, _ = decide_pair(p_int, F_GRID, kl)
         kd_t, ko_t = float(t.kdig_true), float(t.koff_true)
         out.append({"twin": tid, "class": classes[g], "kdig_true": kd_t,
+                    "counterfactual": bool(kd_t == 0 and cp["p_zero"][g] < 0.5),
                     "kdig": a["f_star"] * kl, "err_kdig": float(log_err(a["f_star"] * kl, kd_t)),
                     "err_koff": float(log_err((1 - a["f_star"]) * kl, ko_t)),
                     "err_kdig_interim": float(log_err(f_int * kl, kd_t)),
@@ -355,7 +386,19 @@ def twin_check(h, cp, prior_g, classes, rel_g, L, wL) -> list[str]:
              f"Mean log10 error: kdig {tw.err_kdig.mean():.3f} (interim prior "
              f"{tw.err_kdig_interim.mean():.3f}), koff {tw.err_koff.mean():.3f} (interim "
              f"{tw.err_koff_interim.mean():.3f}); kdig inside its 90 % interval in "
-             f"{int(tw.kdig_in_90.sum())} of {len(tw)} twins.", ""]
+             f"{int(tw.kdig_in_90.sum())} of {len(tw)} twins.", "",
+             "Split: class-consistent twins against counterfactual ones (kdig = 0 inside a class "
+             "that cleaves in the real data), the latter also by class:", ""]
+    grp = [("class-consistent", tw[~tw.counterfactual])] + [
+        (f"counterfactual {c}", g) for c, g in tw[tw.counterfactual].groupby("class")] + [
+        ("counterfactual, all", tw[tw.counterfactual])]
+    split = pd.DataFrame([{"group": name, "n": len(g), "err_kdig": g.err_kdig.mean(),
+                           "err_kdig_interim": g.err_kdig_interim.mean(),
+                           "err_koff": g.err_koff.mean(),
+                           "err_koff_interim": g.err_koff_interim.mean(),
+                           "kdig_in_90": f"{int(g.kdig_in_90.sum())}/{len(g)}"}
+                          for name, g in grp if len(g)])
+    lines += [split.round(3).to_markdown(index=False), ""]
     return lines
 
 

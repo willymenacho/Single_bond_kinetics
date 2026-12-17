@@ -537,22 +537,36 @@ L_ref = 1.68·10⁵ and a passing G5 after tempering the bound; superseded.)
   classes' posteriors without its own profile (otherwise it would count twice); a test movie's
   class responsibilities are then updated by its own M.
 - **Fit** (data/ + test/, 150 movies): π = 0.9, μ0 = 0.10 (f = 0.52), s_μ = 0.25, τ = 0.35,
-  ε = 0.03. Class centres f = 0.45 (C10) to 0.60 (C02). P(z_g = 0): C12 0.999, C07 0.41, C15
+  ε = 0.03. Class centres of the cleaving classes f = 0.47 (C10, C13) to 0.60 (C02). P(z_g = 0): C12 0.999, C07 0.41, C15
   0.15, C14 0.12, C03 0.007, others < 10⁻³. The narrow τ and s_μ say that in this dataset the
   share of cleavage is about one half in every cleaving condition, with movie-to-movie spread.
+  **How firm this is** (audit check with a scratch script on these functions, 17 Dec; not a
+  pipeline output): the marginal likelihood changes by less than 1 unit for τ in 0.2–0.5, s_μ
+  in 0.15–0.5 and ε in 0.01–0.05 (ε = 0: −1.2), so the hyperparameters are soft. C12's zero:
+  fitted on data/ alone the log Bayes factor is +2.7 (P(z = 0) = 0.13 under that fit's
+  π = 0.99); the rest of the +9.1 comes from the five test movies the class model assigns to
+  C12 (P ≥ 0.86 each). FZKVZK (truth kdig = 0) and BWPU3Z are outside the fit and agree.
 - **Decisions** (§ 9): (koff, kdig) by `decide_pair` on the posterior of f; kon and kloss the
   posterior medians of log10 of the profile's re-fitted values over (L_ref, f). 13 exact kdig = 0.
 - **G7** (§ 9.3): corrections only where |bias| > 2 se with one sign across twins: C08 kon
   −0.029, kloss −0.022; C09 kloss +0.007 (log10). Not applied: other classes, and D_anchor
   (−0.003 ± 0.001, one template of six positive).
-- **Intervals (90 %)**: kdig and koff from the posterior of f; kon, kloss and D_anchor from
+- **Intervals (90 %)**: kon, kloss and D_anchor from
   posterior quantiles (D_anchor: the fit's Laplace se) widened in quadrature by the twins' sd
-  (0.023, 0.012 and 0.0055 log10).
+  (0.023, 0.012 and 0.0055 log10). kdig = f·kloss and koff = (1 − f)·kloss from the joint
+  posterior of (f, kloss) (kloss over (L_ref, f) from the profile, or normal in log with the
+  fit's se where there is no profile), non-zero bounds widened by the twins' kloss sd; a bound
+  at exactly 0 stays 0. A movie answered kdig = 0 therefore has the koff interval of its kloss.
 - **Checks**: synthetic recovery (`tests/test_hierarchy.py`: zero class found, ε = 0 recovered,
   f error 0.038 against 0.140 with a flat prior); depletion twins answered with the real-data
   hyperparameters: class-consistent twins kdig error 0.029, koff 0.031, 15/15 covered;
-  counterfactual nulls in cleaving classes 1.33, 7/9 covered. Kinetics examples (left out of the
-  fit): kon 0.005, koff 0.100, kdig 0.067 (FZKVZK answered 0 exactly), D_anchor 0.004.
+  counterfactual nulls in cleaving classes 1.33, 7/9 covered (C09, weak profiles: 1.99 each,
+  worse than the WP5 interim prior's 1.14; C13, strong load: 0, the profile finds the zero).
+  Kinetics examples (left out of the
+  fit): kon 0.005, koff 0.100, kdig 0.067 (FZKVZK answered 0 exactly), D_anchor 0.004; truth
+  inside the 90 % interval: kdig 2/3, koff 2/3. The miss is X6BIQ3 (C06): true f = 0.73,
+  answered 0.52, a 2.5 τ outlier of the fitted prior: with three movies no more than a warning
+  that τ = 0.35 may be too narrow and the kdig/koff intervals too tight.
 - **Risk stated**: a movie with kdig = 0 inside a class whose other movies cleave, with a
   profile too weak to show it, is answered ≈ 0.5·kloss (cost ≈ 2 log10). The data give no sign
   of such movies (ε = 0.03), but they cannot exclude them.
@@ -586,7 +600,10 @@ P(N = 18) = σ(Λ + logit π), π = P(class ∈ {C01, C03}) from a Gaussian clas
 diagonal variance on N-free features of the N = 6 fit (log dt, log landing rate, log kon,
 log kloss, log D_anchor, log σ², censored share), clipped to [0.02, 0.98].
 
-- Known movies (75 data/ + 6 examples): with equal odds 79/81; with the class prior 81/81.
+- Known movies (75 data/ + 6 examples): with equal odds 79/81; with the class prior 81/81
+  (in-sample with respect to the clip: ZHC6P8, a true C03 movie, has prior 0.02 and Λ = +4.9,
+  P = 0.73; a clip of 0.005 would lose it. The N-free prior is also 0.02–0.04 for two N = 18
+  test movies, 7LXU2J and CE0VRB, that Λ ≈ +70 decides).
   True N = 6: Λ from −98.7 to +2.8; true N = 18: +4.9 to +98.7.
 - **N is not identifiable from motion when particles rarely exceed two bonds** (C14, C15:
   |Λ| ≤ 3 in 7 of their 10 movies). At low k the up-rate kon·(N − k) ≈ kon·N, so the N = 18 fit

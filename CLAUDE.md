@@ -86,10 +86,14 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
 - **N of test movies (WP6)**: fits at N = 6 and N = 18 compared by marginal likelihood, with
   prior odds from a class model on N-free features: 81/81 known movies right, **10 test movies
   N = 18** (`data/processed/test_classes.csv`). N is not identifiable from motion where
-  particles rarely exceed two bonds (C14, C15): there the class prior decides.
+  particles rarely exceed two bonds (C14, C15): there the class prior decides (81/81 is
+  in-sample with respect to the prior clip [0.02, 0.98]).
 - **koff/kdig (WP7)**: a class hierarchy over f = kdig/kloss (empirical Bayes, leave-one-out
   priors) finds f ≈ 0.5 in every cleaving condition (τ = 0.35) and **no cleavage in C12**
-  (P = 0.999; 12 movies answered kdig = 0). Examples: kdig 0.569 → 0.067, koff 0.238 → 0.100.
+  (P = 0.999 with the test movies assigned to C12; log BF +2.7 on data/ alone). 13 movies
+  answered kdig = 0 (12 of C12, two of them examples, and D3AN1V; 11 in the submission).
+  Examples: kdig 0.569 → 0.067, koff 0.238 → 0.100; X6BIQ3 (true f 0.73) falls outside its
+  90 % interval, so τ may be too narrow. Hyperparameters are soft (Δ log L < 1 over τ 0.2–0.5).
   Cost stated: a kdig = 0 movie hidden in a cleaving class would be answered ≈ 0.5·kloss.
 - Splitting the loss rate into koff and kdig is only possible at the movie level, through the
   LPS depletion c(t) that only cleavage causes. This is the hardest and most expensive part of
@@ -201,7 +205,8 @@ scripts/py -c "import bondkin; print(bondkin.DATA_ROOT)"
 ├── config/                 constants.toml: global model constants with provenance (WP2 refits)
 ├── src/bondkin/            the package: io, prep, nuisance, ladder, baseline, constants,
 │                            emission, spread, generator, hmm, fit, simulate, depletion,
-│                            submission, scoring, provenance (07 § 13)
+│                            select, hierarchy, decide, submission, scoring, provenance
+│                            (07 § 13)
 ├── tests/                  unittest checks and recovery tests on simulated movies (simtools.py)
 ├── notebooks/              exploration and the final demonstration notebook
 ├── data/                   raw/ (READ-ONLY) · interim/ · processed/   [not versioned]

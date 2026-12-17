@@ -11,8 +11,10 @@ the track scales (``select.marginal_loglik``, 7 Gauss–Hermite nodes) is stored
 data/processed/fits/nsel/<set>/<movie>_N<N>.json (+ _tracks.parquet). Resumable unless --force.
 Deterministic (no random numbers).
 
-``decide``: margin Λ = ℓ_18 − ℓ_6 per movie and N chosen with equal prior odds (``select
-.choose_n``); the rule is checked on every movie with a known N (data/ and examples); class
+``decide``: margin Λ = ℓ_18 − ℓ_6 per movie and N chosen by ``select.choose_n`` with prior odds
+P(class ∈ {C01, C03}) from a class model on N-free features of the N = 6 fit (leave-one-out for
+data/ movies, clipped to ``PRIOR_CLIP``; the equal-odds choice is reported alongside); the rule
+is checked on every movie with a known N (data/ and examples); class
 features from the chosen-N fit, a Gaussian class model trained on data/ (leave-one-out
 accuracy reported), soft balanced assignment of the test movies (five per class). Writes
 results/tables/n_selection.csv, results/tables/n_selection.md and

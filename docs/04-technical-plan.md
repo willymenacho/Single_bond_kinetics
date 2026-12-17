@@ -81,7 +81,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP4 | Digital twin, recovery, Bayes ceiling | done | `bondkin.simulate`, `scripts/run_twin.py`, `summarise_twin.py` → `results/tables/twin_examples_summary.md`; G3 passed (ceiling gap ≤ 0.008); G1 → δ per movie; kloss bias −5 % (to −9.5 %) for § 9.3 | 15 Dec |
 | WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; converged profiles of all 156 movies (`v2c`; the first, unconverged run `v2d` read false depletion and is superseded); 32 + 8 + 24 converged twins (τ = 1); G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; § 6.5 variant rejected; two non-unimodal test profiles rescanned; G5 a narrow fail (bound/calibration 0.64 vs 0.67; the calibration is weak and contains the bound), joint L_ref = 1.72·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
 | WP6 | Test movies: N and class | done (N = 18 depletion profiles of the 10 test movies running) | `bondkin.select`, `scripts/run_select.py` (fit/decide/adopt), `tests/test_select.py`; `results/tables/n_selection.md`, `data/processed/test_classes.csv`; N right in 81/81 known movies (with the class prior; 79/81 with equal odds); 10 test movies N = 18; G6: no mixing needed (smallest test |Λ| with N = 18 is 12.6); v4 installed | 17 Dec |
-| WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run when the N = 18 profiles finish) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.067, koff 0.238 → 0.100; class-consistent twins kdig 0.256 → 0.029, 90 % coverage 22/24; 13 exact kdig = 0 (C12 + D3AN1V); G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
+| WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run when the N = 18 profiles finish) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.067, koff 0.238 → 0.100; class-consistent twins kdig 0.256 → 0.029, 90 % coverage 22/24; 13 exact kdig = 0 (12 C12 movies, two of them examples, + D3AN1V: 11 in the submission); koff/kdig intervals from the joint (f, kloss) posterior; G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
 | WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | not started | | |
 | WP9 | Validation report, events, identifiability atlas, figures | not started | | |
 | WP10 | Deliverables and hand-in | not started | | |
@@ -98,7 +98,8 @@ Latest scores on the examples (organisers' `score.py`, `results/tables/scores_lo
 | v5 = v4 + WP7 hierarchy | 0.560 (0.507, 0.580, 0.589) | 0.005 | 0.100 | 0.067 | 0.004 | partly: L_ref still calibrated on SAUJ7P and X6BIQ3; the six examples are left out of the hyperparameter fit (predicted as new movies of their class) |
 
 `submission/` holds v5 (valid; 150 files, 56,212,606 rows): v4 with the WP7 class hierarchy
-over f = kdig/kloss and expected-loss decisions; the ten N = 18 test movies still answer f from
+over f = kdig/kloss and expected-loss decisions; UA9KNA uses its finished N = 18 profile (regenerated 17 Dec 01:19 UTC); the other nine N = 18
+test movies still answer f from
 their class prior (C01/C03 centres ≈ 0.5) until their N = 18 profiles finish, then
 `run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5` is re-run.
 Before WP7: v4 = v3 with the WP6 N. Ten test movies
@@ -650,6 +651,20 @@ scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
 
 ## 15. Change log
 
+- **17 Dec, audit of WP6 and WP7.** Numbers in the docs re-derived from the generated tables:
+  all agree. Fixed: (1) the koff and kdig intervals came from the posterior of f alone, so the
+  12 C12 movies answered kdig = 0 had a zero-width koff interval (FZKVZK's missed its truth, two
+  missed their own answer); they now come from the joint posterior of (f, kloss), non-zero
+  bounds widened by the twins' kloss spread; answers unchanged. (2) `run_hierarchy.py --twins`
+  now prints the class-consistent / counterfactual split quoted below. v5 regenerated and
+  reinstalled (valid; examples 0.560 / 0.005 / 0.100 / 0.067 / 0.004 as before); UA9KNA's
+  N = 18 profile had finished and is now used (kloss 0.01127 → 0.01198, f* 0.535 unchanged).
+  Caveats now written down (`07` § 7.2, § 8.1): truth inside the 90 % interval on the three
+  kinetics examples is kdig 2/3, koff 2/3 (X6BIQ3, true f = 0.73, answered 0.52, misses both);
+  the hyperparameters are weakly determined; half of C12's zero evidence comes from test
+  movies assigned to C12; the 81/81 of WP6 depends on the prior clip. Audit-only checks (a
+  scratch script on the repository's functions, not a pipeline output) are marked as such.
+
 - **17 Dec, WP7.** `bondkin.decide` (expected-loss answers under the scorer's formula; unit
   test against the cost table of `06`) and `bondkin.hierarchy` (`07` § 7.2). Each movie's
   profile becomes a likelihood of f = kdig/kloss integrated over the L_ref posterior; classes
@@ -658,7 +673,7 @@ scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
   scored movies, the six examples left out and predicted. Two defects of the first version were
   fixed before any score was taken: the class prior counted the movie's own profile twice (now a
   leave-one-out cavity), and zeros were allowed only per class (now ε, fitted: 0.03). Result:
-  π = 0.9, f centre 0.52, s_μ = 0.25, τ = 0.35: the cleaving classes all sit at f ≈ 0.45–0.60.
+  π = 0.9, f centre 0.52, s_μ = 0.25, τ = 0.35: the cleaving classes all sit at f ≈ 0.47–0.60.
   **The zero is a class property of C12** (P(z = 0) = 0.999, log Bayes factor +9.1 over its
   ten scored movies; FZKVZK and BWPU3Z, not in the fit, are answered 0) and nowhere else (C07
   0.41, C15 0.15, C14 0.12: low-load classes where the profiles barely inform, so they hedge).
@@ -668,7 +683,9 @@ scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
   behave like their real class get kdig 0.029 (WP5 interim prior 0.256) and koff 0.031 (0.142),
   all inside their 90 % intervals; the 9 counterfactual twins with kdig = 0 inside a cleaving
   class (C09, C13) get 1.33 (interim 0.76), 7 of 9 covered: the price of pooling, paid only if
-  such movies exist in the data. G7: the profile pipeline is unbiased overall (kon +0.004 ±
+  such movies exist in the data. That mean hides two opposite cases: the six C09 nulls (weak
+  profiles) cost 1.99 each (interim 1.14; 4 of 6 covered), the three C13 nulls (strong load)
+  are answered 0 exactly. G7: the profile pipeline is unbiased overall (kon +0.004 ±
   0.005, kloss −0.0005 ± 0.0025 log10 over 24 twins); corrected C08 kon −0.029, kloss −0.022 and
   C09 kloss +0.007; D_anchor (−0.003 ± 0.001) not corrected (one template of six has the other
   sign). Coverage of the kon, kloss and D_anchor intervals (posterior quantiles widened by the
@@ -683,10 +700,12 @@ scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
   kon·N. The prior odds are therefore P(C01 or C03) from a class model on N-free features of the
   N = 6 fit (leave-one-out for data/, clipped to [0.02, 0.98]): **81/81 right**. Smallest
   margins of true N = 18 movies: ZHC6P8 (C03) +4.9 (decided at P = 0.73: the weakest call;
-  its class prior is 0.02), then +19. Test: **10 movies N = 18** (5 C01-like, 5 C03-like; Λ
+  its class prior is 0.02: with a clip of 0.005 it would be wrong, so the 81/81 is in-sample
+  with respect to the clip), then +19. Test: **10 movies N = 18** (5 C01-like, 5 C03-like; Λ
   from +12.6 to +76; all 8 v2 movies with δ < 0 under N = 6 among them, plus UA9KNA and
   1MFN9H), 65 N = 6; six test movies have |Λ| < 10 and are N = 6 by the class prior (S9DRBN
-  Λ = +1.1, P(N = 18) = 0.06). G6: no movie with 0.1 < P(N = 18) < 0.9, so no mixing. 1S8KLB
+  Λ = +1.1, P(N = 18) = 0.06). G6: no test movie with 0.1 < P(N = 18) < 0.9, so no mixing (among known movies FF0XJA 0.25
+  and ZHC6P8 0.73, whose N is given). 1S8KLB
   (44 % of positions at k = 6 in v1, an N = 18 suspect) is N = 6 at Λ = −43: a 6× LPS movie
   (class C08). Classes: leave-one-out 71/75 on data/; the test assignment after the soft balance
   is 5 per class except C05 4, C06 6; rel_lps_conc from the class agrees with WP5's provisional
