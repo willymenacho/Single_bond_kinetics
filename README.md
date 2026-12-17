@@ -80,9 +80,10 @@ git checkout main
 You need the dataset and Python with `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` and `numba`. Point
 `P1_DATOS` at the `public/` folder of the dataset. Each version's README gives its commands.
 
-The notebooks need `matplotlib`, `nbformat`, `nbclient` and `ipykernel` as well, and the third one `plotly` and
-`ipywidgets`: `pip install -r requirements.txt` installs everything. Each of the three is built and run from top
-to bottom by its script, with a live fit of one example movie (2 to 4 minutes each on one core):
+`pip install -r requirements.txt` installs what the notebooks need, with `plotly` and `ipywidgets` for the third
+one. The scripts that build them also need `nbformat` and `nbclient`, which are in `requirements-dev.txt`. Each
+of the three notebooks is built and run from top to bottom by its script, with a live fit of one example movie
+(2 to 4 minutes each on one core):
 
 ```bash
 export P1_DATOS=/path/to/public
