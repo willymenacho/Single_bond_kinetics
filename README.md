@@ -38,6 +38,24 @@ have separate code, but both start from the v1 rule that splits `koff` and `kdig
 The versions build on each other: v6 starts from the results of v5 and v1, so the folders stay together.
 The fit **never reads the true bonds**.
 
+## Download
+
+```bash
+git clone https://github.com/willymenacho/Single_bond_kinetics.git
+```
+
+To skip the bond files of both solutions (four zip files, 250 MB) and get only code, constants, summary and
+notebook:
+
+```bash
+git clone --filter=blob:none --no-checkout --single-branch https://github.com/willymenacho/Single_bond_kinetics.git
+cd Single_bond_kinetics
+git sparse-checkout set --no-cone '/*' '!*.zip'
+git checkout main
+```
+
+`git sparse-checkout disable` brings the zip files back when you need them.
+
 ## Run it
 
 You need the dataset and Python with `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` and `numba`. Point
