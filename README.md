@@ -5,23 +5,25 @@
 From the motion of phages on a membrane we infer how many bonds each particle holds at every moment, and
 the constants that govern those bonds: `kon`, `koff`, `kdig` and `D_anchor`.
 
-> **Start here:** [`summary/01_development.ipynb`](summary/01_development.ipynb), the whole project in one notebook,
-> from the raw tracks to the answers, with a live fit and the comparison of every model.
+> **Start here:** the notebooks of [`summary/`](summary/), in order.
+> [`01_development_v6.ipynb`](summary/01_development_v6.ipynb) builds the main solution from the raw tracks, and
+> [`03_evaluation.ipynb`](summary/03_evaluation.ipynb) scores every model we tried and compares our two solutions.
 > Short version: [`summary/SUMMARY.md`](summary/SUMMARY.md). Task: [`CHALLENGE.md`](CHALLENGE.md).
 
-## Three notebooks
+## Five notebooks
 
 | Notebook | What it is for |
 |---|---|
-| [`01_development.ipynb`](summary/01_development.ipynb) | **How it was done**: the data, the physics, the model written in code, a live fit, every model we tried, the two solutions side by side, and the limits |
-| [`02_inference.ipynb`](summary/02_inference.ipynb) | **Use it on your own file**: give it the tracks of a movie and get the bonds at every position, the constants and four plots, without touching the code |
-| [`03_interactive.ipynb`](summary/03_interactive.ipynb) | **Explore by hand**: the viewer of v6, the track explorer of the second solution, and figures with menus and sliders. Open it in Jupyter or VS Code and trust it: the preview of GitHub does not draw its figures |
+| [`01_development_v6.ipynb`](summary/01_development_v6.ipynb) | **How the main solution is built**: the data, the physics we measured, and the model of v6 written in code piece by piece, fitted and tested |
+| [`02_inference_v6.ipynb`](summary/02_inference_v6.ipynb) | **One test movie, step by step**: from its positions to the bonds and the constants we submit, checked against the saved answer |
+| [`03_evaluation.ipynb`](summary/03_evaluation.ipynb) | **How good the answers are**: the submitted code on a movie with known bonds, every model we tried, the two solutions side by side, and the limits |
+| [`04_new_movie.ipynb`](summary/04_new_movie.ipynb) | **Use it on your own file**: give it the tracks of a movie and get the bonds at every position, the constants and four plots, without touching the code |
+| [`05_interactive.ipynb`](summary/05_interactive.ipynb) | **Explore by hand**: the viewer of v6, the track explorer of the second solution, and figures with menus and sliders. Open it in Jupyter or VS Code and trust it: the preview of GitHub does not draw its figures |
 
-The first notebook is put together by `summary/scripts/build_development.py`. Its first four parts are written by
-hand in [`01_development_v6.ipynb`](summary/01_development_v6.ipynb), where the model of v6 is written in code
-step by step: edit them there. The script copies them, adds the fit with the submitted code, the other models
-and the second solution, and runs it all. [`01_development_v5.ipynb`](summary/01_development_v5.ipynb) is the
-same walk through the earlier model, v5. Both have a Spanish version in `summary/es/`.
+Notebooks 1 and 2 are written by hand and have a Spanish version in `summary/es/`.
+[`01_development_v5.ipynb`](summary/01_development_v5.ipynb) is the same walk as notebook 1 through the earlier
+model, v5. Notebooks 3 to 5 are written and run by the scripts of `summary/scripts/` (`build_evaluation.py`,
+`build_new_movie.py` and `build_interactive.py`): edit the script, not the notebook.
 
 ## Two solutions, one submission
 
@@ -45,7 +47,7 @@ and the `N` of the test movies from v1. Its folder also holds a later version of
 
 | Folder | What it is |
 |---|---|
-| [`summary/`](summary/) | the three notebooks, the two-page summary, figures and the scripts behind them |
+| [`summary/`](summary/) | the five notebooks, the two-page summary, figures and the scripts behind them |
 | [`v6_hmm/`](v6_hmm/) | **main solution**, with an [interactive viewer](v6_hmm/visor/) |
 | [`lps_depletion_hmm/`](lps_depletion_hmm/) | **second solution**; its answers are in [`v3c_submission/`](lps_depletion_hmm/v3c_submission/) |
 | [`v5_hmm/`](v5_hmm/) | corrected diffusion law |
@@ -80,28 +82,28 @@ git checkout main
 You need the dataset and Python with `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` and `numba`. Point
 `P1_DATOS` at the `public/` folder of the dataset. Each version's README gives its commands.
 
-`pip install -r requirements.txt` installs what the notebooks need, with `plotly` and `ipywidgets` for the third
-one. The scripts that build them also need `nbformat` and `nbclient`, which are in `requirements-dev.txt`. Each
-of the three notebooks is built and run from top to bottom by its script, with a live fit of one example movie
-(2 to 4 minutes each on one core):
+`pip install -r requirements.txt` installs what the notebooks need, with `plotly` and `ipywidgets` for the fifth
+one. Notebooks 1 and 2 are run in Jupyter or VS Code. Notebooks 3 to 5 are built and run from top to bottom by
+their scripts, which also need `nbformat` and `nbclient` (in `requirements-dev.txt`). Each of the three fits one
+example movie live (2 to 4 minutes on one core):
 
 ```bash
 export P1_DATOS=/path/to/public
 ```
 
 ```bash
-python3 summary/scripts/build_development.py
+python3 summary/scripts/build_evaluation.py
 ```
 
 ```bash
-python3 summary/scripts/build_inference.py
+python3 summary/scripts/build_new_movie.py
 ```
 
 ```bash
 python3 summary/scripts/build_interactive.py
 ```
 
-To use the model on your own movie, open `summary/02_inference.ipynb`, edit its first code cell and run it all.
-The third notebook reads the zip files of the two submissions.
+To use the model on your own movie, open `summary/04_new_movie.ipynb`, edit its first code cell and run it all.
+The fifth notebook reads the zip files of the two submissions.
 
 Code comments and the longer notes of each version (`README_es.md`) are in Spanish.

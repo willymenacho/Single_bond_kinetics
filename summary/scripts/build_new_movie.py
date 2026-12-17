@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Builds and runs summary/02_inference.ipynb: give it a track file, get the bonds and the constants.
+"""Builds and runs summary/04_new_movie.ipynb: give it a track file, get the bonds and the constants.
 
-    P1_DATOS=/path/to/public python3 summary/scripts/build_inference.py
+    P1_DATOS=/path/to/public python3 summary/scripts/build_new_movie.py
 
 The notebook only calls the main solution (v6_hmm/hmm_v6.py, `procesar`) with the options of the submission. Its
 first code cell holds every input; as committed it fits the example movie BWPU3Z, which takes about 2 minutes on
@@ -13,7 +13,7 @@ from pathlib import Path
 import nbformat as nbf
 
 HERE = Path(__file__).resolve().parents[1]
-NOTEBOOK = HERE / "02_inference.ipynb"
+NOTEBOOK = HERE / "04_new_movie.ipynb"
 
 INPUT_CELL = r'''
 # ============================ INPUT: this is the only cell you need to edit ============================
@@ -27,7 +27,7 @@ CONDITION = "C12"        # "C01" to "C15", if known.        None: unknown
 DIGESTS_LPS = None       # True or False, if known.         None: unknown
 MAX_TRACKS = None        # e.g. 60: quick try with part of the tracks. None: all of them
 PROCESSES = 2            # fits that run at the same time (several files, or the two values of N)
-OUTPUT_DIR = "../salidas/inference"                         # results go here, one subfolder per configuration
+OUTPUT_DIR = "../salidas/new_movie"                         # results go here, one subfolder per configuration
 '''
 
 
@@ -66,7 +66,11 @@ than 15. `MAX_TRACKS` fits part of the tracks for a quick try. It needs `numpy` 
 
 As committed, the notebook fits the example movie `BWPU3Z` of the dataset
 (doi:[10.5281/zenodo.24957323](https://doi.org/10.5281/zenodo.24957323)); set `P1_DATOS` to its `public/` folder to
-run it as it is. How the model works is told in `01_development.ipynb`.
+run it as it is.
+
+This notebook calls the code of the submission and explains little. `01_development_v6.ipynb` tells how the model
+works, `02_inference_v6.ipynb` writes the same fit out step by step for one test movie, and `03_evaluation.ipynb`
+says how good the answers are.
 """)
     co(input_cell)
     md(r"""
@@ -406,7 +410,7 @@ for name in results:
 independent check of the law. They also lean away from it at both ends: positions are sorted into levels by how
 fast they move, so the low levels keep the faster steps and the top level the slower ones. In the example movie
 the points lie up to 11 % above the law at few bonds and 12 % below it at six bonds, while with the true bonds
-the same law is within 1 % at every level (the check with true bonds is in `01_development.ipynb`). Levels that
+the same law is within 1 % at every level (the check with true bonds is in `03_evaluation.ipynb`, section 1.4). Levels that
 hold few positions lean further. The line printed under the figure gives the gap at each level.
 
 ## 7. Accuracy, if the file brought the true bonds

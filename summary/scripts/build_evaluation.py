@@ -1,22 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Builds and runs summary/01_development.ipynb, the notebook that tells the whole project.
+"""Builds and runs summary/03_evaluation.ipynb: how good the answers are, for every model we tried.
 
-    P1_DATOS=/path/to/public python3 summary/scripts/build_development.py
+    P1_DATOS=/path/to/public python3 summary/scripts/build_evaluation.py
 
-The notebook has two kinds of cells:
+The third notebook of summary/. The first two are written by hand: 01_development_v6.ipynb builds the main
+solution piece by piece and 02_inference_v6.ipynb applies it to a test movie. This one is written here, cell by
+cell: edit this file and run it, not the .ipynb.
 
-- the parts written by hand (loading the data, pre-processing and features, training, testing). They live in
-  summary/01_development_v6.ipynb: edit them there. This script copies them and never changes that file. Without
-  it, the script takes 01_development_v5.ipynb, and without both, the hand-written cells already in
-  01_development.ipynb;
-- everything else is written here, in cells tagged `generated`: the title and the parts that follow the
-  hand-written ones. They are numbered after them, so a new hand-written part needs no change here.
-
-The script puts the two together, runs the notebook from top to bottom and saves it with its outputs. One movie is
-fitted live with v6 (about 2 minutes on one core). The 150 movies are not fitted: their answers are read from
+The script runs the notebook from top to bottom and saves it with its outputs. One movie is fitted live with the
+code of the submission (about 2 minutes on one core). The 150 movies are not fitted: their answers are read from
 v6_hmm/resultados/ and lps_depletion_hmm/v3c_submission/resultados/, and the comparisons from the small tables of
 summary/data/ (see evaluation_tables.py for the head-to-head tables)."""
-import re
 import json
 import os
 from pathlib import Path
@@ -26,9 +20,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parents[1]
-NOTEBOOK = HERE / "01_development.ipynb"
-# the parts written by hand, never changed here: the development notebook of v6, or else the one of v5
-HAND_WRITTEN = next((f for f in (HERE / "01_development_v6.ipynb", HERE / "01_development_v5.ipynb") if f.exists()), None)
+NOTEBOOK = HERE / "03_evaluation.ipynb"
 DATA = HERE / "data"
 T = pd.read_csv(DATA / "model_comparison.csv").set_index("model")
 SC = json.loads((DATA / "final_scores.json").read_text())
@@ -43,48 +35,40 @@ C = []
 
 
 def md(text):
-    C.append(nbf.v4.new_markdown_cell(text.strip("\n"), metadata={"tags": ["generated"]}))
+    C.append(nbf.v4.new_markdown_cell(text.strip("\n")))
 
 
 def co(text):
-    C.append(nbf.v4.new_code_cell(text.strip("\n"), metadata={"tags": ["generated"]}))
+    C.append(nbf.v4.new_code_cell(text.strip("\n")))
 
 
-HAND_PARTS = {       # what each hand-written part does, by its title
-    "Loading the data": "the files, the experimental conditions, what a movie looks like, what is known",
-    "Pre-processing and features": "tracks become steps; the physics we measure, including the diffusion law",
-    "Training": "the hidden Markov model written in code and checked piece by piece, on a simulated movie and a real one",
-    "Testing": "the fit on simulated movies with known answers, and on the example movies",
-    "Testing, and the answers to the challenge": "when the model sees the LPS run out, the bonds of `8PXAOX` against the truth, and the scores on the examples",
-}
-GENERATED_PARTS = [  # the parts written here, in order; they are numbered after the hand-written ones
-    ("v6 as submitted, and a real fit", "the model in short, and one movie fitted here with the code of the submission (about 2 minutes)"),
-    ("Every model we tried", "all of them scored on the same three movies with known bonds"),
-    ("Why v6, and the second solution", "a test that uses no answers, and the two solutions compared on all 150 movies"),
-    ("How good are the answers?", f"what {T.bonds_exact['v6']:.1%} means, and why it is not higher"),
-    ("`koff` versus `kdig`", "what the data do not settle"),
-    ("Limitations, files, takeaways", ""),
-]
-
-
-def title_cell(hand_parts):
-    # The title and the plan, with the parts numbered as they come in the notebook.
-    n_hand = len(hand_parts)
-    rows = [f"| **{n}. {name}** | {HAND_PARTS.get(name, '')} |" for n, name in enumerate(hand_parts, 1)]
-    rows += [f"| **{n}. {name}** | {what} |" for n, (name, what) in enumerate(GENERATED_PARTS, n_hand + 1)]
-    plan = "\n".join(rows)
-    return nbf.v4.new_markdown_cell(f"""
-# Single-bond kinetics from bacteriophage diffusion: how it was done
+# ======================================================================================= Title and set-up
+md(f"""
+# Single-bond kinetics from bacteriophage diffusion: evaluation of the models
 
 **Challenge 2.11 · ML for Microscopy Hackathon 3 · UMSS site, Cochabamba, Bolivia**
 
-The whole project in one notebook, from the raw tracks to the answers: the data, the physics we measured, the
-model, a real fit, every model we tried, why we chose v6, how it compares with our second solution, and what
-these data cannot answer. The notebook runs from top to bottom, and every part ends with checks you can read.
+Notebooks 1 and 2 build our main solution, v6, piece by piece and apply it to a test movie. This notebook asks
+**how good the answers are**. It runs the submitted code on a movie with known bonds, scores every model we tried
+on the same three movies, shows why v6 is the main solution and what our second solution adds, and says what
+these data cannot answer. It can be read on its own, and it runs from top to bottom.
+
+| Notebook | What it does |
+|---|---|
+| `01_development_v6.ipynb` | the data, the physics we measured, and the model of v6 written in code and tested |
+| `02_inference_v6.ipynb` | one test movie, from its positions to the answer we submit |
+| **`03_evaluation.ipynb`** | **this one**: the submitted code on a real movie, every model, the two solutions, the limits |
+| `04_new_movie.ipynb` | any track file, with nothing else known: its bonds, its constants and four plots |
+| `05_interactive.ipynb` | tracks, bonds and models to explore by hand |
 
 | Part | What happens |
 |---|---|
-{plan}
+| **1. v6 as submitted, and a real fit** | the model in short, and one movie fitted here with the code of the submission (about 2 minutes) |
+| **2. Every model we tried** | all of them scored on the same three movies with known bonds |
+| **3. Why v6, and the second solution** | a test that uses no answers, and the two solutions compared on all 150 movies |
+| **4. How good are the answers?** | what {T.bonds_exact["v6"]:.1%} means, and why it is not higher |
+| **5. `koff` versus `kdig`** | what the data do not settle |
+| **6. Limitations, files, takeaways** | |
 
 | | |
 |---|---|
@@ -95,68 +79,86 @@ these data cannot answer. The notebook runs from top to bottom, and every part e
 | **Bonds, exactly right** | {T.bonds_exact["v6"]:.1%} (main) and {T.bonds_exact["v3c"]:.1%} (second) on the three example movies with known bonds |
 
 **To run it** you need the dataset (doi:[10.5281/zenodo.24957323](https://doi.org/10.5281/zenodo.24957323)):
-set `P1_DATOS` to its `public/` folder. Parts 1 to {n_hand + 1} read it. Parts {n_hand + 2} to {n_hand + len(GENERATED_PARTS)} read the submitted answers and
-the small tables kept in the repository: the 150 movies are **not** fitted here (that takes 30 minutes on 120 cores).
+set `P1_DATOS` to its `public/` folder. Part 1 reads it. Parts 2 to 6 read the submitted answers and the small
+tables kept in the repository: the 150 movies are **not** fitted here (that takes 30 minutes on 120 cores).
 
-Two companion notebooks: `02_inference.ipynb` fits a new movie from a file and writes its answers, and
-`03_interactive.ipynb` explores tracks, bonds and models interactively.
-""".strip("\n"), metadata={"tags": ["generated"]})
+## The problem in one paragraph
 
+A phage lands on a membrane that carries LPS, binds to it with its tail spikes and diffuses while it is bound.
+The more bonds it holds, the slower it moves, and all we see is where it is in each frame. For each of 150
+movies the challenge asks for the number of bonds at **every position** of every track, and for four constants:
+`kon`, `koff`, `kdig` and `D_anchor`. The hard part is that `koff` (the bond lets go) and `kdig` (the spike cuts
+the LPS) leave the same mark on a track, one bond less. They differ only in that `kdig` uses up the LPS.
+""")
+co(r"""
+import os
+import sys
+from pathlib import Path
 
-def bridge_cell(hand_parts, source):
-    # Links the hand-written parts, which write the model in code, with the code that we submitted.
-    n = hand_parts.index("Training") + 1
-    if "v6" in source:
-        text = f"""
-Parts {n} and {n + 1} wrote the model of v6 in code, piece by piece, and tested it on `8PXAOX`. This part runs **the code
-that produced the submission**, `v6_hmm/hmm_v6.py`, on another example movie, and then checks the 150 answers
-that we submit. The table below is the model in short: each piece, why it is there, and the version that brought
-it.
-"""
-    else:
-        text = f"""
-Part {n} wrote a hidden Markov model in code and checked it piece by piece: bonds that form and break one at a time,
-the corrected diffusion law and a mobility scale for each particle. That is the model of v5. **The model we
-submit, v6, is that model plus the two rows in bold of the table below.** From here on we use the code that
-produced the submission, `v6_hmm/hmm_v6.py`, and we fit one movie with it.
-"""
-    return nbf.v4.new_markdown_cell(text.strip("\n"), metadata={"tags": ["generated"]})
-
-
-def renumber(cell, shift):
-    # The generated parts are written as Parts 3 to 8, for two hand-written parts. With more, they move down.
-    if not shift:
-        return cell
-    move = lambda n: str(int(n) + shift) if int(n) >= 3 else n
-    cell.source = re.sub(r"\bPart (\d+)", lambda m: "Part " + move(m.group(1)), cell.source)
-    if cell.cell_type == "markdown":
-        cell.source = re.sub(r"^(#{1,3} )(\d+)(\.\d+ )", lambda m: m.group(1) + move(m.group(2)) + m.group(3), cell.source, flags=re.M)
-    return cell
-
-
-INTRO = [
-    nbf.v4.new_code_cell("""
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from IPython.display import Image, Video, display
+
+BLUE, ORANGE, GREY = "#1a3fa0", "#f47230", "#8a8a8a"       # main solution, second solution, everything else
+plt.rcParams.update({"figure.dpi": 110, "font.size": 10, "axes.grid": True, "grid.alpha": 0.25,
+                     "axes.spines.top": False, "axes.spines.right": False})
+
+
+def find_dataset_dir():
+    # The public/ folder of the dataset, found as in notebooks 1 and 2: $P1_DATOS, or searched upwards from here.
+    if os.environ.get("P1_DATOS"):
+        return Path(os.environ["P1_DATOS"])
+    relative = Path("data/Phage_tracking_kinetics_hackaton/public")
+    for folder in [Path.cwd(), *Path.cwd().parents]:
+        if (folder / relative / "conditions.csv").exists():
+            return folder / relative
+    raise FileNotFoundError("dataset not found: set P1_DATOS to its public/ folder")
+
+
+def load_positions(split, movie_id):
+    # Positions of one movie, sorted by track and frame. It never reads the `bonds` column.
+    positions = pd.read_parquet(DATA_DIR / split / "tracks" / f"{movie_id}.parquet", columns=["track_id", "frame", "t_s", "x_um", "y_um"])
+    return positions.sort_values(["track_id", "frame"], kind="stable").reset_index(drop=True)
+
+
+def load_true_bonds(movie_id):
+    # TRUE bonds of an example movie (examples_bonds only). Here they are used to score, never to fit.
+    truth = pd.read_parquet(DATA_DIR / "examples_bonds" / "tracks" / f"{movie_id}.parquet", columns=["track_id", "frame", "bonds"])
+    return truth.sort_values(["track_id", "frame"], kind="stable").reset_index(drop=True)
+
+
+DATA_DIR = find_dataset_dir()
+SPLITS = ["data", "test", "examples_bonds", "examples_kinetics"]
+conditions = pd.read_csv(DATA_DIR / "conditions.csv").set_index("condition_id")
+movies = pd.concat([pd.read_csv(DATA_DIR / split / "movies.csv").assign(split=split) for split in SPLITS], ignore_index=True)
+movies["N"] = movies.condition_id.map(conditions.max_multivalency)          # binding sites; unknown for test/
+movies_by_id = movies.set_index("movie_id")
+
+counts = movies.split.value_counts()
+print("dataset:", os.path.relpath(DATA_DIR), "|", ", ".join(f"{counts[s]} movies in {s}/" for s in SPLITS))    # relative: no local paths
+assert counts.to_dict() == {"data": 75, "test": 75, "examples_bonds": 3, "examples_kinetics": 3}
 
 display(Image("figures/phage_schematic.png", width=620))
 display(Video("figures/particle_track.mp4", embed=True, width=620))
-""".strip("\n"), metadata={"tags": ["generated"]}),
-    nbf.v4.new_markdown_cell("""
+""")
+md("""
 A real particle. The right panel shows its true bonds: it slows down when it gains bonds and speeds up when it
-loses them. The true bonds exist **only in 3 example movies**; in the 150 movies we submit they have to be
-inferred.
-""".strip("\n"), metadata={"tags": ["generated"]}),
-]
+loses them. The true bonds exist **only in 3 example movies**, and the true constants in 3 others; in the 150
+movies we submit, bonds and constants have to be inferred.
+""")
 
-# ======================================================================================= Part 3
+# ======================================================================================= Part 1
 md(r"""
 ---
-# Part 3. v6 as submitted, and a real fit
+# Part 1. v6 as submitted, and a real fit
 
-## 3.1 The model
+## 1.1 The model
 
 A **hidden Markov model** fitted to each movie on its own. The hidden state is the number of bonds; the
-observation is the step of the particle between frames. Every piece answers something measured in Part 2.
+observation is the step of the particle between frames. Every piece answers something measured in notebook 1,
+`01_development_v6.ipynb`, where the model is written in code piece by piece: the numbers in brackets are the
+sections of that notebook.
 """)
 co(r"""
 import json
@@ -209,10 +211,10 @@ whether the loss is detected. `kon` always comes from the model with `c(t)`.
 
 - a random forest, trained on the 75 movies with a known condition, finds which test movies have `N = 18` and
   which do not digest LPS;
-- the split between `koff` and `kdig` is scaled with the example movies (Part 7);
+- the split between `koff` and `kdig` is scaled with the example movies (Part 5);
 - the diffusion law was chosen by looking at the three movies with known bonds (2.3.1).
 
-## 3.2 A real fit, live
+## 1.2 A real fit, live
 
 We fit `BWPU3Z`, the smallest movie with known bonds, with the code of the main solution and **the options of the
 submission**: `het=True` (own rates for each particle) and `n_d=9` (nine values of the diffusion scale). The
@@ -228,7 +230,7 @@ import hmm_v6 as M                                              # the model of t
 
 FIT_MOVIE = "BWPU3Z"
 fit_row = movies_by_id.loc[FIT_MOVIE]
-FIT_DIR = ROOT / "salidas" / "notebook_01" / f"{FIT_MOVIE}_het9"       # one folder per configuration
+FIT_DIR = ROOT / "salidas" / "evaluation" / f"{FIT_MOVIE}_het9"       # one folder per configuration
 was_stored = (FIT_DIR / "params" / f"{FIT_MOVIE}.json").exists()
 
 started = time.time()
@@ -256,7 +258,7 @@ print("checks passed: het = True, 9 diffusion scales, and kon, koff + kdig and D
 md(r"""
 The values that go into a submission are `kon_M1` and `S_M1`: the rates of the model with `c(t)`.
 
-## 3.3 The bonds of that movie, against the truth
+## 1.3 The bonds of that movie, against the truth
 
 The fit wrote the bonds at every position. Now, and only now, we read the true bonds, to score.
 """)
@@ -320,10 +322,10 @@ ax[1].legend(frameon=False, ncol=2, fontsize=9, loc="upper left")
 plt.show()
 """)
 md(r"""
-## 3.4 The physics read back from the fit
+## 1.4 The physics read back from the fit
 
 The fit found `D_anchor` and `c` **without the true bonds**. If the model is right, its law has to pass through
-the diffusion measured in Part 2 **with** the true bonds.
+the diffusion measured **with** the true bonds (notebook 1, section 2.3.1).
 """)
 co(r"""
 measured = pd.read_csv(TABLES / "diffusion_kD.csv").query("pelicula == @FIT_MOVIE")
@@ -331,7 +333,7 @@ k_axis = np.linspace(1, 6, 100)
 law = 1 / (k_axis / fit["D_anchor"] + fit["c"])
 
 fig, ax = plt.subplots(1, 2, figsize=(9.6, 3.4))
-ax[0].plot(measured.k, measured.D, "o", color=ORANGE, ms=7, label="measured with the true bonds (Part 2)")
+ax[0].plot(measured.k, measured.D, "o", color=ORANGE, ms=7, label="measured with the true bonds")
 ax[0].plot(k_axis, law, color=BLUE, label="law fitted without them: 1/D = k/D_anchor + c")
 ax[0].plot(k_axis, fit["D_anchor"] / k_axis, ":", color=GREY, label="D_anchor / k")
 ax[0].set(xlabel="bonds k", ylabel="D (µm²/s)", title=f"{FIT_MOVIE}: diffusion against bonds")
@@ -350,9 +352,9 @@ assert gap.max() < 0.06
 md(r"""
 `D_anchor` is not the diffusion with one bond: with one bond the particle moves at about 0.8 · `D_anchor`. The
 law can also be written `D(k) = D_anchor / (k + δ)` with `δ = c · D_anchor`, which is the form our second solution
-uses. Part 5 compares the two per movie.
+uses. Part 3 compares the two per movie.
 
-## 3.5 Does LPS run out in this movie?
+## 1.5 Does LPS run out in this movie?
 
 The model with `c(t)` has one more parameter, `c_fin`. BIC decides whether the data support it.
 """)
@@ -388,11 +390,11 @@ md(r"""
 does not digest. The right panel reads the stored fits of the 75 movies with a known condition: LPS runs out
 where many bonds are held at once, above all with six times the LPS (C08) or six times the phage (C02, C13).
 
-## 3.6 From the fit to the four constants
+## 1.6 From the fit to the four constants
 
 The fit gives `kon`, `D_anchor` and the sum `koff + kdig`. The sum is split with a share `f`:
 `kdig = f · (koff + kdig)` and `koff = (1 − f) · (koff + kdig)`. The share of each condition is in
-`v6_hmm/resultados/por_condicion_v6.csv`. **This split is an estimate, not a measurement** (Part 7).
+`v6_hmm/resultados/por_condicion_v6.csv`. **This split is an estimate, not a measurement** (Part 5).
 """)
 co(r"""
 shares = pd.read_csv(V6_RESULTS / "por_condicion_v6.csv").set_index("cond")
@@ -405,7 +407,7 @@ answer = pd.DataFrame({"value": {"kon (1/s)": fit["kon_M1"], "koff + kdig (1/s),
 display(answer.style.format("{:.4g}"))
 """)
 md(r"""
-## 3.7 The 150 movies
+## 1.7 The 150 movies
 
 Every movie goes through the same fit. We do not repeat it here: it takes 30 minutes on 120 cores. The answers
 are in `v6_hmm/resultados/`, with the commands in `v6_hmm/README.md`.
@@ -423,7 +425,7 @@ assert table.positions.sum() == 56_212_606
 print("checks passed: 150 movies, no empty value, 56,212,606 positions")
 """)
 md(r"""
-## What Part 3 leaves us with
+## What Part 1 leaves us with
 
 - **One fit per movie gives the bonds and the constants together**, and it never reads the true bonds.
 - **The live fit reproduces the checked values** of `kon`, `koff + kdig` and `D_anchor`, and about 59 % of the
@@ -432,10 +434,10 @@ md(r"""
 - **`koff` and `kdig` are separated afterwards**, with a share that is an estimate.
 """)
 
-# ======================================================================================= Part 4
+# ======================================================================================= Part 2
 md(r"""
 ---
-# Part 4. Every model we tried
+# Part 2. Every model we tried
 
 All of them are scored with the organisers' `score.py` on the same three real movies with known bonds.
 """)
@@ -484,7 +486,7 @@ md(r"""
 The errors come from **three movies**, and `koff` and `kdig` look better than they are because their split
 uses those same movies.
 
-## 4.1 What each route taught us
+## 2.1 What each route taught us
 
 | Model | Folder | Bonds | What we learned |
 |---|---|---|---|
@@ -503,7 +505,7 @@ uses those same movies.
 The models of `tested_models/` were not run again after the folders were reorganised; their numbers are those of
 their own notes.
 
-## 4.2 The second solution has its own ladder
+## 2.2 The second solution has its own ladder
 
 The second solution was built in its own steps, scored with the same `score.py`. Its version names are its own:
 its "v5" is **not** the v5 of the main line. The figure is drawn by the code of that solution, from its log of
@@ -529,12 +531,12 @@ model at an intermediate commit, and the split of the sum and `N` of the test mo
 last row of the table is the model's own later split, which we did not submit.
 """)
 
-# ======================================================================================= Part 5
+# ======================================================================================= Part 3
 md(r"""
 ---
-# Part 5. Why v6, and the second solution
+# Part 3. Why v6, and the second solution
 
-## 5.1 A test that uses no answers
+## 3.1 A test that uses no answers
 
 The examples cannot separate our best models. So we looked for a check that needs no answers. `kon` includes
 the LPS concentration (confirmed by the authors of the dataset), so conditions that differ in one known setting
@@ -598,7 +600,7 @@ It has its own code, also models `c(t)` and recovers the same factor of 6. The t
 both start from the `koff`/`kdig` rule of v1, and v6 was written with the other estimator already known. We
 submit it alongside.
 
-## 5.2 Two solutions, compared on all 150 movies
+## 3.2 Two solutions, compared on all 150 movies
 
 The examples are six movies. The two solutions can be compared on **all 150**, with no answers at all: if two
 programs written separately give the same numbers, those numbers do not depend on how each was written.
@@ -707,7 +709,7 @@ md(r"""
 The offset varies between movies, and both programs see the same variation. Neither explains where it comes
 from: the law is empirical.
 
-## 5.3 The three movies with known bonds, position by position
+## 3.3 The three movies with known bonds, position by position
 
 On the examples we can go further than a score for each solution: for every position we know whether each one
 is right. The table comes from `scripts/evaluation_tables.py`, which fits v6 on the examples with the options of
@@ -763,9 +765,9 @@ md(f"""
 
 """)
 md(r"""
-## 5.4 What v6 adds
+## 3.4 What v6 adds
 
-v6 is the end of a line of models in which every step was measured before taking the next one (Part 4). This is
+v6 is the end of a line of models in which every step was measured before taking the next one (Part 2). This is
 what it adds to v5, and why it is the main solution:
 
 - **`kon` at the start of the movie, as the challenge asks.** v5 fits one `kon` for the whole movie, an average
@@ -821,7 +823,7 @@ In C08, the replica that v5 placed far from the other four comes back with them 
 and in the second solution alike. In the table, the middle row is the honest one for `koff` and `kdig`: without
 the movie being scored their errors grow. `kon` and `D_anchor` do not change, because they do not use the examples.
 
-## 5.5 What the second solution adds: checks with simulated twins
+## 3.5 What the second solution adds: checks with simulated twins
 
 The second solution brings something the main line does not have: a simulator of its own model, the *digital
 twin*, with which each step was checked where the truth is known. The figures of this section are drawn by its
@@ -885,7 +887,7 @@ co(r"""
 second_viz.show(second_viz.atlas())
 """)
 md(r"""
-## What Part 5 leaves us with
+## What Part 3 leaves us with
 
 | | v6 (main) | Second solution |
 |---|---|---|
@@ -899,10 +901,10 @@ Two programs, written separately, give the same bonds in 88 % of 56 million posi
 movie and the same diffusion law. The differences between their scores on three movies are too small to rank them.
 """)
 
-# ======================================================================================= Part 6
+# ======================================================================================= Part 4
 md(r"""
 ---
-# Part 6. How good are the answers?
+# Part 4. How good are the answers?
 
 There are six possible answers, so chance is 17 %. One real track of the submitted model shows what
 56 % means.
@@ -953,7 +955,7 @@ With one bond v6 gets {K.exact[1]:.0%} of the positions exactly right; with six,
 from 6 bonds means seeing a {K.D_drop_to_next[5]:.0%} difference in a very noisy signal. When it is wrong, it is
 almost always by one bond: **{SC["within_1"]:.1%} of the positions are within ±1**.
 
-**Why not higher.** Part 5 gives three reasons to think that the limit is in the data, not in the method: twins
+**Why not higher.** Part 3 gives three reasons to think that the limit is in the data, not in the method: twins
 decoded with their true parameters score the same as the real movies; two programs written separately make the
 same errors; and single changes of a bond are mostly invisible one by one, because one step scatters by about
 100 % while neighbouring levels differ by 17 to 44 %.
@@ -969,10 +971,10 @@ About four in five changes are not seen one by one, in the real movies and in th
 predicts its own resolution.
 """)
 
-# ======================================================================================= Part 7
+# ======================================================================================= Part 5
 md(r"""
 ---
-# Part 7. What the data do not settle: `koff` versus `kdig`
+# Part 5. What the data do not settle: `koff` versus `kdig`
 
 A single track only shows their **sum**. Only digestion uses up LPS, and that leaves a trace: later in the
 movie fewer phages land.
@@ -1015,7 +1017,7 @@ md(r"""
 Detecting the movies without digestion and using a fixed share of 64 % beat the neural estimator (NPE).
 More simulations did not help the NPE: going from 14,000 to 30,000 changed only the third decimal. v6
 starts from that 64 % and adjusts it where it detects LPS running out. In the examples this adjustment does
-not beat the fixed share (Part 5.4); we keep it because it is the only part of the split that comes from the
+not beat the fixed share (Part 3.4); we keep it because it is the only part of the split that comes from the
 data.
 
 The share of each condition, by solution. v6 measures it where BIC detects the loss of LPS and pulls it halfway
@@ -1060,10 +1062,10 @@ Three things to read in this figure:
 error rises from 0.09 to 0.30 for `koff` and from 0.03 to 0.54 for `kdig`.
 """)
 
-# ======================================================================================= Part 8
+# ======================================================================================= Part 6
 md(r"""
 ---
-# Part 8. Limitations, files, takeaways
+# Part 6. Limitations, files, takeaways
 
 ## Limitations
 
@@ -1072,7 +1074,7 @@ md(r"""
   not conclusive.
 - **`koff` and `kdig` separately are an estimate.** Their sum is measured well. Their errors in the tables are
   optimistic, because the split uses the same example movies.
-- **"C04 and C12 do not digest"** rests on a single example, of C12. For C04 it is a bet (Part 7).
+- **"C04 and C12 do not digest"** rests on a single example, of C12. For C04 it is a bet (Part 5).
 - **Measuring the split from the loss of LPS did not beat the fixed 64 %** in the examples.
 - **The diffusion law is empirical.** It fits, and two programs measure the same offset per movie, but we do not
   know where the offset comes from.
@@ -1106,38 +1108,12 @@ md(r"""
 """)
 
 
-def hand_written_cells():
-    # The cells written by hand, without their own title cell.
-    if HAND_WRITTEN is not None:
-        cells = nbf.read(HAND_WRITTEN, as_version=4).cells
-        if cells and cells[0].cell_type == "markdown" and cells[0].source.lstrip().startswith("# Single-bond kinetics"):
-            cells = cells[1:]
-        return cells, HAND_WRITTEN.name
-    return [c for c in nbf.read(NOTEBOOK, as_version=4).cells if "generated" not in c.metadata.get("tags", [])], NOTEBOOK.name
-
-
 if __name__ == "__main__":
     from nbclient import NotebookClient
 
     assert os.environ.get("P1_DATOS"), "set P1_DATOS to the public/ folder of the dataset"
-    hand_written, source = hand_written_cells()
-    headings = [re.match(r"# Part (\d+)\. (.+)", line) for c in hand_written if c.cell_type == "markdown"
-                for line in c.source.splitlines()]
-    hand_parts = [m.group(2).strip() for m in headings if m]
-    assert [int(m.group(1)) for m in headings if m] == list(range(1, len(hand_parts) + 1)) and len(hand_parts) >= 2, hand_parts
-    shift = len(hand_parts) - 2
-    generated = [renumber(c, shift) for c in C]
-    if "Training" in hand_parts:
-        generated.insert(1, bridge_cell(hand_parts, source))
-    # the last hand-written cell announces its own next part: point it at the part that follows here
-    last = next(c for c in reversed(hand_written) if c.cell_type == "markdown")
-    last.source = re.sub(r"\*\*Next, Part \d+:\*\*.*\Z", f"**Next, Part {len(hand_parts) + 1}:** the model we submit, v6. It adds LPS that "
-                         "runs out and own rates for each particle. We fit it to a real movie and compare its bonds with the truth.",
-                         last.source, flags=re.S)
-
-    nb = nbf.v4.new_notebook(cells=[title_cell(hand_parts), *INTRO, *hand_written, *generated])
+    nb = nbf.v4.new_notebook(cells=C)
     nb.metadata.kernelspec = dict(display_name="Python 3", language="python", name="python3")
     NotebookClient(nb, timeout=1800, resources={"metadata": {"path": str(HERE)}}).execute()
     nbf.write(nb, NOTEBOOK)
-    print(f"written {NOTEBOOK.name}: {len(hand_written)} hand-written cells from {source} (Parts 1 to {len(hand_parts)}: "
-          f"{', '.join(hand_parts)}) and {len(generated) + 1 + len(INTRO)} generated cells (Parts {len(hand_parts) + 1} to {len(hand_parts) + len(GENERATED_PARTS)})")
+    print(f"written {NOTEBOOK.name}: {len(nb.cells)} cells, {NOTEBOOK.stat().st_size / 1e6:.1f} MB")

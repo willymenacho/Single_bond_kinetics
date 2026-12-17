@@ -15,6 +15,6 @@ pyarrow>=26          # pd.read_parquet de las trazas
 ipython>=9           # display() dentro de los notebooks
 ipykernel>=7         # para ejecutar los notebooks en Jupyter / VS Code
 
-# Solo para summary/03_interactive.ipynb (figuras con menús y controles).
+# Solo para summary/05_interactive.ipynb (figuras con menús y controles).
 plotly>=6
 ipywidgets>=8

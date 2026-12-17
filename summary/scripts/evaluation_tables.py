@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tables behind the head-to-head evaluation of the two submitted solutions (summary/01_development.ipynb).
+"""Tables behind the head-to-head evaluation of the two submitted solutions (summary/03_evaluation.ipynb).
 
     python3 summary/scripts/evaluation_tables.py agreement
     P1_DATOS=/path/to/public python3 summary/scripts/evaluation_tables.py examples \
