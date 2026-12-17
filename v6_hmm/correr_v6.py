@@ -54,6 +54,8 @@ def main():
     ap.add_argument("--solo", nargs="*", help="solo estos movie_id")
     ap.add_argument("--sin-agotamiento", action="store_true")
     ap.add_argument("--het", action="store_true", help="heterogeneidad de tasas por particula")
+    ap.add_argument("--escalas-d", type=int, default=M.N_D_HET,
+                    help="con --het: valores de la escala de D por traza (9 = ajuste unico)")
     a = ap.parse_args()
     ts = [t for c in a.conjuntos for t in tareas(c, Path(a.salida))]
     if a.solo:
@@ -62,7 +64,8 @@ def main():
     print(f"{len(ts)} peliculas, {a.procs} procesos -> {a.salida}", flush=True)
     t0, fallos = time.time(), 0
     with ProcessPoolExecutor(a.procs) as ex:
-        fut = {ex.submit(M.procesar, *t, agotamiento=not a.sin_agotamiento, het=a.het): t[0] for t in ts}
+        fut = {ex.submit(M.procesar, *t, agotamiento=not a.sin_agotamiento, het=a.het,
+                          n_d=a.escalas_d): t[0] for t in ts}
         for k, f in enumerate(as_completed(fut), 1):
             try:
                 r = f.result()

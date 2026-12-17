@@ -2,7 +2,7 @@
 """Exporta peliculas al formato del visor interactivo (visor_v6.html) con el mejor ajuste (v6).
 
   P1_DATOS=/ruta/public python3 -I v6_hmm/visor/exportar_visor.py \
-      --v6 salidas/v6 --v6het salidas/v6_het  [--peliculas 8PXAOX OJQYV0 ...] \
+      --v6 salidas/v6  [--peliculas 8PXAOX OJQYV0 ...] \
       [--max-trazas 400] [--salida v6_hmm/visor/datos] [--html v6_hmm/visor/visor_v6.html --demo 8PXAOX]
 
 Cada pelicula sale como un JSON columnar:
@@ -74,7 +74,7 @@ def exportar(movie_id, v6, v6het, max_trazas, semilla=0):
                     BIC_M1=float(ph["modelos"].get("M1", ph["modelos"]["M0"])["BIC"]),
                     D_anchor_enlaces=float(pb["D_anchor"]), c_enlaces=float(pb["c"]), off_enlaces=float(pb["off"])),
         entrega=entrega,
-        fuente="v6: enlaces del ajuste con rejilla fina de D; constantes del ajuste con heterogeneidad de tasas")
+        fuente="v6: one fit per movie (--het --escalas-d 9) gives both the bonds and the constants")
     out = dict(formato="visor-v6/1", meta=meta,
                columnas=dict(track=tr.track_id.astype(int).tolist(), frame=tr.frame.astype(int).tolist(),
                              x=np.round(tr.x_um.values, 3).tolist(), y=np.round(tr.y_um.values, 3).tolist(),
@@ -88,7 +88,7 @@ def exportar(movie_id, v6, v6het, max_trazas, semilla=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v6", type=Path, default=BASE / "salidas" / "v6")
-    ap.add_argument("--v6het", type=Path, default=BASE / "salidas" / "v6_het")
+    ap.add_argument("--v6het", type=Path, default=None, help="solo si las constantes salen de otro ajuste")
     ap.add_argument("--peliculas", nargs="*", default=["8PXAOX", "9HV39E", "OJQYV0", "SAUJ7P"])
     ap.add_argument("--max-trazas", type=int, default=400)
     ap.add_argument("--salida", type=Path, default=AQUI / "datos")
@@ -96,6 +96,7 @@ def main():
     ap.add_argument("--demo", default="8PXAOX")
     ap.add_argument("--demo-trazas", type=int, default=160)
     a = ap.parse_args()
+    a.v6het = a.v6het or a.v6
     a.salida.mkdir(parents=True, exist_ok=True)
     for m in a.peliculas:
         o = exportar(m, a.v6, a.v6het, a.max_trazas)

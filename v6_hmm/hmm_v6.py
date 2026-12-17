@@ -52,18 +52,20 @@ ESC = np.exp(LOGE)
 SIG_TASAS = 0.2
 GH_X = np.array([-np.sqrt(3.0), 0.0, np.sqrt(3.0)])
 GH_W = np.log(np.array([1 / 6, 2 / 3, 1 / 6]))
-LOGE_HET = np.linspace(-0.48, 0.48, 5)    # con heterogeneidad, rejilla de D mas gruesa (5)
+N_D_HET = 5                               # con heterogeneidad, rejilla de D mas gruesa (5) por defecto;
+                                          # con 9 (la de los enlaces) basta UN ajuste para todo
 
 
 class Rejilla:
     """Combinaciones (escala de D e, multiplicador de kon u, multiplicador de S w) por traza."""
 
-    def __init__(self, het):
+    def __init__(self, het, n_d=N_D_HET):
         if het:
-            le, lu, lw = np.meshgrid(LOGE_HET, SIG_TASAS * GH_X, SIG_TASAS * GH_X, indexing="ij")
+            loge_het = np.linspace(-0.48, 0.48, n_d)
+            le, lu, lw = np.meshgrid(loge_het, SIG_TASAS * GH_X, SIG_TASAS * GH_X, indexing="ij")
             pu, pw = np.meshgrid(GH_W, GH_W, indexing="ij")
             self.loge = le.ravel(); self.u = np.exp(lu.ravel()); self.w = np.exp(lw.ravel())
-            self.lp_tasas = np.tile((pu + pw).ravel(), len(LOGE_HET))
+            self.lp_tasas = np.tile((pu + pw).ravel(), n_d)
             self.nU = 9
         else:
             self.loge = LOGE.copy(); self.u = np.ones(len(LOGE)); self.w = np.ones(len(LOGE))
@@ -461,7 +463,7 @@ def n_param(N, agotar):
 
 
 def procesar(ruta, N, dt, n_frames, label_fraction, salida, previo=None, movie_id=None,
-             agotamiento=True, verboso=False, het=False):
+             agotamiento=True, verboso=False, het=False, n_d=N_D_HET):
     """Ajusta una pelicula: modelo M0 (sin agotamiento) y M1 (con), elige por BIC.
 
     Escribe params/<id>.json, bonds/<id>.parquet y escalas/<id>.parquet."""
@@ -476,7 +478,7 @@ def procesar(ruta, N, dt, n_frames, label_fraction, salida, previo=None, movie_i
     saltos = np.unique(d["s"])
     n_obs = int((~d["ultimo"]).sum())
     th, pi = arranque(d, N, dt, previo)
-    rej = Rejilla(het)
+    rej = Rejilla(het, n_d)
     ctx = dict(A=np.zeros(n_frames + 1), n_frames=n_frames, d=d, agotar=False, saltos=saltos, rej=rej)
 
     # M0: sin agotamiento (la v5 con termino aditivo)
@@ -509,6 +511,7 @@ def procesar(ruta, N, dt, n_frames, label_fraction, salida, previo=None, movie_i
         salida / "escalas" / f"{movie_id}.parquet", index=False)
     th1 = res.get("M1", res["M0"])["th"]
     out = dict(movie_id=movie_id, N=int(N), dt=float(dt), n_frames=int(n_frames), het=bool(het),
+               escalas_D=int(rej.nQ // rej.nU),
                label_fraction=float(label_fraction), filas=int(d["n"]), trazas=len(d["tramos"]),
                n_obs=n_obs, elegido=elegido, **th_f, pi=pi_f.tolist(),
                A_T=float(A[-1]), c_fin_M1=float(th1["c_fin"]), kon_M1=float(th1["kon"]),

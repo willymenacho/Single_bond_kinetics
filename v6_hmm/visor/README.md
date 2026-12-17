@@ -1,44 +1,34 @@
-# Visor interactivo de la v6
+# Interactive viewer of the v6 fit
 
-`visor_v6.html` es un único archivo, sin dependencias ni conexión: ábrelo con doble clic en el
-navegador. Trae incrustada una demo (8PXAOX, 160 de sus 529 trazas, con enlaces verdaderos).
+`visor_v6.html` is a single file with no dependencies: download it and open it in a browser, also offline.
+It comes with a demo, movie 8PXAOX (160 of its 529 tracks), where the true bonds are known.
 
-Muestra, con el mejor ajuste del equipo (enlaces del ajuste v6 con rejilla fina de D; constantes del
-ajuste v6 `--het`):
-
-- **Campo de visión animado**: cada partícula coloreada por su número de enlaces (v6 o verdad) o por
-  el error v6 − verdad, con estela. Reproducir/pausar, velocidad, línea de tiempo, zoom (rueda),
-  mover (arrastrar), clic para seleccionar una traza.
-- **Ajuste de la película**: kon, koff + kdig, koff, kdig, D_anchor, LPS restante al final, modelo
-  que elige BIC y acierto frente a la verdad cuando existe.
-- **Traza seleccionada**: enlaces en el tiempo (v6 frente a verdad) y la difusión aparente medida
-  frente a la que predice el ajuste con esos enlaces.
-- **Partículas por número de enlaces**, **LPS que queda c(t)** y **ley de difusión D(k)**: medida frente
-  al ajuste `1/D = k/D_anchor + c` y a la ley del enunciado `D_anchor/k`.
-
-Todas las gráficas siguen la animación (línea del tiempo actual); con un clic saltan a ese momento.
-Cada una tiene su tabla en «Ver tabla». Hay tema claro y oscuro.
-
-## Cargar datos
-
-Botón «Elegir archivos» o arrastrar y soltar:
-
-| archivo | qué hace |
+| Panel | What it shows |
 |---|---|
-| `.json` de `exportar_visor.py` | película completa con el ajuste v6 |
-| `.csv` con `track_id, frame, x_um, y_um` (opcional `bonds`, `bonds_true`, `t_s`, `movie_id`) | película nueva |
-| `.csv` con `track_id, frame, bonds` (un archivo de `bonds/` de una entrega) | lo compara con la película activa: «Verdad» pasa a mostrar la referencia anterior y «Error» la diferencia |
-| `.csv` con `movie_id, kon, koff, kdig, D_anchor` (`params_*.csv`) | añade las constantes a las películas cargadas |
+| Field of view | the particles moving, coloured by v6 bonds, true bonds or the error between them |
+| Fit of the movie | `kon`, `koff`, `kdig`, `D_anchor`, LPS left at the end and accuracy when the truth is known |
+| Selected track | bonds over time, and measured diffusion against the one the fit predicts |
+| Particles by bonds, LPS left, diffusion law | the same movie as a whole |
 
-Los archivos se leen en el navegador; no se envían a ningún sitio.
+Click a particle to select it. Click a plot to jump to that moment. Every plot has its table.
 
-## Generar más películas
+## Load your own data
+
+Use the file button, or drag and drop. Files are read in the browser and are not sent anywhere.
+
+| File | Effect |
+|---|---|
+| `.json` from `exportar_visor.py` | a movie with its v6 fit |
+| `.csv` with `track_id, frame, x_um, y_um` (optional `bonds`, `bonds_true`, `t_s`, `movie_id`) | a new movie |
+| `.csv` with `track_id, frame, bonds` | compares those bonds with the active movie |
+| `.csv` with `movie_id, kon, koff, kdig, D_anchor` | adds the constants to the loaded movies |
+
+## Export more movies
 
 ```bash
-export P1_DATOS=/ruta/public
-python3 -I v6_hmm/visor/exportar_visor.py --v6 salidas/v6 --v6het salidas/v6_het \
-    --peliculas 8PXAOX OJQYV0 I7XNRZ --max-trazas 400 \
-    --html v6_hmm/visor/visor_v6.html --demo 8PXAOX       # reescribe también el visor con la demo
+export P1_DATOS=/path/to/public
+python3 -I v6_hmm/visor/exportar_visor.py --v6 salidas/v6 --peliculas 8PXAOX OJQYV0 --max-trazas 400 \
+    --html v6_hmm/visor/visor_v6.html --demo 8PXAOX      # also rewrites the viewer with the demo
 ```
 
-Los JSON quedan en `datos/` (6–20 MB cada uno con 400 trazas; no se suben a git).
+The JSON files go to `datos/` (6 to 20 MB each) and are not tracked by git.

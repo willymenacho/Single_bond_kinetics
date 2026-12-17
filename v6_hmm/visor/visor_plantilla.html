@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Visor v6 — enlaces de fagos (reto 2.11)</title>
+<title>v6 viewer: phage bonds (challenge 2.11)</title>
 <style>
 .viz-root {
   color-scheme: light;
@@ -123,89 +123,89 @@ footer { margin-top: 16px; color: var(--text-secondary); font-size: 12px; }
 <div class="viz-root" id="root">
 <header>
   <div>
-    <h1>Visor v6 — número de enlaces de cada fago</h1>
-    <div class="sub" id="fuente">Mejor ajuste del equipo: HMM v6 (agotamiento de LPS, tasas y difusión por partícula, BIC por película)</div>
+    <h1>v6 viewer: how many bonds each phage holds</h1>
+    <div class="sub" id="fuente">Main solution: v6 hidden Markov model (LPS depletion, rates and diffusion for each particle)</div>
   </div>
   <div class="grow"></div>
-  <label class="sub" for="archivo">Cargar datos (.json del exportador, o .csv)</label>
+  <label class="sub" for="archivo">Load data (.json from the exporter, or .csv)</label>
   <input type="file" id="archivo" accept=".json,.csv" multiple>
-  <select id="dataset" aria-label="Película cargada"></select>
-  <button id="tema" aria-label="Cambiar tema claro u oscuro">Tema</button>
+  <select id="dataset" aria-label="Loaded movie"></select>
+  <button id="tema" aria-label="Switch light or dark theme">Theme</button>
 </header>
 
-<div class="row filters" role="toolbar" aria-label="Controles">
-  <label>Color de las partículas
+<div class="row filters" role="toolbar" aria-label="Controls">
+  <label>Colour particles by
     <span class="seg" id="modo">
-      <button data-m="v6" aria-pressed="true">Enlaces v6</button>
-      <button data-m="verdad">Verdad</button>
-      <button data-m="error">Error v6 − verdad</button>
+      <button data-m="v6" aria-pressed="true">v6 bonds</button>
+      <button data-m="verdad">Truth</button>
+      <button data-m="error">Error: v6 − truth</button>
     </span>
   </label>
-  <label for="estela">Estela <input type="range" id="estela" min="0" max="80" value="20"> <span id="estela-v" class="tnum">20</span> fotogramas</label>
-  <label for="velocidad">Velocidad
+  <label for="estela">Trail <input type="range" id="estela" min="0" max="80" value="20"> <span id="estela-v" class="tnum">20</span> frames</label>
+  <label for="velocidad">Speed
     <select id="velocidad">
-      <option value="5">5 fotogramas/s</option><option value="15">15 fotogramas/s</option>
-      <option value="30" selected>30 fotogramas/s</option><option value="60">60 fotogramas/s</option>
-      <option value="150">150 fotogramas/s</option><option value="400">400 fotogramas/s</option>
+      <option value="5">5 frames/s</option><option value="15">15 frames/s</option>
+      <option value="30" selected>30 frames/s</option><option value="60">60 frames/s</option>
+      <option value="150">150 frames/s</option><option value="400">400 frames/s</option>
     </select>
   </label>
-  <label><input type="checkbox" id="solo-sel"> Solo la traza seleccionada</label>
+  <label><input type="checkbox" id="solo-sel"> Selected track only</label>
 </div>
 
 <div class="grid-top">
   <section class="card" aria-labelledby="h-campo">
-    <header class="row"><h2 id="h-campo">Campo de visión</h2><span class="sub" id="campo-info"></span></header>
-    <div id="campo-wrap"><canvas id="campo" tabindex="0" aria-label="Animación de las partículas sobre la bicapa, coloreadas por número de enlaces. Clic en una partícula para seleccionarla."></canvas></div>
+    <header class="row"><h2 id="h-campo">Field of view</h2><span class="sub" id="campo-info"></span></header>
+    <div id="campo-wrap"><canvas id="campo" tabindex="0" aria-label="Animation of the particles on the bilayer, coloured by number of bonds. Click a particle to select it."></canvas></div>
     <div class="player">
-      <button id="play" aria-label="Reproducir o pausar">▶</button>
-      <button id="atras" aria-label="Fotograma anterior">◀︎</button>
-      <button id="adelante" aria-label="Fotograma siguiente">▶︎</button>
-      <input type="range" id="tiempo" min="0" max="0" value="0" aria-label="Tiempo de la película">
+      <button id="play" aria-label="Play or pause">▶</button>
+      <button id="atras" aria-label="Previous frame">◀︎</button>
+      <button id="adelante" aria-label="Next frame">▶︎</button>
+      <input type="range" id="tiempo" min="0" max="0" value="0" aria-label="Movie time">
       <span class="tnum" id="reloj">00:00</span>
     </div>
     <div class="legend" id="leyenda-campo" style="margin-top:8px"></div>
-    <div class="sub" style="margin-top:4px">Rueda: zoom · arrastrar: mover · doble clic: encuadre completo · clic: seleccionar traza · espacio: reproducir · ← →: fotograma</div>
+    <div class="sub" style="margin-top:4px">Wheel: zoom · drag: move · double click: full view · click: select a track · space: play · ← →: frame</div>
   </section>
 
   <section class="card" aria-labelledby="h-ajuste">
-    <header class="row"><h2 id="h-ajuste">Ajuste v6 de la película</h2></header>
+    <header class="row"><h2 id="h-ajuste">v6 fit of this movie</h2></header>
     <div class="sub" id="meta-linea"></div>
     <div class="tiles" id="tiles"></div>
-    <h2 style="margin-top:4px">Traza seleccionada</h2>
-    <div id="traza-info" class="msg">Haz clic en una partícula del campo.</div>
-    <svg class="chart tall" id="g-traza-k" role="img" aria-label="Enlaces de la traza seleccionada a lo largo del tiempo"></svg>
+    <h2 style="margin-top:4px">Selected track</h2>
+    <div id="traza-info" class="msg">Click a particle in the field.</div>
+    <svg class="chart tall" id="g-traza-k" role="img" aria-label="Bonds of the selected track over time"></svg>
     <div class="legend" id="leyenda-traza-k"></div>
-    <svg class="chart tall" id="g-traza-d" role="img" aria-label="Difusión aparente de la traza seleccionada frente a la que predice el ajuste"></svg>
+    <svg class="chart tall" id="g-traza-d" role="img" aria-label="Apparent diffusion of the selected track against the one the fit predicts"></svg>
     <div class="legend" id="leyenda-traza-d"></div>
-    <details><summary>Ver tabla de la traza</summary><div class="tablewrap" id="tabla-traza"></div></details>
+    <details><summary>Show the track table</summary><div class="tablewrap" id="tabla-traza"></div></details>
   </section>
 </div>
 
 <div class="grid-3">
   <section class="card" aria-labelledby="h-ocu">
-    <header class="row"><h2 id="h-ocu">Partículas en la superficie, por número de enlaces</h2></header>
+    <header class="row"><h2 id="h-ocu">Particles on the surface, by number of bonds</h2></header>
     <div class="sub" id="ocu-sub"></div>
-    <svg class="chart" id="g-ocu" role="img" aria-label="Partículas visibles por número de enlaces a lo largo de la película"></svg>
+    <svg class="chart" id="g-ocu" role="img" aria-label="Visible particles by number of bonds during the movie"></svg>
     <div class="legend" id="leyenda-ocu"></div>
-    <details><summary>Ver tabla</summary><div class="tablewrap" id="tabla-ocu"></div></details>
+    <details><summary>Show table</summary><div class="tablewrap" id="tabla-ocu"></div></details>
   </section>
   <section class="card" aria-labelledby="h-lps">
-    <header class="row"><h2 id="h-lps">LPS que queda, c(t)</h2></header>
-    <div class="sub" id="lps-sub">kon(t) = kon · c(t): la unión se frena a medida que se digiere el LPS</div>
-    <svg class="chart" id="g-lps" role="img" aria-label="Fracción de LPS restante a lo largo de la película según el ajuste"></svg>
-    <details><summary>Ver tabla</summary><div class="tablewrap" id="tabla-lps"></div></details>
+    <header class="row"><h2 id="h-lps">LPS left, c(t)</h2></header>
+    <div class="sub" id="lps-sub">kon(t) = kon · c(t): binding slows down as LPS is digested</div>
+    <svg class="chart" id="g-lps" role="img" aria-label="Fraction of LPS left during the movie, from the fit"></svg>
+    <details><summary>Show table</summary><div class="tablewrap" id="tabla-lps"></div></details>
   </section>
   <section class="card" aria-labelledby="h-ley">
-    <header class="row"><h2 id="h-ley">Ley de difusión D(k)</h2></header>
+    <header class="row"><h2 id="h-ley">Diffusion law D(k)</h2></header>
     <div class="sub" id="ley-sub"></div>
-    <svg class="chart" id="g-ley" role="img" aria-label="Difusión medida por número de enlaces frente a la ley ajustada"></svg>
+    <svg class="chart" id="g-ley" role="img" aria-label="Diffusion measured for each number of bonds against the fitted law"></svg>
     <div class="legend" id="leyenda-ley"></div>
-    <details><summary>Ver tabla</summary><div class="tablewrap" id="tabla-ley"></div></details>
+    <details><summary>Show table</summary><div class="tablewrap" id="tabla-ley"></div></details>
   </section>
 </div>
-<footer id="pie">Formatos: JSON de <code>v6_hmm/visor/exportar_visor.py</code> · CSV con <code>track_id, frame, x_um, y_um</code> (opcional <code>bonds</code>, <code>bonds_true</code>) · CSV de enlaces de una entrega (<code>track_id, frame, bonds</code>) para compararlo con la película activa · CSV de parámetros (<code>movie_id, kon, koff, kdig, D_anchor</code>). Los archivos se leen en tu navegador; no se envían a ningún sitio.</footer>
+<footer id="pie">Formats: JSON from <code>v6_hmm/visor/exportar_visor.py</code> · CSV with <code>track_id, frame, x_um, y_um</code> (optional <code>bonds</code>, <code>bonds_true</code>) · CSV with the bonds of a submission (<code>track_id, frame, bonds</code>) to compare it with the active movie · CSV of constants (<code>movie_id, kon, koff, kdig, D_anchor</code>). Files are read in your browser and are not sent anywhe</footer>
 <div id="tooltip" role="status" aria-live="polite"></div>
-<div id="drop">Suelta aquí los archivos</div>
+<div id="drop">Drop the files here</div>
 </div>
 
 <script id="demo" type="application/json">/*__DEMO__*/null</script>
@@ -293,7 +293,7 @@ function construir(meta, col, trazas) {
 }
 
 function desdeJSON(j, nombre) {
-  if (!j || !j.columnas || !j.meta) throw new Error("JSON sin 'meta' y 'columnas' (usa exportar_visor.py)");
+  if (!j || !j.columnas || !j.meta) throw new Error("JSON without 'meta' and 'columnas' (use exportar_visor.py)");
   const m = j.meta; m.nombre = m.movie_id || nombre;
   return construir(m, j.columnas, j.trazas);
 }
@@ -316,24 +316,24 @@ function cargarCSV(txt, nombre) {
   if (tiene("kon") && tiene("D_anchor") && tiene("movie_id")) {          // tabla de parametros
     cols.movie_id.forEach((m, i) => S.params[m] = { kon: +cols.kon[i], koff: +cols.koff[i], kdig: +cols.kdig[i], D_anchor: +cols.D_anchor[i] });
     S.datasets.forEach(d => { if (S.params[d.meta.movie_id]) d.meta.entrega = S.params[d.meta.movie_id]; });
-    avisar(`Parámetros cargados de ${nombre} (${cols.movie_id.length} películas).`);
+    avisar(`Constants loaded from ${nombre} (${cols.movie_id.length} movies).`);
     return null;
   }
   if (tiene("track_id") && tiene("frame") && !tiene("x_um")) {             // enlaces de una entrega
-    if (!S.ds || !tiene("bonds")) throw new Error("Para comparar enlaces, carga primero la película (con posiciones)");
+    if (!S.ds || !tiene("bonds")) throw new Error("To compare bonds, load the movie first (with positions)");
     const d = S.ds, mapa = new Map();
     for (let i = 0; i < d.n; i++) mapa.set(d.track[i] * 1e6 + d.frame[i], i);
     const tk = num(cols.track_id), fr = num(cols.frame), b = num(cols.bonds);
     let hits = 0;
     const nuevo = Int16Array.from(d.k);
     for (let i = 0; i < tk.length; i++) { const r = mapa.get(tk[i] * 1e6 + fr[i]); if (r !== undefined) { nuevo[r] = b[i]; hits++; } }
-    if (!hits) throw new Error("Ninguna fila coincide (track_id, frame) con la película activa");
+    if (!hits) throw new Error("No row matches the active movie (track_id, frame)");
     if (!d.kv) d.kv = d.k;                       // el ajuste v6 pasa a ser la referencia
     d.k = nuevo; d.meta.comparando = nombre;
-    avisar(`Enlaces de ${nombre} sobre ${d.meta.nombre}: ${hits} filas. “Verdad” muestra ahora la referencia anterior.`);
+    avisar(`Bonds of ${nombre} on ${d.meta.nombre}: ${hits} rows. “Truth” now shows the previous reference.`);
     return null;
   }
-  if (!(tiene("track_id") && tiene("frame") && tiene("x_um") && tiene("y_um"))) throw new Error("CSV sin track_id, frame, x_um, y_um");
+  if (!(tiene("track_id") && tiene("frame") && tiene("x_um") && tiene("y_um"))) throw new Error("CSV without track_id, frame, x_um, y_um");
   const col = { track: num(cols.track_id), frame: num(cols.frame), x: num(cols.x_um), y: num(cols.y_um),
                 k: tiene("bonds") ? num(cols.bonds) : null,
                 kv: tiene("bonds_true") ? num(cols.bonds_true) : (tiene("kv") ? num(cols.kv) : null) };
@@ -355,7 +355,7 @@ async function leerArchivos(files) {
       else ds = cargarCSV(txt, f.name);
       if (ds) { S.datasets.push(ds); activar(ds); }
       else activar(S.ds);
-    } catch (e) { avisar(`No se pudo leer ${f.name}: ${e.message}`); }
+    } catch (e) { avisar(`Could not read ${f.name}: ${e.message}`); }
   }
   refrescarSelector();
 }
@@ -518,7 +518,7 @@ function dibujarCampo() {
     ctx.strokeStyle = css("--text-secondary"); ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([6 * dpr, 4 * dpr]);
     ctx.strokeRect(a, b, c - a, d - b); ctx.setLineDash([]);
     ctx.fillStyle = css("--text-secondary"); ctx.font = `${11 * dpr}px system-ui, sans-serif`;
-    ctx.fillText(`campo de ${sig(cm, 3)} µm`, a + 4 * dpr, b - 5 * dpr);
+    ctx.fillText(`field of ${sig(cm, 3)} µm`, a + 4 * dpr, b - 5 * dpr);
   }
   const f = S.frame, i0 = ds.fIni[f], i1 = ds.fIni[f + 1];
   const surf = css("--surface-1");
@@ -565,7 +565,7 @@ function dibujarCampo() {
   const um = [5, 2, 1].map(m => m * mag).find(v => v <= obj) || mag;
   ctx.fillStyle = css("--text-secondary"); ctx.font = `${11 * dpr}px system-ui, sans-serif`;
   ctx.fillRect(12 * dpr, H - 14 * dpr, um * s, 2 * dpr); ctx.fillText(`${sig(um, 2)} µm`, 12 * dpr, H - 20 * dpr);
-  $("campo-info").textContent = `${visibles} partículas visibles · fotograma ${f}`;
+  $("campo-info").textContent = `${visibles} visible particles · frame ${f}`;
   $("reloj").textContent = `${fmtT(f * ds.meta.dt)} / ${fmtT(ds.meta.n_frames * ds.meta.dt)}`;
   $("tiempo").value = f;
   moverMarcas();
@@ -594,7 +594,7 @@ function grafOcupacion() {
   const O = ocupacion(ds), N = ds.meta.N, T = ds.meta.n_frames * ds.meta.dt;
   const tot = O.occ.map(o => o.reduce((a, b) => a + b, 0));
   const ymax = Math.max(1, ...tot) * 1.05;
-  const M = marco(svg, { x0: 0, x1: T, y0: 0, y1: ymax, fx: fmtT, xt: ticks(0, T, 4), ylab: "partículas visibles" });
+  const M = marco(svg, { x0: 0, x1: T, y0: 0, y1: ymax, fx: fmtT, xt: ticks(0, T, 4), ylab: "visible particles" });
   const xs = O.occ.map((_, b) => M.sx((b + 0.5) * O.dtBin));
   const acum = O.occ.map(() => 0);
   for (let j = 0; j < N; j++) {
@@ -609,27 +609,27 @@ function grafOcupacion() {
   hit.addEventListener("pointermove", (e) => {
     const b = buscar(e, svg, null, xs); cross.setAttribute("x1", xs[b]); cross.setAttribute("x2", xs[b]); cross.setAttribute("opacity", 1);
     const filas = [{ v: tot[b].toFixed(1), n: "total", c: null }];
-    for (let j = N - 1; j >= 0; j--) if (N <= 6 || O.occ[b][j] >= 0.05) filas.push({ v: O.occ[b][j].toFixed(1), n: `${j + 1} enlace${j ? "s" : ""}`, c: colorK(j + 1, N) });
+    for (let j = N - 1; j >= 0; j--) if (N <= 6 || O.occ[b][j] >= 0.05) filas.push({ v: O.occ[b][j].toFixed(1), n: `${j + 1} bond${j ? "s" : ""}`, c: colorK(j + 1, N) });
     tooltip(e, `${fmtT(b * O.dtBin)}–${fmtT((b + 1) * O.dtBin)}`, filas);
   });
   hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); ocultarTT(); });
   hit.addEventListener("click", (e) => { const b = buscar(e, svg, null, xs); irA(Math.round((b + 0.5) * O.dtBin / ds.meta.dt)); });
-  const fuente = (S.modo === "verdad" && ds.kv) ? "enlaces verdaderos" : "enlaces v6";
-  $("ocu-sub").textContent = `Media por fotograma, ${fuente}; ${ds.trazas.length} trazas cargadas${ds.meta.trazas_total && ds.meta.trazas_total > ds.trazas.length ? ` de ${ds.meta.trazas_total}` : ""}. Clic: ir a ese momento.`;
+  const fuente = (S.modo === "verdad" && ds.kv) ? "true bonds" : "v6 bonds";
+  $("ocu-sub").textContent = `Mean per frame, ${fuente}; ${ds.trazas.length} tracks loaded${ds.meta.trazas_total && ds.meta.trazas_total > ds.trazas.length ? ` out of ${ds.meta.trazas_total}` : ""}. Click: go to that moment.`;
   leyenda($("leyenda-ocu"), N <= 6
-    ? Array.from({ length: N }, (_, j) => ({ t: `${j + 1}`, c: colorK(j + 1, N) })).concat([{ t: "enlaces", c: "transparent" }])
-    : [{ tipo: "ramp", a: "1 enlace", b: `${N} enlaces`, c: [colorK(1, N), colorK(N / 2, N), colorK(N, N)] }]);
-  tabla($("tabla-ocu"), ["desde", "total", ...Array.from({ length: N }, (_, j) => `k=${j + 1}`)],
+    ? Array.from({ length: N }, (_, j) => ({ t: `${j + 1}`, c: colorK(j + 1, N) })).concat([{ t: "bonds", c: "transparent" }])
+    : [{ tipo: "ramp", a: "1 bond", b: `${N} bonds`, c: [colorK(1, N), colorK(N / 2, N), colorK(N, N)] }]);
+  tabla($("tabla-ocu"), ["from", "total", ...Array.from({ length: N }, (_, j) => `k=${j + 1}`)],
     O.occ.map((o, b) => [fmtT(b * O.dtBin), tot[b].toFixed(1), ...Array.from(o, v => v.toFixed(1))]));
 }
 
 function grafLPS() {
   const ds = S.ds, svg = $("g-lps"); limpiarMarcas(svg);
   const C = curvaC(ds), a = ds.meta.ajuste, T = ds.meta.n_frames * ds.meta.dt;
-  if (!C) { svg.textContent = ""; texto(svg, 10, 30, "Sin ajuste v6: carga un JSON del exportador."); $("tabla-lps").textContent = ""; return; }
-  const M = marco(svg, { x0: 0, x1: T, y0: 0, y1: 1.05, yt: [0, 0.25, 0.5, 0.75, 1], fx: fmtT, xt: ticks(0, T, 4), fy: (v) => `${Math.round(v * 100)} %`, ylab: "LPS restante", r: 56 });
+  if (!C) { svg.textContent = ""; texto(svg, 10, 30, "No v6 fit: load a JSON from the exporter."); $("tabla-lps").textContent = ""; return; }
+  const M = marco(svg, { x0: 0, x1: T, y0: 0, y1: 1.05, yt: [0, 0.25, 0.5, 0.75, 1], fx: fmtT, xt: ticks(0, T, 4), fy: (v) => `${Math.round(v * 100)} %`, ylab: "LPS left", r: 56 });
   el("line", { x1: M.m.l, x2: M.m.l + M.w, y1: M.sy(1), y2: M.sy(1), stroke: css("--text-secondary"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }, M.g);
-  texto(M.g, M.m.l + M.w + 4, M.sy(1) + 4, "inicio");
+  texto(M.g, M.m.l + M.w + 4, M.sy(1) + 4, "start");
   let d = ""; C.forEach((p, i) => d += (i ? "L" : "M") + M.sx(p.t).toFixed(1) + "," + M.sy(p.c).toFixed(1));
   el("path", { d: d + `L${M.sx(T)},${M.sy(0)}L${M.sx(0)},${M.sy(0)}Z`, fill: css("--series-1"), opacity: 0.1 }, M.g);
   el("path", { d, fill: "none", stroke: css("--series-1"), "stroke-width": 2, "stroke-linejoin": "round" }, M.g);
@@ -642,13 +642,13 @@ function grafLPS() {
   const hit = el("rect", { x: M.m.l, y: M.m.t, width: M.w, height: M.h, fill: "transparent" }, svg);
   hit.addEventListener("pointermove", (e) => {
     const i = buscar(e, svg, null, xs); cross.setAttribute("x1", xs[i]); cross.setAttribute("x2", xs[i]); cross.setAttribute("opacity", 1);
-    tooltip(e, fmtT(C[i].t), [{ v: `${(C[i].c * 100).toFixed(1)} %`, n: "LPS restante", c: css("--series-1") },
+    tooltip(e, fmtT(C[i].t), [{ v: `${(C[i].c * 100).toFixed(1)} %`, n: "LPS left", c: css("--series-1") },
                                { v: sig(a.kon * C[i].c, 3), n: "kon(t), 1/s", c: null }]);
   });
   hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); ocultarTT(); });
   hit.addEventListener("click", (e) => irA(Math.round(C[buscar(e, svg, null, xs)].t / ds.meta.dt)));
-  $("lps-sub").textContent = `kon(t) = kon · c(t). BIC eligió ${a.elegido === "M1" ? "el modelo con agotamiento" : "el modelo sin agotamiento"} (ΔBIC = ${(a.BIC_M0 - a.BIC_M1).toFixed(1)}); c al final = ${Math.round(a.c_fin * 100)} %.`;
-  tabla($("tabla-lps"), ["t", "LPS restante", "kon(t)"], C.filter((_, i) => i % 10 === 0).map(p => [fmtT(p.t), (p.c * 100).toFixed(1) + " %", sig(a.kon * p.c, 3)]));
+  $("lps-sub").textContent = `kon(t) = kon · c(t). BIC chose ${a.elegido === "M1" ? "the model with depletion" : "the model without depletion"} (ΔBIC = ${(a.BIC_M0 - a.BIC_M1).toFixed(1)}); c at the end = ${Math.round(a.c_fin * 100)} %.`;
+  tabla($("tabla-lps"), ["t", "LPS left", "kon(t)"], C.filter((_, i) => i % 10 === 0).map(p => [fmtT(p.t), (p.c * 100).toFixed(1) + " %", sig(a.kon * p.c, 3)]));
 }
 
 function grafLey() {
@@ -657,7 +657,7 @@ function grafLey() {
   const vals = F.flatMap(f => [f.med, f.ajuste, f.enunciado]).filter(v => v !== null && isFinite(v));
   const ymax = Math.max(0.05, ...vals) * 1.1;
   const M = marco(svg, { x0: 0.5, x1: N + 0.5, y0: 0, y1: ymax, xt: N <= 6 ? F.map(f => f.k) : ticks(1, N, 6), ylab: "D, µm²/s", b: 30 });
-  texto(M.g, M.m.l + M.w, M.m.t + M.h + 28, "número de enlaces k", { "text-anchor": "end" });
+  texto(M.g, M.m.l + M.w, M.m.t + M.h + 28, "number of bonds k", { "text-anchor": "end" });
   const linea = (key, at) => { const p = F.filter(f => f[key] !== null); if (!p.length) return; let d = ""; p.forEach((f, i) => d += (i ? "L" : "M") + M.sx(f.k) + "," + M.sy(f[key])); el("path", { d, fill: "none", "stroke-linejoin": "round", "stroke-linecap": "round", ...at }, M.g); };
   linea("enunciado", { stroke: css("--text-secondary"), "stroke-width": 1.5, "stroke-dasharray": "6 4" });
   linea("ajuste", { stroke: css("--series-1"), "stroke-width": 2 });
@@ -665,11 +665,11 @@ function grafLey() {
   const xs = F.map(f => M.sx(f.k));
   const hit = el("rect", { x: M.m.l, y: M.m.t, width: M.w, height: M.h, fill: "transparent" }, svg);
   hit.addEventListener("pointermove", (e) => { const i = buscar(e, svg, null, xs), f = F[i];
-    tooltip(e, `k = ${f.k} enlaces · ${f.n} pasos`, [{ v: sig(f.med, 3), n: "medida", c: css("--series-2") }, { v: sig(f.ajuste, 3), n: "ajuste v6", c: css("--series-1") }, { v: sig(f.enunciado, 3), n: "D_anchor / k", c: css("--text-secondary") }]); });
+    tooltip(e, `k = ${f.k} bonds · ${f.n} steps`, [{ v: sig(f.med, 3), n: "measured", c: css("--series-2") }, { v: sig(f.ajuste, 3), n: "v6 fit", c: css("--series-1") }, { v: sig(f.enunciado, 3), n: "D_anchor / k", c: css("--text-secondary") }]); });
   hit.addEventListener("pointerleave", ocultarTT);
-  $("ley-sub").textContent = `Pasos de 1 fotograma sin cambio de k (${L.usaV ? "enlaces verdaderos" : "enlaces v6"}), menos el término de ruido. Ajuste v6: 1/D = k/D_anchor + c.`;
-  leyenda($("leyenda-ley"), [{ tipo: "dot", t: `medida (${L.usaV ? "verdad" : "v6"})`, c: css("--series-2") }, { tipo: "ln", t: "ajuste v6", c: css("--series-1") }, { tipo: "dash", t: "ley del enunciado, D_anchor/k", c: css("--text-secondary") }]);
-  tabla($("tabla-ley"), ["k", "pasos", "medida", "ajuste v6", "D_anchor/k"], F.map(f => [f.k, f.n, sig(f.med, 3), sig(f.ajuste, 3), sig(f.enunciado, 3)]));
+  $("ley-sub").textContent = `One-frame steps with no change of k (${L.usaV ? "true bonds" : "v6 bonds"}), minus the noise term. v6 fit: 1/D = k/D_anchor + c.`;
+  leyenda($("leyenda-ley"), [{ tipo: "dot", t: `measured (${L.usaV ? "truth" : "v6"})`, c: css("--series-2") }, { tipo: "ln", t: "v6 fit", c: css("--series-1") }, { tipo: "dash", t: "law in the statement, D_anchor/k", c: css("--text-secondary") }]);
+  tabla($("tabla-ley"), ["k", "steps", "measured", "v6 fit", "D_anchor/k"], F.map(f => [f.k, f.n, sig(f.med, 3), sig(f.ajuste, 3), sig(f.enunciado, 3)]));
 }
 
 function grafTraza() {
@@ -682,13 +682,13 @@ function grafTraza() {
   let ex = 0; if (ds.kv) for (let i = 0; i < kk.length; i++) if (kk[i] === kv[i]) ex++;
   const info = $("traza-info"); info.className = "kv"; info.textContent = "";
   const par = (k, v) => { const a_ = document.createElement("dt"); a_.textContent = k; const b = document.createElement("dd"); b.textContent = v; info.appendChild(a_); info.appendChild(b); };
-  par("traza", `${t.id} · ${kk.length} posiciones · ${fmtT(t0)}–${fmtT(t1)} (${sig(t1 - t0, 3)} s)`);
-  par("escala de D de la partícula", `${sig(t.esc, 3)} × la de la película`);
-  par("enlaces v6", `máx. ${Math.max(...kk)} · medio ${sig(kk.reduce((u, v) => u + v, 0) / kk.length, 3)}`);
-  if (ds.kv) par(ds.meta.comparando ? "coincide con la referencia" : "acierto frente a la verdad", `${(100 * ex / kk.length).toFixed(1)} %`);
+  par("track", `${t.id} · ${kk.length} positions · ${fmtT(t0)}–${fmtT(t1)} (${sig(t1 - t0, 3)} s)`);
+  par("diffusion scale of the particle", `${sig(t.esc, 3)} × that of the movie`);
+  par("v6 bonds", `max. ${Math.max(...kk)} · mean ${sig(kk.reduce((u, v) => u + v, 0) / kk.length, 3)}`);
+  if (ds.kv) par(ds.meta.comparando ? "matches the reference" : "matches the truth", `${(100 * ex / kk.length).toFixed(1)} %`);
   // k(t)
   const kmax = Math.max(...kk, ...(kv.length ? kv : [1]));
-  const M = marco(sk, { x0: t0, x1: t1, y0: 0, y1: Math.max(kmax, 2) + 0.5, yt: ticks(0, Math.max(kmax, 2), Math.min(kmax, 6)).filter(v => Number.isInteger(v)), fx: fmtT, xt: ticks(t0, t1, 4), ylab: "enlaces" });
+  const M = marco(sk, { x0: t0, x1: t1, y0: 0, y1: Math.max(kmax, 2) + 0.5, yt: ticks(0, Math.max(kmax, 2), Math.min(kmax, 6)).filter(v => Number.isInteger(v)), fx: fmtT, xt: ticks(t0, t1, 4), ylab: "bonds" });
   const escal = (vals) => { let d = ""; vals.forEach((v, i) => { const x = M.sx(tt[i]), x2 = M.sx(i + 1 < tt.length ? tt[i + 1] : t1); d += (i ? "L" : "M") + x.toFixed(1) + "," + M.sy(v).toFixed(1) + "L" + x2.toFixed(1) + "," + M.sy(v).toFixed(1); }); return d; };
   if (kv.length) el("path", { d: escal(kv), fill: "none", stroke: css("--series-2"), "stroke-width": 2, "stroke-linejoin": "round" }, M.g);
   el("path", { d: escal(kk), fill: "none", stroke: css("--series-1"), "stroke-width": 2, "stroke-linejoin": "round" }, M.g);
@@ -704,7 +704,7 @@ function grafTraza() {
   }
   if (r2.length) {
     const ym = Math.max(0.05, ...dap, ...dfit.filter(v => v !== null)) * 1.08;
-    const M2 = marco(sd, { x0: t0, x1: t1, y0: 0, y1: ym, fx: fmtT, xt: ticks(t0, t1, 4), ylab: "D, µm²/s (ventana de 15 pasos)" });
+    const M2 = marco(sd, { x0: t0, x1: t1, y0: 0, y1: ym, fx: fmtT, xt: ticks(t0, t1, 4), ylab: "D, µm²/s (15-step window)" });
     const ln = (vals, col) => { let d = ""; vals.forEach((v, i) => { if (v === null) return; d += (d ? "L" : "M") + M2.sx(tt[i]).toFixed(1) + "," + M2.sy(v).toFixed(1); }); el("path", { d, fill: "none", stroke: col, "stroke-width": 2, "stroke-linejoin": "round" }, M2.g); };
     ln(dap, css("--series-2")); if (a) ln(dfit, css("--series-1"));
     marcaTiempo(sd, 0, (x) => M2.sx(x), M2.m.t, M2.m.t + M2.h);
@@ -712,7 +712,7 @@ function grafTraza() {
     const cr2 = el("line", { y1: M2.m.t, y2: M2.m.t + M2.h, stroke: css("--text-secondary"), opacity: 0 }, sd);
     const h2 = el("rect", { x: M2.m.l, y: M2.m.t, width: M2.w, height: M2.h, fill: "transparent" }, sd);
     h2.addEventListener("pointermove", (e) => { const i = buscar(e, sd, null, xs2); cr2.setAttribute("x1", xs2[i]); cr2.setAttribute("x2", xs2[i]); cr2.setAttribute("opacity", 1);
-      tooltip(e, fmtT(tt[i]), [{ v: sig(dap[i], 3), n: "medida", c: css("--series-2") }, { v: sig(dfit[i], 3), n: `ajuste v6 con k = ${kk[i]}`, c: css("--series-1") }]); });
+      tooltip(e, fmtT(tt[i]), [{ v: sig(dap[i], 3), n: "measured", c: css("--series-2") }, { v: sig(dfit[i], 3), n: `v6 fit with k = ${kk[i]}`, c: css("--series-1") }]); });
     h2.addEventListener("pointerleave", () => { cr2.setAttribute("opacity", 0); ocultarTT(); });
     h2.addEventListener("click", (e) => irA(Math.round(tt[buscar(e, sd, null, xs2)] / dt)));
   } else sd.textContent = "";
@@ -720,15 +720,15 @@ function grafTraza() {
   const cr = el("line", { y1: M.m.t, y2: M.m.t + M.h, stroke: css("--text-secondary"), opacity: 0 }, sk);
   const h = el("rect", { x: M.m.l, y: M.m.t, width: M.w, height: M.h, fill: "transparent" }, sk);
   h.addEventListener("pointermove", (e) => { const i = buscar(e, sk, null, xs); cr.setAttribute("x1", xs[i]); cr.setAttribute("x2", xs[i]); cr.setAttribute("opacity", 1);
-    const f = [{ v: String(kk[i]), n: ds.meta.comparando ? "archivo comparado" : "v6", c: css("--series-1") }];
-    if (kv.length) f.push({ v: String(kv[i]), n: ds.meta.comparando ? "referencia" : "verdad", c: css("--series-2") });
-    tooltip(e, `${fmtT(tt[i])} · fotograma ${Math.round(tt[i] / dt)}`, f); });
+    const f = [{ v: String(kk[i]), n: ds.meta.comparando ? "compared file" : "v6", c: css("--series-1") }];
+    if (kv.length) f.push({ v: String(kv[i]), n: ds.meta.comparando ? "reference" : "truth", c: css("--series-2") });
+    tooltip(e, `${fmtT(tt[i])} · frame ${Math.round(tt[i] / dt)}`, f); });
   h.addEventListener("pointerleave", () => { cr.setAttribute("opacity", 0); ocultarTT(); });
   h.addEventListener("click", (e) => irA(Math.round(tt[buscar(e, sk, null, xs)] / dt)));
-  const nV = ds.meta.comparando ? "archivo comparado" : "enlaces v6", nR = ds.meta.comparando ? "referencia (v6)" : "enlaces verdaderos";
+  const nV = ds.meta.comparando ? "compared file" : "v6 bonds", nR = ds.meta.comparando ? "reference (v6)" : "true bonds";
   leyenda($("leyenda-traza-k"), kv.length ? [{ tipo: "ln", t: nV, c: css("--series-1") }, { tipo: "ln", t: nR, c: css("--series-2") }] : [{ tipo: "ln", t: nV, c: css("--series-1") }]);
-  leyenda($("leyenda-traza-d"), a ? [{ tipo: "ln", t: "D aparente medida", c: css("--series-2") }, { tipo: "ln", t: "D que predice el ajuste con los enlaces v6", c: css("--series-1") }] : [{ tipo: "ln", t: "D aparente medida", c: css("--series-2") }]);
-  tabla($("tabla-traza"), ["fotograma", "t", "x µm", "y µm", "k v6", ...(kv.length ? ["k ref."] : [])],
+  leyenda($("leyenda-traza-d"), a ? [{ tipo: "ln", t: "measured apparent D", c: css("--series-2") }, { tipo: "ln", t: "D the fit predicts from the v6 bonds", c: css("--series-1") }] : [{ tipo: "ln", t: "measured apparent D", c: css("--series-2") }]);
+  tabla($("tabla-traza"), ["frame", "t", "x µm", "y µm", "k v6", ...(kv.length ? ["k ref."] : [])],
     tt.map((v, i) => [Math.round(v / dt), fmtT(v), ds.x[t.a + i].toFixed(3), ds.y[t.a + i].toFixed(3), kk[i], ...(kv.length ? [kv[i]] : [])]));
 }
 
@@ -737,34 +737,34 @@ function tiles() {
   const add = (lab, val, det) => { const d = document.createElement("div"); d.className = "tile";
     [["lab", lab], ["val", val], ["det", det]].forEach(([k, v]) => { if (v === undefined) return; const s = document.createElement("div"); s.className = k; s.textContent = v; d.appendChild(s); }); c.appendChild(d); };
   if (a) {
-    add("kon (1/s)", sig(e ? e.kon : a.kon, 3), `sin agotamiento: ${sig(a.kon_sin_agotamiento, 3)}`);
-    add("koff + kdig (1/s)", sig(a.koff_kdig, 3), "por enlace");
+    add("kon (1/s)", sig(e ? e.kon : a.kon, 3), `without depletion: ${sig(a.kon_sin_agotamiento, 3)}`);
+    add("koff + kdig (1/s)", sig(a.koff_kdig, 3), "per bond");
   }
-  if (!a && e) add("kon (1/s)", sig(e.kon, 3), "entrega");
-  if (e) { add("koff (1/s)", sig(e.koff, 3), "entrega"); add("kdig (1/s)", sig(e.kdig, 3), e.kdig === 0 ? "sin digestión" : (a ? "reparto por agotamiento" : "entrega")); }
+  if (!a && e) add("kon (1/s)", sig(e.kon, 3), "submission");
+  if (e) { add("koff (1/s)", sig(e.koff, 3), "submission"); add("kdig (1/s)", sig(e.kdig, 3), e.kdig === 0 ? "no digestion" : (a ? "estimated split" : "submission")); }
   if (a || e) add("D_anchor (µm²/s)", sig(e ? e.D_anchor : a.D_anchor, 3), a ? `c = ${sig(a.c, 3)} s/µm²` : undefined);
-  if (a) add("LPS al final", `${Math.round(a.c_fin * 100)} %`, a.elegido === "M1" ? "BIC: con agotamiento" : "BIC: sin agotamiento");
+  if (a) add("LPS at the end", `${Math.round(a.c_fin * 100)} %`, a.elegido === "M1" ? "BIC: with depletion" : "BIC: without depletion");
   if (ds.kv) {
     let ex = 0, u1 = 0; for (let i = 0; i < ds.n; i++) { const d = Math.abs(ds.k[i] - ds.kv[i]); if (!d) ex++; if (d <= 1) u1++; }
-    add(m.comparando ? "Coincide con v6" : "Acierto exacto", `${(100 * ex / ds.n).toFixed(1)} %`, `±1: ${(100 * u1 / ds.n).toFixed(1)} %`);
+    add(m.comparando ? "Matches v6" : "Exactly right", `${(100 * ex / ds.n).toFixed(1)} %`, `±1: ${(100 * u1 / ds.n).toFixed(1)} %`);
   }
-  if (!a && !e) add("Constantes", "—", "carga un JSON del exportador o un CSV de parámetros");
+  if (!a && !e) add("Constants", "—", "load a JSON from the exporter or a CSV of constants");
   $("meta-linea").textContent = [m.movie_id, m.condicion, m.conjunto, `N = ${m.N}`, `dt = ${m.dt} s`,
-    `${ds.trazas.length}${m.trazas_total && m.trazas_total > ds.trazas.length ? "/" + m.trazas_total : ""} trazas`,
-    `${ds.n.toLocaleString("es")} posiciones`, m.label_fraction ? `fracción marcada ${m.label_fraction}` : null].filter(Boolean).join(" · ");
+    `${ds.trazas.length}${m.trazas_total && m.trazas_total > ds.trazas.length ? "/" + m.trazas_total : ""} tracks`,
+    `${ds.n.toLocaleString("en")} positions`, m.label_fraction ? `labelled fraction ${m.label_fraction}` : null].filter(Boolean).join(" · ");
 }
 
 function leyendaCampo() {
   const ds = S.ds, N = ds.meta.N;
   if (S.modo === "error" && ds.kv) {
-    leyenda($("leyenda-campo"), [{ t: "subestima ≤ −3", c: colorErr(-3) }, { t: "−2", c: colorErr(-2) }, { t: "−1", c: colorErr(-1) }, { t: "exacto", c: colorErr(0) }, { t: "+1", c: colorErr(1) }, { t: "+2", c: colorErr(2) }, { t: "sobreestima ≥ +3", c: colorErr(3) }].map(x => ({ ...x, tipo: "dot" })));
+    leyenda($("leyenda-campo"), [{ t: "underestimates ≤ −3", c: colorErr(-3) }, { t: "−2", c: colorErr(-2) }, { t: "−1", c: colorErr(-1) }, { t: "exact", c: colorErr(0) }, { t: "+1", c: colorErr(1) }, { t: "+2", c: colorErr(2) }, { t: "overestimates ≥ +3", c: colorErr(3) }].map(x => ({ ...x, tipo: "dot" })));
   } else if (N <= 6) {
-    leyenda($("leyenda-campo"), Array.from({ length: N }, (_, j) => ({ tipo: "dot", t: `${j + 1}`, c: colorK(j + 1, N) })).concat([{ t: S.modo === "verdad" && ds.kv ? "enlaces verdaderos" : "enlaces v6", c: "transparent" }]));
+    leyenda($("leyenda-campo"), Array.from({ length: N }, (_, j) => ({ tipo: "dot", t: `${j + 1}`, c: colorK(j + 1, N) })).concat([{ t: S.modo === "verdad" && ds.kv ? "true bonds" : "v6 bonds", c: "transparent" }]));
   } else {
-    leyenda($("leyenda-campo"), [{ tipo: "ramp", a: "1 enlace", b: `${N} enlaces`, c: [colorK(1, N), colorK(N / 2, N), colorK(N, N)] }]);
+    leyenda($("leyenda-campo"), [{ tipo: "ramp", a: "1 bond", b: `${N} bonds`, c: [colorK(1, N), colorK(N / 2, N), colorK(N, N)] }]);
   }
   const sinV = !ds.kv;
-  document.querySelectorAll("#modo button").forEach(b => { b.disabled = sinV && b.dataset.m !== "v6"; b.title = b.disabled ? "Esta película no trae enlaces de referencia" : ""; });
+  document.querySelectorAll("#modo button").forEach(b => { b.disabled = sinV && b.dataset.m !== "v6"; b.title = b.disabled ? "This movie has no reference bonds" : ""; });
 }
 
 function todo() { document.body.style.background = css("--page"); if (!S.ds) return; tiles(); leyendaCampo(); grafOcupacion(); grafLPS(); grafLey(); grafTraza(); dibujarCampo(); }
@@ -841,9 +841,9 @@ cv.addEventListener("pointermove", (e) => {
   const ds = S.ds; let best = -1, bd = (12 * dpr) ** 2;
   for (let q = ds.fIni[S.frame]; q < ds.fIni[S.frame + 1]; q++) { const i = ds.fFilas[q]; const [x, y] = aPx(ds.x[i], ds.y[i]); const d = (x - px) ** 2 + (y - py) ** 2; if (d < bd) { bd = d; best = i; } }
   if (best < 0) { ocultarTT(); return; }
-  const f = [{ v: String(ds.k[best]), n: "enlaces v6", c: colorK(ds.k[best], ds.meta.N) }];
-  if (ds.kv) f.push({ v: String(ds.kv[best]), n: ds.meta.comparando ? "referencia" : "verdad", c: colorK(ds.kv[best], ds.meta.N) });
-  tooltip(e, `traza ${ds.track[best]} · escala de D ${sig(ds.trazas[ds.tOf[best]].esc, 3)}`, f);
+  const f = [{ v: String(ds.k[best]), n: "v6 bonds", c: colorK(ds.k[best], ds.meta.N) }];
+  if (ds.kv) f.push({ v: String(ds.kv[best]), n: ds.meta.comparando ? "reference" : "truth", c: colorK(ds.kv[best], ds.meta.N) });
+  tooltip(e, `track ${ds.track[best]} · diffusion scale ${sig(ds.trazas[ds.tOf[best]].esc, 3)}`, f);
 });
 cv.addEventListener("pointerleave", ocultarTT);
 ["dragenter", "dragover"].forEach(t => document.addEventListener(t, (e) => { e.preventDefault(); $("drop").style.display = "flex"; }));
@@ -856,8 +856,8 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", todo);
 try {
   const demo = JSON.parse($("demo").textContent);
   if (demo) { const ds = desdeJSON(demo, "demo"); ds.meta.nombre += " (demo)"; S.datasets.push(ds); activar(ds); }
-  else avisar("Carga un archivo .json del exportador o un .csv para empezar.");
-} catch (e) { avisar("Demo no disponible: " + e.message); }
+  else avisar("Load a .json file from the exporter or a .csv to start.");
+} catch (e) { avisar("Demo not available: " + e.message); }
 </script>
 </body>
 </html>
