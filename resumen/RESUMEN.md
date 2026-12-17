@@ -141,9 +141,12 @@ known bond counts — and that assuming it costs accuracy.
 `c(t)` is not modelled. We attributed the `kon` calibration to LPS depletion; that attribution is
 not established, and part of it may be the emission error above or per-particle heterogeneity in
 the rates. The calibration factors come from three example movies. `kdig = 0` for conditions C04
-and C12 rests on a single example. One open question with the organisers: whether the scored `kon` includes the LPS
-concentration — the statement defines `c` relative to each movie's start, which suggests it
-does, and our estimates scale with LPS as 5.07× and 0.18× against the expected 6× and 0.167×.
+and C12 rests on a single example.
+
+**The `kon` we report is the effective binding frequency at the start of each movie**,
+r_on = k_on · [LPS], so it includes the LPS concentration of its condition and is not divided by
+`rel_lps_conc`. The authors of the dataset confirmed this reading, and our estimates scale with LPS
+as 5.07× and 0.18× against the expected 6× and 0.167×.
 
 ## Deliverable
 
