@@ -1,0 +1,9 @@
+# Herramientas de desarrollo: no hacen falta para ejecutar los notebooks.
+# Incluye -r requirements.txt, así que basta con instalar este archivo.
+-r requirements.txt
+
+scikit-learn         # solo para volver a entrenar el clasificador de condición (v1_hmm/clasificar.py, v6_hmm/clasificar_v6.py)
+nbclient             # summary/scripts/build_notebook.py: ejecutar los notebooks
+nbformat             # idem: leer y escribir notebooks
+pytest               # pruebas
+ruff                 # formateo y lint (la configuración vive en el pyproject del proyecto padre)
