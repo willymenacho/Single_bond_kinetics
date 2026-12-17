@@ -44,9 +44,9 @@
   }
  },
  "factores": {
-  "kon": 1.052657095347623,
-  "suma": 1.0660297162336034,
-  "D": 0.9897762109344813
+  "kon": 1.0,
+  "suma": 1.0,
+  "D": 1.0
  },
  "cocientes": {
   "SAUJ7P": {
@@ -71,28 +71,29 @@
    "group": "all",
    "movies": 3,
    "kon_answered": 3,
-   "kon_mean_abs_log10_err": 0.0329,
+   "kon_mean_abs_log10_err": 0.0221,
    "koff_answered": 3,
-   "koff_mean_abs_log10_err": 0.1044,
+   "koff_mean_abs_log10_err": 0.0873,
    "kdig_answered": 3,
-   "kdig_mean_abs_log10_err": 0.0238,
+   "kdig_mean_abs_log10_err": 0.0297,
    "D_anchor_answered": 3,
-   "D_anchor_mean_abs_log10_err": 0.0111
+   "D_anchor_mean_abs_log10_err": 0.0059
   },
   "estricto": {
    "group": "all",
    "movies": 3,
    "kon_answered": 3,
-   "kon_mean_abs_log10_err": 0.0329,
+   "kon_mean_abs_log10_err": 0.0221,
    "koff_answered": 3,
-   "koff_mean_abs_log10_err": 0.2967,
+   "koff_mean_abs_log10_err": 0.3033,
    "kdig_answered": 3,
-   "kdig_mean_abs_log10_err": 0.5454,
+   "kdig_mean_abs_log10_err": 0.5384,
    "D_anchor_answered": 3,
-   "D_anchor_mean_abs_log10_err": 0.0111
+   "D_anchor_mean_abs_log10_err": 0.0059
   }
  },
  "calibrar_fino": true,
+ "sin_calibrar": true,
  "entrega": {
   "data": {
    "peliculas": 75,

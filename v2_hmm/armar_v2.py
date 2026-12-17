@@ -33,6 +33,8 @@ def main():
     ap.add_argument("--entrega", type=Path, default=BASE / "submission_v2")
     ap.add_argument("--solo-evaluar", action="store_true")
     ap.add_argument("--calibrar-fino", action="store_true")
+    ap.add_argument("--sin-calibrar", action="store_true",
+                    help="no aplicar los factores verdad/estimado (ponerlos a 1)")
     a = ap.parse_args()
 
     tmp = a.v2 / "_eval_bonds"
@@ -43,13 +45,16 @@ def main():
     cal = V0.calibrar(a.v2)
     ver = pd.read_csv(DATOS / "examples_kinetics" / "kinetics.csv").set_index("movie_id")
     frac, _ = V1.fraccion_kdig(ver)
-    sp = V1.evaluar_params(a.v2, pd.read_csv(a.v1 / "clasificacion_ejemplos.csv"))
+    sp = V1.evaluar_params(a.v2, pd.read_csv(a.v1 / "clasificacion_ejemplos.csv"),
+                           sin_calibrar=a.sin_calibrar)
+    if a.sin_calibrar:
+        cal = dict(cal, factores={k: 1.0 for k in cal["factores"]})
     print("factores verdad/estimado:", {k: round(v, 3) for k, v in cal["factores"].items()})
     for k, v in sp.items():
         print(f"params v2 {k}:", {x[:-19]: y for x, y in v.items() if x.endswith("log10_err")})
     res = dict(bonds={k: {x: y for x, y in r.items() if x != "texto"} for k, r in rb.items()},
                factores=cal["factores"], cocientes=cal["cocientes"], frac_kdig=frac, score_params_v2=sp,
-               calibrar_fino=a.calibrar_fino)
+               calibrar_fino=a.calibrar_fino, sin_calibrar=a.sin_calibrar)
 
     if not a.solo_evaluar:
         p = V0.params(a.v2, "data")

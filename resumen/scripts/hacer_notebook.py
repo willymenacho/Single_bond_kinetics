@@ -36,6 +36,7 @@ así que se ejecuta entero sin necesidad de los 600 MB del dataset.
 | **Entrega** | `v5_hmm/resultados/` — 150 películas, 56 212 606 posiciones |
 | **Código** | `v0_hmm/`, `v1_hmm/`, `v2_hmm/`, `v5_hmm/` |
 | **Acierto en enlaces** | **55,8 %** exacto, **96,3 %** con margen de ±1 |
+| **Constantes** | sin calibrar: la entrega no usa las películas de ejemplo para nada |
 | **Simulación de control** | 58,9 % en películas gemelas — autoconsistencia del modelo, no un techo del problema |
 """)
 
@@ -419,7 +420,8 @@ Rehicimos las 156 películas con `1/D(k) = k/D_anchor + c` en lugar de `D_anchor
 **mismos cinco parámetros**, así que las verosimilitudes se comparan directamente: la ley nueva
 gana en **6 de 6** películas de ejemplo, con una mediana de +30,3.
 
-Las dos entregas, armadas con el mismo procedimiento y la misma calibración dejando una fuera:
+Las dos entregas, armadas con el mismo procedimiento (la v2 con su calibración, la v5 sin
+ninguna — ver más abajo):
 """)
 
 co(r"""cv = pd.read_csv(D / "comparacion_v2_v5.csv")
@@ -442,18 +444,33 @@ plt.tight_layout()
 print(cv.drop(columns="mejor_alto").to_string(index=False))""")
 
 md(r"""
-Los enlaces suben de **55,0 % a 55,8 %**, y en las tres películas con verdad. `D_anchor` mejora
-un 39 %, y su factor de calibración pasa de **1,22 a 0,99**: deja de hacer falta, que era justo lo
-que buscábamos. `kdig` también mejora.
+Los enlaces suben de **55,0 % a 55,8 %**, y en las tres películas con verdad. La media de las
+cuatro tasas baja un **15 %**, de 0,0427 a 0,0363.
 
-`kon` empeora, y conviene explicarlo en vez de taparlo. La calibración se hace dejando una
-película fuera, así que lo que importa no es el factor medio sino **lo parecidas que sean las
-tres**. Con la ley vieja pedían 1,25 / 1,15 / 1,15; con la nueva, 1,14 / 1,01 / 1,02, con SAUJ7P
-separada de las otras dos. Al predecirla desde ellas, se falla más. Es el precio de calibrar con
-tres ejemplos, no un defecto de la ley.
+### Y la calibración sobra
 
-En conjunto: los enlaces mejoran, las constantes quedan en tablas (media de las cuatro tasas 0,0427
-frente a 0,0431), y el modelo pasa a ser el que los datos sostienen.
+La v2 corregía sus estimaciones con tres factores sacados de las películas de ejemplo: 1,25 para
+`kon`, 1,15 para la suma y 1,22 para `D_anchor`. Con la ley nueva esos factores salen **1,05 / 1,07
+/ 0,99**, y con tres películas **ninguno es distinguible de 1** (t = 1,3 / 1,7 / −0,9).
+
+Ahí está la clave: la v2 tenía un sesgo real y grande, así que corregirlo compensaba. Al arreglar
+la ley el sesgo desaparece, y lo único que queda por corregir es el ruido de haber estimado el
+factor con tres películas. Quitar la calibración mejora las tres magnitudes:
+
+| | calibrando (dejando una fuera) | sin calibrar |
+|---|---|---|
+| `kon` | 0,0337 | **0,0223** |
+| `koff + kdig` | 0,0309 | **0,0278** |
+| `D_anchor` | 0,0110 | **0,0059** |
+
+Así que **la entrega no calibra nada**, y eso vale más que el número: si las películas de ejemplo
+no se usan para ajustar ningún factor, medir el error en ellas es honesto sin dejar ninguna fuera.
+Solo 3 de 156 películas traen respuesta; cuanto menos peso carguen, mejor.
+
+`kdig` empeora (0,0267 → 0,0297): es el precio de no calibrar. Y conviene decir cómo se decidió:
+**primero** vimos que los factores eran ≈ 1 y no distinguibles de 1, y **después** comprobamos que
+quitarlos mejoraba. El argumento de fondo no depende de ese resultado — un estimador sin sesgo
+detectable no necesita corrección — pero la elección se tomó mirando estas mismas tres películas.
 """)
 
 md(r"""

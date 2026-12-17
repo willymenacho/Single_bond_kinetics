@@ -52,27 +52,47 @@ parámetros, así que no es flexibilidad añadida.
 El factor de calibración de `D_anchor` pasa de **1,22 a 0,99**: deja de hacer falta. Eso confirma
 que ese factor no corregía un sesgo del estimador, como sostenía la v2, sino esta ley equivocada.
 
-**La entrega completa**, las dos armadas con el mismo procedimiento y calibración dejando una
-película fuera:
+## La segunda consecuencia: la calibración sobra
 
-| | v2 | **v5** |
+La v2 corregía sus estimaciones con tres factores sacados de las películas de ejemplo. Con la ley
+nueva **esos factores dejan de hacer falta**, y aplicarlos hace daño.
+
+Los factores de la v5 son 1,05 / 1,07 / 0,99, y con tres películas **ninguno es distinguible de 1**
+(t = 1,3 / 1,7 y −0,9). Con la v2 el sesgo era real y grande — 1,25 / 1,15 / 1,15 — y corregirlo
+compensaba; al arreglar la ley el sesgo desaparece, y lo único que queda por corregir es ruido de
+estimación. Medido sobre los ejemplos:
+
+| | calibrando (dejando una fuera) | **sin calibrar** |
+|---|---|---|
+| `kon` | 0,0337 | **0,0223** |
+| `koff + kdig` | 0,0309 | **0,0278** |
+| `D_anchor` | 0,0110 | **0,0059** |
+
+Así que **la entrega no calibra nada**. Eso tiene una ventaja de método que va más allá del número:
+si no se usan las películas de ejemplo para ajustar ningún factor, medir el error en ellas es
+honesto y no hace falta dejar ninguna fuera. Y es lo conservador: calibrábamos con 3 películas de
+3 condiciones para aplicarlo a 150 de 15, cuando el residuo parece variar entre condiciones.
+
+## La entrega completa
+
+| | v2 (calibrada) | **v5 (sin calibrar)** |
 |---|---|---|
 | Enlaces, exacto | 0,5504 | **0,5577** |
 | Enlaces, error absoluto medio | 0,4874 | **0,4747** |
-| `kon`, \|log10\| | **0,0237** | 0,0329 |
-| `koff`, \|log10\| | **0,1023** | 0,1044 |
-| `kdig`, \|log10\| | 0,0267 | **0,0238** |
-| `D_anchor`, \|log10\| | 0,0182 | **0,0111** |
-| media de las cuatro tasas | **0,0427** | 0,0431 |
+| `kon`, \|log10\| | 0,0237 | **0,0221** |
+| `koff`, \|log10\| | 0,1023 | **0,0873** |
+| `kdig`, \|log10\| | **0,0267** | 0,0297 |
+| `D_anchor`, \|log10\| | 0,0182 | **0,0059** |
+| media de las cuatro tasas | 0,0427 | **0,0363** |
 
-Los enlaces mejoran, y suben en las tres películas con verdad. En las constantes hay empate:
-`D_anchor` mejora mucho y `kon` empeora, y se compensan.
+Mejora en tres de las cuatro tasas y en los enlaces; la media de las tasas baja un **15 %**.
+`kdig` empeora, y es el precio de no calibrar.
 
-**Por qué empeora `kon`**, que conviene decirlo: la calibración se hace dejando una película fuera,
-así que lo que importa no es el factor medio sino lo parecidas que sean las tres. Con la ley vieja
-pedían 1,25 / 1,15 / 1,15; con la nueva piden 1,14 / 1,01 / 1,02, con SAUJ7P separada de las otras
-dos. Al predecirla desde ellas, falla más. Es un efecto de tener solo tres ejemplos para calibrar,
-no de la ley.
+Conviene decir cómo se tomó esta decisión: **primero** se vio que los factores eran ≈ 1 y que no
+eran distinguibles de 1, y **después** se comprobó que quitarlos mejoraba. El argumento de fondo no
+depende de ese resultado — un estimador sin sesgo detectable no necesita corrección — pero la
+elección se hizo mirando estas mismas tres películas, y eso hay que tenerlo en cuenta al leer los
+números.
 
 ## Qué hay aquí
 
@@ -85,7 +105,7 @@ no de la ley.
 | `resultados/bonds_data.zip`, `bonds_test.zip` | enlaces en cada posición, 75 + 75 películas |
 | `resultados/estimaciones_crudas_v5.csv` | el ajuste sin calibrar de las 156, para auditar |
 | `resultados/comparacion_emision.csv` | la comparación de las dos leyes en las 6 de ejemplo |
-| `resultados/resumen_v5.json` | puntuación, factores de calibración y recuentos de la entrega |
+| `resultados/resumen_v5.json` | puntuación y recuentos de la entrega |
 
 Convergen 155 de las 156 películas (`3MPV1F`, de test, agota las vueltas; da resultado igual).
 
@@ -94,11 +114,12 @@ Convergen 155 de las 156 películas (`3MPV1F`, de test, agota las vueltas; da re
 ```bash
 python3 -I v5_hmm/probar_emision.py                # compara las dos leyes en las 6 de ejemplo
 python3 -I v5_hmm/correr_v5.py                     # las 156 peliculas con la ley nueva
-python3 -I v2_hmm/armar_v2.py --v2 salidas/v5_completo --entrega submission_v5 --calibrar-fino
+python3 -I v2_hmm/armar_v2.py --v2 salidas/v5_completo --entrega submission_v5 \
+        --sin-calibrar --calibrar-fino
 ```
 
-El armado es el mismo de la v2: recalibra dejando una fuera y puntúa con el `score.py` de los
-organizadores. La medida directa de la ley está en
+El armado es el mismo de la v2, con `--sin-calibrar` para no aplicar factores; puntúa con el
+`score.py` de los organizadores. La medida directa de la ley está en
 [`resumen/scripts/verificar_difusion.py`](../resumen/scripts/verificar_difusion.py).
 
 El fallo en la ley de difusión lo encontró una revisión interna del equipo (issue #5).

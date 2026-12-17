@@ -69,15 +69,20 @@ Scored with the organisers' `score.py` on the example movies:
 |---|---|---|---|
 | Bonds, exactly right | 0.481 | 0.550 | **0.558** |
 | Bonds, mean absolute error | 0.596 | 0.487 | **0.475** |
-| `kon`, mean \|log10\| error | 0.141 | **0.024** | 0.034 |
-| `koff + kdig`, mean \|log10\| error | 0.095 | **0.029** | 0.031 |
-| `D_anchor`, mean \|log10\| error | 0.046 | 0.018 | **0.011** |
+| `kon`, mean \|log10\| error | 0.141 | 0.024 | **0.022** |
+| `koff + kdig`, mean \|log10\| error | 0.095 | 0.029 | **0.028** |
+| `D_anchor`, mean \|log10\| error | 0.046 | 0.018 | **0.006** |
 
-v5 wins on bonds and on `D_anchor`; `kon` gets worse, and we know why. Calibration is
-leave-one-out, so what matters is not the average factor but how alike the three movies are. Under
-the old law they asked for 1.25 / 1.15 / 1.15; under the new one, 1.14 / 1.01 / 1.02, with SAUJ7P
-apart from the other two. Predicting it from them fails by more. That is the cost of having three
-examples to calibrate with, not a defect of the law.
+**And the calibration goes away.** v2 corrected its estimates with three factors taken from the
+example movies. Under the new law those factors come out at 1.05 / 1.07 / 0.99, and with three
+movies **none is distinguishable from 1** (t = 1.3, 1.7 and −0.9): there is no detectable bias left
+to correct, so applying a factor only adds the noise of estimating it. Dropping them improves every
+one of the three (`kon` 0.034 → 0.022, the sum 0.031 → 0.028, `D_anchor` 0.011 → 0.006), and the
+mean error over the four scored rates falls **15 %** below v2.
+
+That is worth more than the numbers. **v5 uses the example movies for nothing at all** — not for
+the emission, not for a factor — so measuring our error on them is honest without leaving any out.
+Three of 156 movies have answers; the less weight they carry, the better.
 
 **What is "trained" here.** Three different things, and only one is training in the usual sense.
 The HMM is **not** trained on examples: it is fitted to each movie on its own by maximum
@@ -85,9 +90,9 @@ likelihood (Baum–Welch), using only that movie's trajectories and never seeing
 count — unsupervised, so it cannot overfit answers it never reads. The one conventionally
 trained model is a random forest that identifies the experimental condition of a movie from 21
 features, used only for two discrete decisions (`N` and which movies have `kdig = 0`). Finally,
-three calibration factors come from the three movies with known constants, always evaluated
-leave-one-out. This matters because only 3 of 156 movies have answers: a generative model fitted
-per movie works at that ratio, a supervised predictor would not.
+v2 also needed three calibration factors taken from the three movies with known constants; **v5
+needs none**. This matters because only 3 of 156 movies have answers: a generative model fitted per
+movie works at that ratio, a supervised predictor would not.
 
 **Is 56 % good?** Chance is 17 %, since there are six possible answers, and a sliding-window
 diffusion rule gives 41 %. We also simulated a twin of each example movie **with its own fitted

@@ -10,7 +10,7 @@
 |---|---|
 | **Entrega** | [`v5_hmm/resultados/`](v5_hmm/resultados/) — 150 películas, 56 212 606 posiciones |
 | **Enlaces** | 55,8 % exacto (error absoluto medio 0,475) |
-| **Constantes** | error \|log10\|: kon 0,033 · koff 0,104 · kdig 0,024 · D_anchor 0,011 |
+| **Constantes** | error \|log10\|: kon 0,022 · koff 0,087 · kdig 0,030 · D_anchor 0,006 — **sin calibrar** |
 | **Método** | HMM de nacimiento y muerte por película, con escala de difusión por partícula |
 | **Difusión** | `1/D(k) = k/D_anchor + c`, medida en los datos — no `D_anchor/k` |
 
