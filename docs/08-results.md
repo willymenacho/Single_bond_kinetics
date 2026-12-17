@@ -3,7 +3,9 @@
 Every number below was produced by code in this repository; each section names the command, the
 commit and whether the number is **in-sample** (tuned on the same movies) or **validated** (twins
 with known truth, or movies not used for the choice). Tables are regenerated under
-`results/tables/` (not versioned); figures under `results/figures/`. Dataset: Conca & Bally 2026,
+`results/tables/` (versioned); figures under `results/figures/`, with the published copies under
+[`docs/figures/`](figures/). The same results as a notebook with every figure:
+[`notebooks/02_results_tour.ipynb`](../notebooks/02_results_tour.ipynb). Dataset: Conca & Bally 2026,
 doi:10.5281/zenodo.24957323 (CC BY 4.0).
 
 Status: all sections final as of 17 Dec 2026 (v5 installed 10:24 UTC).
@@ -199,8 +201,23 @@ correction (10:24 UTC; example scores unchanged, as no example is C10).
 | F1 | `F1_pipeline.png` | `scripts/py scripts/make_figures.py --only F1` |
 | F2 | `F2_ladder.png` | `… --only F2` (WP2 fits, in-sample) |
 | F3 | `F3_track.png` | `… --only F3` |
-| F4 | `F4_depletion_clocks.png` | `scripts/py scripts/plot_depletion.py --profiles v2c --temper 1 --out F4_depletion_clocks.png` |
+| F4 | `F4_depletion_clocks.png` | `… --only F4` (redrawn 17 Dec by `bondkin.viz.depletion_clocks`: same movies, profiles `v2c` and numbers as the WP5 figure of `scripts/plot_depletion.py`; the landing clock is drawn as the rejected alternative) |
 | F5 | `F5_ceiling.png` | `… --only F5` |
 | F6 | `F6_calibration.png` | `… --only F6` |
 | F7 | `F7_atlas.png` | `… --only F7` |
 | F8 | `F8_parameters.png` | `… --only F8` |
+| F9 | `F9_scores.png` | `… --only F9` (section 1, from `scores_log.md`) |
+| F10 | `F10_ablation.png` | `… --only F10` (section 7) |
+| F11 | `F11_delta.png` | `… --only F11` (`delta_free.csv`, WP3; 46 movies) |
+| F12 | `F12_events.png` | `… --only F12` (section 4) |
+| F13 | `F13_n_selection.png` | `… --only F13` (section 5, `n_selection.csv`) |
+| F14 | `F14_depletion_by_class.png` | `… --only F14` (section 6; stored profiles `v2c`, `v4p18`) |
+| F15 | `F15_cleaved_share.png` | `… --only F15` (section 6, `kinetics_v5.csv`, `hierarchy_v5.md`) |
+
+All figures are drawn by `bondkin.viz`; `scripts/py scripts/make_figures.py --publish --animation`
+writes them to `results/figures/` and to `docs/figures/` (with `F3_track.gif`, the animated F3).
+F9–F15 draw tables of the sections named; they add no number. Interactive view of single tracks
+(posterior P(k | track), step length, the movie's c(t) and answers):
+[`docs/explorer.html`](explorer.html), built by `scripts/py scripts/make_explorer.py` from the
+stored v4 fits (8 movies, 48 tracks; the recomputed decode equals the stored one in 100 % of
+their positions).

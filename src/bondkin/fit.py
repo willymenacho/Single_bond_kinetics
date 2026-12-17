@@ -276,10 +276,9 @@ def fit_movie(steps: MovieSteps, n_sites: int, delta: float, sigma2_um2: float, 
         n_forward=m.n_forward, seconds=time.perf_counter() - t0, x_hat=x, x_sd=x_sd)
 
 
-def decode_movie(steps: MovieSteps, fit: MovieFit, n_nodes: int = 5
-                 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Posterior of k per position (sorted order), averaged over each track's posterior of
-    x = log s by Gauss–Hermite nodes. Returns (mode k, its probability, posterior mean k)."""
+def posterior_movie(steps: MovieSteps, fit: MovieFit, n_nodes: int = 5) -> np.ndarray:
+    """Posterior P(k | track) at every position (sorted order), shape (n_positions, N), column
+    j for k = j + 1, averaged over each track's posterior of x = log s by Gauss–Hermite nodes."""
     m = _Movie(steps, fit.n_sites, fit.delta, fit.sigma2_um2, fit.p_gap)
     theta = np.log([fit.kon_per_s, fit.kloss_per_s, fit.D_anchor_um2_s])
     T = m.tables(theta)
@@ -301,6 +300,14 @@ def decode_movie(steps: MovieSteps, fit: MovieFit, n_nodes: int = 5
         for j in range(n_nodes):
             accumulate_posterior(steps, T, np.exp(fit.x_hat + fit.x_sd * z[j]), pw[j],
                                  fit.sigma2_um2, gamma)
+    return gamma
+
+
+def decode_movie(steps: MovieSteps, fit: MovieFit, n_nodes: int = 5
+                 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Summary of :func:`posterior_movie` per position (sorted order): (mode k, its
+    probability, posterior mean k)."""
+    gamma = posterior_movie(steps, fit, n_nodes)
     mode = gamma.argmax(1)
     p_mode = gamma[np.arange(gamma.shape[0]), mode]
     k_mean = gamma @ np.arange(1, fit.n_sites + 1)

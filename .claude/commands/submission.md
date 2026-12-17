@@ -26,7 +26,10 @@ facts in the repository, not from memory.
 - `README.md` explains problem, installation, data download, reproduction and results?
 - `environment.yml` matches what the code imports? Licence chosen and present?
 - `data/` and `submission/*` outside git; `bash scripts/download_data.sh --verify` passes?
-- Figures in `results/figures/` labelled with units and counts?
+- Figures in `results/figures/` labelled with units and counts, and their published copies in
+  `docs/figures/` regenerated (`scripts/py scripts/make_figures.py --publish`)? Notebooks
+  (`notebooks/01_demo.ipynb`, `02_results_tour.ipynb`) and `docs/explorer.html` rebuilt after
+  the last change of the answers?
 - Limitations written (in-sample scores, kdig identifiability, N = 18, dt = 5 s, high noise)?
 - Dataset cited (Conca & Bally 2026, doi:10.5281/zenodo.24957323, CC BY 4.0)?
 - Team card in the Miro **Teams** frame with `Challenge: 2.11` and the repository URL? (Done by

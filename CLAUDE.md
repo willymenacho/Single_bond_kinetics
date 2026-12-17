@@ -127,7 +127,7 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
 | [`docs/05-environment.md`](docs/05-environment.md) | the conda environment, packages present and missing, platform |
 | [`docs/06-submission.md`](docs/06-submission.md) | `submission/` format, how `score.py` scores, cost of errors, both checklists |
 | [`docs/07-model-and-methods.md`](docs/07-model-and-methods.md) | **technical specification**: the generative model as measured (M1), likelihood, algorithms, module interfaces, validation protocol |
-| [`docs/08-results.md`](docs/08-results.md) | **results and validation** (WP9): every number with its command, commit and in-sample flag; figures F1–F8 |
+| [`docs/08-results.md`](docs/08-results.md) | **results and validation** (WP9): every number with its command, commit and in-sample flag; figures F1–F15 |
 | [`docs/challenge/`](docs/challenge/README.md) | **official material, verbatim**: Miro card transcription, organisers' README, dataset README, `score.py`, Zenodo record; all links and checksums |
 
 Sources, local copies first: [`docs/challenge/`](docs/challenge/README.md) holds verbatim copies
@@ -188,10 +188,15 @@ scripts/py -c "import bondkin; print(bondkin.DATA_ROOT)"
    end, the 5-position minimum, unlabelled particles (`label_fraction`), per-particle rate
    spread, N unknown for test movies.
 10. **Fixed random seeds**, written down, in anything stochastic.
-11. **Figures**: `Agg` backend, saved under `results/figures/`, axes labelled with units, and the
-    number of tracks/positions/movies visible.
-12. **No raw data, generated submissions or heavy figures in git** (`data/`, `submission/*`,
-    `results/*` are ignored). Never commit secrets; `.env` is ignored and unreadable to Claude.
+11. **Figures**: drawn by `bondkin.viz` (`Agg` backend), saved under `results/figures/`, axes
+    labelled with units, and the number of tracks/positions/movies visible. The figures the
+    documents show are published copies under `docs/figures/`
+    (`scripts/py scripts/make_figures.py --publish`): regenerate them, never edit them.
+12. **No raw data, bond files or scratch figures in git** (`data/`, `submission/bonds/`,
+    `results/figures/` are ignored). Versioned on purpose, so that a reader of the repository
+    sees the evidence: `docs/figures/`, `docs/explorer.html`, `results/tables/` (small text
+    tables), `submission/params_*.csv` and `manifest.json`, the executed notebooks. Never commit
+    secrets; `.env` is ignored and unreadable to Claude.
 13. **Cite the dataset** (CC BY 4.0, doi:10.5281/zenodo.24957323) on anything shared.
 14. **The data win over the documents.** If the Miro card, the README or these docs contradict
     the files, follow the files, document the discrepancy in `docs/02-dataset.md` and add it to
@@ -208,24 +213,30 @@ scripts/py -c "import bondkin; print(bondkin.DATA_ROOT)"
 ├── pyproject.toml          package metadata for src/bondkin
 ├── .claude/                settings.json (permissions, env, no subagents) and commands/
 ├── docs/                   problem documentation (table above); docs/_inventory.md is generated
-│   └── challenge/           verbatim official material (read-only by convention) and all links
+│   ├── challenge/           verbatim official material (read-only by convention) and all links
+│   ├── figures/             published figures F1–F15 and F3_track.gif (generated, versioned)
+│   └── explorer.html        interactive explorer of single tracks (generated, versioned)
 ├── scripts/
 │   ├── py                   run Python in the project environment (use this)
 │   ├── env_python.sh        resolves that environment's interpreter, machine-independently
 │   ├── check_env.sh         environment, package and data check
 │   ├── download_data.sh     Zenodo download + size/MD5/CRC check + read-only extraction
 │   ├── inspect_dataset.py   dataset inventory → docs/_inventory.md
+│   ├── make_figures.py      figures F1–F15 → results/figures/ (--publish: docs/figures/)
+│   ├── make_explorer.py     docs/explorer.html from the stored fits (explorer_template.html)
 │   └── probes/              planning probes P1–P5 (evidence for the plan; not pipeline code)
 ├── config/                 constants.toml: global model constants with provenance (WP2 refits)
 ├── src/bondkin/            the package: io, prep, nuisance, ladder, baseline, constants,
 │                            emission, spread, generator, hmm, fit, simulate, depletion,
-│                            select, hierarchy, decide, events, submission, scoring, provenance
-│                            (07 § 13)
+│                            select, hierarchy, decide, events, submission, scoring, provenance,
+│                            viz (07 § 13)
 ├── tests/                  unittest checks and recovery tests on simulated movies (simtools.py)
-├── notebooks/              exploration and the final demonstration notebook
+├── notebooks/              01_demo (one movie end to end), 02_results_tour (all results), both
+│                            executed; built by make_demo.py and make_tour.py
 ├── data/                   raw/ (READ-ONLY) · interim/ · processed/   [not versioned]
-├── results/                figures/ and tables/ (generated, not versioned)
-└── submission/             generated answer folder (only its README is versioned)
+├── results/                tables/ (generated, versioned) · figures/ (scratch, not versioned)
+└── submission/             generated answer folder (README, params_*.csv and manifest.json
+                             versioned; bonds/ not)
 ```
 
 ## Code conventions

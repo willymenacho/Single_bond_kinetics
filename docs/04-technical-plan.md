@@ -84,7 +84,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run 17 Dec 07:30 UTC with all ten N = 18 profiles; last regenerated 10:24 UTC with the C10 kloss correction of WP8) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.077, koff 0.238 → 0.110 (first v5: 0.067, 0.100); class-consistent twins kdig 0.256 → 0.037 (first v5: 0.029), 90 % coverage 22/24; 13 exact kdig = 0 (12 C12 movies, two of them examples, + D3AN1V: 11 in the submission); koff/kdig intervals from the joint (f, kloss) posterior; G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
 | WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | done | `scripts/run_hard_twins.py` → `results/tables/twin_hard{,_more}_{rows,summary}`; `run_depletion_twin.py --only C15_hard C05_hard C11_hard C03_hard` → `depletion_twin_hard_*`, `--only C01_hard C10_hard --tag _hard2` → `depletion_twin_hard2_*`; no engine refinement passes G8 (fit = ceiling within 0.002 in every setting); per-class G7 corrections in `run_hierarchy.py` (C15, C11 kon/kloss; C03 kloss, D_anchor; C10 kloss, D_anchor; C01 none); validation table in `07` § 12.1 | 17 Dec |
 | WP9 | Validation report, events, identifiability atlas, figures | done | `bondkin.events`, `scripts/run_validation.py` (events, reliability, ablation, coverage), `scripts/run_atlas.py`, `scripts/make_figures.py`, `tests/test_events.py`; `docs/08-results.md` (all numbers with command and flag); figures F1–F8; event F1 0.27 (twins 0.275); calibration error 0.016; coverage kon 0.89, kloss 0.83, kdig 0.92; atlas: one-factor-at-a-time (9 cells × 2), not factorial | 17 Dec |
-| WP10 | Deliverables and hand-in | in progress | `deliverables/summary.md`, `deliverables/video_script.md`, README rewritten (results, reproduction), `notebooks/01_demo.ipynb` (executed, BWPU3Z: 0.589 exact, fit 56 s in the stored run), 85 tests green; open: licence, video recording, Google Docs copy, hand-in channel, Miro card, and which pipeline the team hands in (`origin/main` has its own v5; `06` part B) | 17 Dec |
+| WP10 | Deliverables and hand-in | in progress | `deliverables/summary.md`, `deliverables/video_script.md`, README rewritten (results, reproduction), `notebooks/01_demo.ipynb` (executed, BWPU3Z: 0.589 exact, fit 85 s in the stored run, executed while the test suite was running, 57 s alone; five plots), `notebooks/02_results_tour.ipynb` (every result with its figure, from stored outputs), `bondkin.viz` (figures F1–F15, published under `docs/figures/`, F4 redrawn, animated F3), interactive explorer `docs/explorer.html` (S2: 8 movies, 48 tracks), `results/tables/` and the kinetic answers of `submission/` versioned; 90 tests green (416 s); open: licence, video recording, Google Docs copy, hand-in channel, Miro card, and which pipeline the team hands in (`origin/main` has its own v5; `06` part B) | 17 Dec |
 
 Latest scores on the examples (organisers' `score.py`, `results/tables/scores_log.md`):
 
@@ -195,7 +195,8 @@ digital twin (same model, known truth) ─► recovery tests · Bayes ceiling ·
                                           · bias correction · identifiability atlas
 ```
 
-Artefacts on disk (all git-ignored):
+Artefacts on disk (git-ignored, except `results/tables/` and the kinetic answers and manifest
+of `submission/`, versioned since 17 Dec; § 15):
 
 | Path | Content |
 |---|---|
@@ -461,7 +462,7 @@ the documented commands; the hand-in is confirmed by a human.
 | ID | Item | Trigger |
 |---|---|---|
 | S1 | Learned decoder (1D CNN or bi-GRU on displacement sequences plus HMM posteriors, trained on twin movies; GPU) | gate G3 still open after its suspects are exhausted, and before 17 Dec 08:00 Bolivia |
-| S2 | Interactive explorer (one HTML page, Plotly: a movie's tracks coloured by inferred k, the posterior ribbon, c(t)) for the video | v3 archived |
+| S2 | Interactive explorer (one HTML page, Plotly: a movie's tracks coloured by inferred k, the posterior ribbon, c(t)) for the video. **Built 17 Dec**: `scripts/make_explorer.py` → `docs/explorer.html` | v3 archived |
 | S3 | Command-line tool for experimental tracks: `scripts/fit_tracks.py tracks.parquet --dt-s 1 --n-sites 6` → bonds, parameters, intervals | v3 archived; it is what the card literally asks for ("an analysis pipeline") |
 | S4 | Simulation-based second opinion on the zero call (a small regressor on twin summary statistics) | G5 open |
 
@@ -532,6 +533,7 @@ class assignment 7. Record any other seed where it is used.
 | Decide which pipeline is handed in (this branch, `pabloux/problem-2.11` of the team repository `willymenacho/Single_bond_kinetics`, or the parallel work on its `main`; `06` part B) and the licence (MIT matches the organisers' repository) | 17 Dec | needed for WP10; the repository itself is settled |
 | Record the ~2-minute video from the storyboard (§ 13.3) | 17 Dec afternoon | |
 | Paste the summary into a Google Doc, check the references | 17 Dec afternoon | references in `03-background.md` are unverified |
+| Give the explorer a public address: GitHub Pages of the hand-in repository served from `/docs` (Settings → Pages), then link `…/explorer.html` in the summary | 17 Dec afternoon | GitHub shows only the source of an HTML file; optional (the file also opens locally) |
 | Hand in: video, summary, code link, and the `submission/` folder through the channel the organisers name | 17 Dec, by 21:00 Bolivia | |
 
 Questions we would have sent (kept for the record; they will not be answered):
@@ -602,12 +604,23 @@ the pipeline. A modest method that is explained and validated beats a better one
 |---|---|
 | F1 | Pipeline: tracks → model → posterior → decisions, with the twin loop |
 | F2 | Mobility ladder: D(k) against k for the three bond examples, 1/D linear in k with intercept δ; competing laws |
-| F3 | One real track: positions coloured by inferred k, the posterior ribbon, the true k (bond example) |
-| F4 | c(t) from the binding clock and from the landing clock, one movie per class; C12 flat |
+| F3 | One real track: positions coloured by inferred k, the step length, the true k against the posterior mean and mode (bond example); animated as `F3_track.gif`. The full posterior ribbon P(k \| track) is in `01_demo.ipynb` and in the explorer |
+| F4 | c(t) from the binding clock (used, with its 95 % band) and from the landing clock (not used: it fails the kdig = 0 control, shown in the C12 panel), one movie per class |
 | F5 | Bayes ceiling: share exact on the twin (true parameters) against the real examples, per setting |
 | F6 | Calibration: reliability of the bond posterior; coverage of the parameter intervals |
 | F7 | Identifiability atlas: expected error of kdig over particle and LPS concentration, dt, movie length |
 | F8 | Parameters per movie by class with intervals: kon, koff, kdig, D_anchor |
+| F9 | Scores on the examples, version by version (score log) |
+| F10 | Ablation: bond share exact and rate errors with one more part of the model per row |
+| F11 | The ladder offset δ fitted freely per movie, by condition and phage |
+| F12 | Bond events: precision, recall and F1, real examples against their twins |
+| F13 | N of each movie: Λ = log evidence for N = 18 against N = 6, known and test movies |
+| F14 | LPS left at the movie end, c(T), binding clock of all 156 movies by class |
+| F15 | Answered share of cleavage f by class, with the truth of the kinetics examples |
+
+F9–F15 were added on 17 Dec for the results notebook (they draw tables that existed already).
+All figures are functions of `bondkin.viz`; `scripts/make_figures.py --publish` writes them to
+`results/figures/` and to the versioned `docs/figures/`.
 
 ### 13.3 Video storyboard (120 s)
 
@@ -615,7 +628,7 @@ the pipeline. A modest method that is explained and validated beats a better one
 |---|---|
 | 0–15 s | The question: how many bonds does a phage hold, read from its motion alone (F3 animated) |
 | 15–40 s | The idea: invert the experiment; the mobility law found in the data (F2) |
-| 40–70 s | Bonds and events on real tracks, with uncertainty (F3, explorer if built) |
+| 40–70 s | Bonds and events on real tracks, with uncertainty (the explorer `docs/explorer.html`, or F3) |
 | 70–95 s | Cleavage versus release: two clocks, one LPS budget (F4) |
 | 95–110 s | Why to trust it: twin, ceiling, calibration (F5, F6) |
 | 110–120 s | What it enables for the experiment (F7); repository and citation |
@@ -623,8 +636,12 @@ the pipeline. A modest method that is explained and validated beats a better one
 ### 13.4 Repository at hand-in
 
 README rewritten around results and one reproduction path; `environment.yml` matching the
-imports; licence; `notebooks/01_demo.ipynb` (one movie end to end, executed, light);
-`docs/08-results.md`; tests green; no data, submissions or heavy figures in git; dataset cited.
+imports; licence; `notebooks/01_demo.ipynb` (one movie end to end, executed, light) and
+`notebooks/02_results_tour.ipynb` (every result with its figure, executed, reads stored outputs);
+`docs/figures/` (F1–F15 and the animated F3), `docs/explorer.html`, `results/tables/` and the
+kinetic answers (`submission/params_*.csv`, `manifest.json`) versioned so that a reader of the
+repository sees the evidence without running anything; `docs/08-results.md`; tests green; no
+raw data, no bond files (580 MB) and no scratch figures in git; dataset cited.
 
 ## 14. Reproduction path (target state)
 
@@ -661,8 +678,10 @@ scripts/py scripts/run_validation.py reliability
 scripts/py scripts/run_validation.py ablation --jobs 4
 scripts/py scripts/run_atlas.py --seeds 2 --jobs 8
 scripts/py scripts/run_validation.py coverage
-scripts/py scripts/make_figures.py
-scripts/py scripts/plot_depletion.py --profiles v2c --temper 1 --out F4_depletion_clocks.png
+scripts/py scripts/make_figures.py --publish --animation                                 # F1–F15 -> results/figures/, docs/figures/
+scripts/py scripts/make_explorer.py                                                      # docs/explorer.html
+scripts/py notebooks/make_demo.py && scripts/py -m jupyter nbconvert --to notebook --execute --inplace notebooks/01_demo.ipynb
+scripts/py notebooks/make_tour.py && scripts/py -m jupyter nbconvert --to notebook --execute --inplace notebooks/02_results_tour.ipynb
 ```
 
 The version table of the ablation (`08` § 7) reads the score log: it also needs v0, v1, v2 and
@@ -670,6 +689,28 @@ v3 built and scored (pipeline commands in [`06-submission.md`](06-submission.md)
 scored with `score_examples.py --version <v> --what "…" --in-sample partly`).
 
 ## 15. Change log
+
+- **17 Dec, visual deliverables (WP10).** The repository showed one notebook with one plot and
+  no figure at all (`results/` was ignored and no document embedded an image). Added, without
+  changing any pipeline output: (1) `bondkin.viz`, one function per figure, used by
+  `scripts/make_figures.py` (`--publish` writes the versioned copies under `docs/figures/`) and
+  by the notebooks; F4 redrawn in the house style with the binding clock as the result and the
+  landing clock labelled as the rejected alternative (it was a copy of the WP5 working figure);
+  F3 now shows the path coloured by the decoded k, and exists animated (`F3_track.gif`); seven
+  figures F9–F15 drawn from tables that existed (scores per version, ablation, δ per movie,
+  events, Λ per movie, c(T) by class, answered f by class). (2) `notebooks/01_demo.ipynb` with
+  five plots (movie overview, confusion, one track with the full posterior P(k | track), ladder,
+  reliability) and `notebooks/02_results_tour.ipynb` (all results, reads stored outputs, runs in
+  seconds). (3) Stretch item S2: `scripts/make_explorer.py` → `docs/explorer.html`, 48 real
+  tracks of 8 movies (the three bond examples with truth; C13, C01, C10, C11 and one N = 18 test
+  movie without), with the posterior recomputed from the stored v4 fits and checked equal to the
+  stored decode in 100 % of positions; rendered in a headless browser for two states.
+  (4) `bondkin.fit.posterior_movie` (the full posterior; `decode_movie` is its summary,
+  unchanged results), `tests/test_viz.py` (suite: 90 tests green). (5) `.gitignore`: `results/tables/` (0.9 MB of text
+  tables), `submission/params_*.csv` and `manifest.json`, and GIF files under `docs/` are now
+  versioned. Numbers quoted by the new figures come from the tables; none was recomputed by
+  hand. Not done: S3 (command-line tool for experimental tracks); the play button of the
+  explorer was not exercised in the headless check (the slider path it calls was).
 
 - **17 Dec, documentation audit.** The documents of the branch read against each other, the
   generated tables, the code and the git history; no pipeline output changed. Corrected:

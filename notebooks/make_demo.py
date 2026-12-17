@@ -31,8 +31,10 @@ the production scripts (`scripts/run_fit.py`, `scripts/run_decode.py`):
 
 What it does **not** run (hours of CPU, see `docs/04-technical-plan.md` § 14): the LPS-depletion
 profiles that split kloss into koff and kdig, the choice of N for test movies, the class
-hierarchy. Model: `docs/07-model-and-methods.md`; results with every number:
-`docs/08-results.md`.
+hierarchy. Those results, for all 150 movies, are shown in
+[`02_results_tour.ipynb`](02_results_tour.ipynb); single tracks can be browsed in the
+interactive explorer (`docs/explorer.html`). Model: `docs/07-model-and-methods.md`; results with
+every number: `docs/08-results.md`. The plots are drawn by `bondkin.viz`.
 
 Units: positions µm, time s, D µm²/s, rates 1/s. Run with the project interpreter
 (`scripts/py`, environment `hackathon-microscopia`). The fit never reads the true bond column; it
@@ -40,16 +42,14 @@ is used only for the comparison in section 3.
 
 Data: Conca, D. V., & Bally, M. (2026). *Questions Hackaton December 2026* [Data set]. Zenodo.
 doi:10.5281/zenodo.24957323 (CC BY 4.0)."""),
-    ("code", f"""import io
-import time
+    ("code", f"""import time
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-from IPython.display import Image, display
 
 import bondkin
+from bondkin import viz
 from bondkin.constants import load_constants
-from bondkin.fit import decode_movie, fit_movie, initial_guess
+from bondkin.fit import fit_movie, initial_guess, posterior_movie
 from bondkin.nuisance import estimate_nuisance
 from bondkin.prep import prepare_movie
 
@@ -69,6 +69,10 @@ print(f"{st.n_tracks} tracks, {st.n_positions:,} positions, {st.n_steps:,} steps
       f"dt = {st.dt_s} s, {st.censored.mean():.0%} of tracks right-censored at the movie end")
 print(f"noise sigma^2 = {nu.sigma2_um2:.2e} um^2, gap probability = {nu.p_gap:.4f}, "
       f"steps spanning a gap: {(st.dframe[st.is_step] > 1).mean():.2%}")"""),
+    ("md", """What the microscope gives: paths of labelled particles, each from its landing to its
+last position. Tracks start throughout the movie (no track is present at frame 0) and many are
+still on the surface when the movie ends (right-censored): the likelihood treats both."""),
+    ("code", """viz.show(viz.movie_overview(st))"""),
     ("md", """## 2. Fit the bond model
 
 The bond count of each particle is a continuous-time Markov chain: it gains a bond at rate
@@ -92,47 +96,41 @@ pd.DataFrame({
 }, index=["kon (1/s)", "kloss (1/s)", "D_anchor (um^2/s)", "delta"]).round(4)"""),
     ("md", """## 3. Bonds at every position, against the truth
 
-The posterior mode of k at each position is the answer submitted; `p_mode` is its posterior
-probability. The share of positions with exactly the right k is what the organisers' `score.py`
-counts (for the three bond examples together: 0.560, `docs/08-results.md` § 1)."""),
+The model gives, at every position, the probability of each bond count given the whole track
+(`posterior_movie`: forward–backward, averaged over the particle's mobility scale). The answer
+submitted is the most probable k (`k_mode`); `p_mode` is its probability. The share of positions
+with exactly the right k is what the organisers' `score.py` counts (for the three bond examples
+together: 0.560, `docs/08-results.md` § 1)."""),
     ("code", """t0 = time.perf_counter()
-k_mode, p_mode, k_mean = decode_movie(st, fit)
+gamma = posterior_movie(st, fit)                 # P(k | track), shape (positions, N)
+k_mode = gamma.argmax(1) + 1
+p_mode = gamma.max(1)
+k_mean = gamma @ np.arange(1, N + 1)
 print(f"decoded in {time.perf_counter() - t0:.0f} s")
 truth = st.bonds
 share = (k_mode == truth).mean()
 within1 = (np.abs(k_mode - truth) <= 1).mean()
 print(f"share exact: {share:.3f}   within one bond: {within1:.3f}   "
-      f"positions: {truth.size:,}")
-pd.crosstab(pd.Series(truth, name="true k"), pd.Series(k_mode, name="decoded k"),
-            normalize="index").round(2)"""),
-    ("md", """One track: the squared step length (log scale; noisy, a single step scatters by
-~100 %) with the true bond count and the posterior mean. The posterior follows the level of the
-motion but smooths every change over tens of seconds and misses states that last only a few
-steps: single bond changes are not visible one by one (`docs/08-results.md` § 4)."""),
+      f"positions: {truth.size:,}")"""),
+    ("md", """Where the decoder is right and where it is not: each row is a true bond count, each
+column what was decoded. Errors are almost all between neighbours; the rare high counts are
+pulled towards the common ones."""),
+    ("code", """viz.show(viz.confusion(truth, k_mode, N))"""),
+    ("md", """One track, in full: its path, the step lengths (the only input: noisy, a single
+step scatters by ~100 %), and the posterior of k with the truth on top. The posterior follows
+the level of the motion but smooths every change over tens of seconds and misses states that
+last only a few steps: single bond changes are not visible one by one
+(`docs/08-results.md` § 4)."""),
     ("code", """# the track of 100-400 positions whose true k spans the widest range
 span = np.array([np.ptp(truth[st.track_slice(i)]) for i in range(st.n_tracks)])
 ok = (st.n_pos >= 100) & (st.n_pos <= 400)
 j = int(np.flatnonzero(ok)[np.argmax(span[ok])])
 sl = st.track_slice(j)
-t = st.frame[sl] * st.dt_s
-fig, (a, b) = plt.subplots(2, 1, figsize=(8, 4.6), sharex=True,
-                           gridspec_kw={"height_ratios": [1, 1.2]})
-r2 = np.where(st.is_step[sl], st.r2_um2[sl] / np.maximum(st.dt_step_s[sl], 1e-9), np.nan)
-a.semilogy(t, r2, ".", ms=3, color="#9c9c9c")
-a.set_ylabel("step² / Δt (µm²/s)")
-b.step(t, truth[sl], where="post", color="#191919", lw=1.2, label="true k")
-b.plot(t, k_mean[sl], color="#257de0", lw=1.5, label="posterior mean of k")
-b.set_ylabel("bonds k"); b.set_xlabel("time (s)")
-b.legend(loc="upper right", fontsize=8, frameon=False)
-a.set_title(f"{MOVIE}, track {st.track_ids[j]} ({st.n_pos[j]} positions)", loc="left")
-for ax in (a, b):
-    ax.spines[["top", "right"]].set_visible(False)
-fig.tight_layout()
-# the project runs matplotlib with the Agg backend: embed the figure as a PNG
-buf = io.BytesIO()
-fig.savefig(buf, format="png", dpi=110)
-plt.close(fig)
-display(Image(buf.getvalue()))"""),
+t_s = (st.frame[sl] - st.frame[sl][0]) * st.dt_s
+hit = (k_mode[sl] == truth[sl]).mean()
+viz.show(viz.track_detail(
+    t_s, st.x_um[sl], st.y_um[sl], gamma[sl], truth[sl],
+    title=f"{MOVIE}, track {st.track_ids[j]}: {st.n_pos[j]} positions, share exact {hit:.2f}"))"""),
     ("md", """## 4. The physics read back
 
 **Mobility ladder.** Grouping steps by the true bond count and dividing out the noise gives the
@@ -147,6 +145,9 @@ lad = lad[lad.steps >= 200]
 lad["D_anchor/(k+delta)"] = fit.D_anchor_um2_s / (lad.index + fit.delta)
 lad["D_anchor/k"] = fit.D_anchor_um2_s / lad.index
 lad.round(4)"""),
+    ("code", """viz.show(viz.ladder_check(lad.index.to_numpy(), lad.D_measured.to_numpy(),
+                          lad.steps.to_numpy(), fit.D_anchor_um2_s, fit.delta,
+                          title=f"{MOVIE}: each bond adds the same friction, plus an offset"))"""),
     ("md", """**Calibration.** When the posterior gives the decoded k a probability p, the decoded k
 should be right a share p of the time."""),
     ("code", """bins = np.linspace(0, 1, 11)
@@ -154,9 +155,11 @@ idx = np.clip(np.digitize(p_mode, bins) - 1, 0, 9)
 cal = (pd.DataFrame({"bin": idx, "p": p_mode, "hit": k_mode == truth}).groupby("bin")
        .agg(mean_p=("p", "mean"), share_right=("hit", "mean"), positions=("p", "size")))
 cal = cal[cal.positions >= 100]
-print(f"expected calibration error: "
-      f"{np.average(np.abs(cal.mean_p - cal.share_right), weights=cal.positions):.3f}")
-cal.round(3)"""),
+ece = np.average(np.abs(cal.mean_p - cal.share_right), weights=cal.positions)
+print(f"expected calibration error: {ece:.3f}")
+viz.show(viz.reliability(cal.mean_p.to_numpy(), cal.share_right.to_numpy(),
+                         cal.positions.to_numpy(),
+                         title=f"{MOVIE}: calibration of the bond posterior"))"""),
     ("md", """## What comes next in the full pipeline
 
 - **Release versus cleavage.** kloss = koff + kdig is all one movie's particles can tell. Only
@@ -167,7 +170,9 @@ cal.round(3)"""),
 - **N of test movies**: fits at N = 6 and N = 18 compared by marginal likelihood
   (`scripts/run_select.py`).
 - **Validation** on digital twins with known truth (`scripts/run_twin.py`,
-  `scripts/run_validation.py`, `scripts/run_atlas.py`): `docs/08-results.md`."""),
+  `scripts/run_validation.py`, `scripts/run_atlas.py`): `docs/08-results.md`.
+
+All of these, with their figures, are in [`02_results_tour.ipynb`](02_results_tour.ipynb)."""),
 ]
 
 nb = nbf.v4.new_notebook()

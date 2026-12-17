@@ -1,7 +1,9 @@
 # submission/
 
 Generated answer folder for challenge 2.11. Everything here except this README is produced by
-code and git-ignored. Format (from the dataset README; details in `docs/06-submission.md`):
+code. The kinetic answers (`params_data.csv`, `params_test.csv`) and `manifest.json` are
+versioned so that they can be read in the repository; `bonds/` (150 files, about 580 MB) is
+git-ignored. Format (from the dataset README; details in `docs/06-submission.md`):
 
 ```
 params_data.csv        movie_id, kon, koff, kdig, D_anchor, n_binders — 75 rows, order of

@@ -22,8 +22,9 @@ dependencies:
   # Deep learning (GPU build; optional for this problem)
   - pytorch-gpu
   # Plotting
-  - matplotlib
+  - matplotlib      # figures (bondkin.viz); its Pillow writer makes docs/figures/F3_track.gif
   - seaborn
+  - plotly          # scripts/make_explorer.py: version and bundle of plotly.js for docs/explorer.html
   # Utilities
   - joblib
   - threadpoolctl
@@ -31,6 +32,6 @@ dependencies:
   - tabulate        # DataFrame.to_markdown, used by the scripts that write results/tables/*.md
   - trackpy
   # Notebooks
-  - jupyterlab
+  - jupyterlab      # brings nbformat and nbconvert, which build and execute the notebooks
   - ipykernel
   - pip

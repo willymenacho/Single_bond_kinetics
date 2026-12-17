@@ -760,7 +760,7 @@ All under `src/bondkin/`; pure functions on NumPy arrays; I/O only in `io.py`, `
 | `nuisance.py` | σ² (lag-1 covariance), p_gap, first-step D | `estimate_nuisance(steps)` |
 | `baseline.py` | WP1 baseline: windowed D snapped to the ladder; rates by flux balance (`balance_rates`) and by event counts (`count_rates`, diagnostic) | `baseline_bonds(...)`, `balance_rates(steps, k, n_sites)` |
 | `provenance.py` | code version and UTC timestamps for manifests and the score log | `code_version()`, `now_utc()` |
-| `fit.py` | WP3: per-movie maximum likelihood (x-step, ridge step, θ-step; § 5 "As built"), Laplace errors, decoding | `initial_guess(...)`, `fit_movie(steps, n_sites, delta, sigma2, p_gap, tau_D, init) -> MovieFit`, `decode_movie(steps, fit, n_nodes)` |
+| `fit.py` | WP3: per-movie maximum likelihood (x-step, ridge step, θ-step; § 5 "As built"), Laplace errors, decoding | `initial_guess(...)`, `fit_movie(steps, n_sites, delta, sigma2, p_gap, tau_D, init) -> MovieFit`, `decode_movie(steps, fit, n_nodes)`, `posterior_movie(steps, fit, n_nodes)` (the full P(k | track) per position, of which `decode_movie` is the summary) |
 | `depletion.py` | A(t), c(t; κ), landing likelihood, κ profile (WP5, built) | `bond_load`, `time_bins`, `profile_binding`, `landing_loglik`, `profile_movie`, `read_profile` |
 | `decide.py` | expected-loss answers under score.py | `log_err`, `median_answer`, `decide_pair`, `interval` |
 | `hierarchy.py` | class hierarchy over f = kdig/kloss | `movie_f_loglik`, `fit_hyper`, `class_posteriors`, `class_prior_f`, `movie_posterior` |
@@ -769,11 +769,11 @@ All under `src/bondkin/`; pure functions on NumPy arrays; I/O only in `io.py`, `
 | `events.py` | event lists and event metrics (§ 10; built WP9: from the per-position mode, no Viterbi path) | `change_events(track_id, frame, k)`, `match_events(true, pred, tol)`, `event_metrics(...)` |
 | `submission.py` | writers, the per-version prediction store `data/processed/predictions/<version>/`, `validate()`, install and archive | `write_bonds(...)`, `write_params(...)`, `save_movie_bonds(...)`, `validate(folder, spec)`, `archive(...)` |
 | `scoring.py` | runs the organisers' `score.py` as a subprocess, parses and logs | `score_examples(...)`, `score_twin(...)` |
-| `viz.py` | figures (Agg, units, counts) | built as `scripts/make_figures.py` (one function per figure F1–F8; F4 in `scripts/plot_depletion.py`) |
+| `viz.py` | every figure (Agg canvas, units, counts): F1–F15 from stored outputs, the one-movie plots of `01_demo.ipynb`, the animated F3. Built 17 Dec (before: functions inside `scripts/make_figures.py`, F4 in `scripts/plot_depletion.py`) | `FIGURES` (name → function returning a `Figure`), `to_png(fig)`, `show(fig)`, `clock_curves(set, movie)`, `movie_overview(steps)`, `confusion(k_true, k_mode, N)`, `track_detail(t_s, x, y, gamma, k_true)`, `ladder_check(...)`, `reliability(...)`, `animate_track(path)` |
 
 Scripts (thin, argparse, `--jobs`, `--sets`, `--movies`, `--seed`, resumable per movie):
 `scripts/run_baseline.py`, `run_fit.py`, `run_decode.py`, `run_twin.py`, `run_validation.py`,
-`make_submission.py`, `make_figures.py`, `score_examples.py`. Every method version writes its
+`make_submission.py`, `make_figures.py`, `make_explorer.py`, `score_examples.py`. Every method version writes its
 answers to the prediction store `data/processed/predictions/<version>/` (`params.csv` for all
 sets with diagnostic columns, `bonds/<set>/<movie_id>.parquet`); `make_submission.py --version`
 stages, validates, installs into `submission/` and archives to `results/submissions/<version>/`. Per-movie outputs in
