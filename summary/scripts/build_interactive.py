@@ -411,8 +411,10 @@ fig.update_layout(height=520, title=dict(text="Every model, on the example movie
                   xaxis=dict(tickformat=".1%"), yaxis=dict(categoryorder="array", categoryarray=names and first["y"][0]),
                   updatemenus=[dict(x=1, xanchor="right", y=1.15, buttons=buttons)])
 show(fig, "Every model")
-table = models.set_index("label")[list(scores)].rename(columns={k: v[0].split(" (")[0].split(":")[0] for k, v in scores.items()})
-display(table.style.format("{:.3f}", na_rep="–").format({"Bonds exactly right": "{:.1%}"}, na_rep="–"))
+names = {"bonds_exact": "bonds exactly right", "bonds_mae": "bonds, mean absolute error", "kon": "kon error", "koff": "koff error",
+         "kdig": "kdig error", "D_anchor": "D_anchor error"}
+table = models.set_index("label")[list(scores)].rename(columns=names)
+display(table.style.format({c: "{:.1%}" if c == "bonds exactly right" else "{:.3f}" for c in table.columns}, na_rep="–"))
 """)
 md(r"""
 The two solutions at the top are close in every score, and each is ahead in some: v6 in the bonds and in `kdig`,

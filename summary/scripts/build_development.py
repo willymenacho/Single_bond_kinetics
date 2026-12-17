@@ -5,9 +5,10 @@
 
 The notebook has two kinds of cells:
 
-- the parts written by hand (loading the data, pre-processing and features, training). They live in
-  summary/01_development_v5.ipynb: edit them there. This script copies them and never changes that file. If that
-  file is not there, the hand-written cells already in 01_development.ipynb are kept;
+- the parts written by hand (loading the data, pre-processing and features, training, testing). They live in
+  summary/01_development_v6.ipynb: edit them there. This script copies them and never changes that file. Without
+  it, the script takes 01_development_v5.ipynb, and without both, the hand-written cells already in
+  01_development.ipynb;
 - everything else is written here, in cells tagged `generated`: the title and the parts that follow the
   hand-written ones. They are numbered after them, so a new hand-written part needs no change here.
 
@@ -26,7 +27,8 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parents[1]
 NOTEBOOK = HERE / "01_development.ipynb"
-HAND_WRITTEN = HERE / "01_development_v5.ipynb"          # the parts written by hand; never changed here
+# the parts written by hand, never changed here: the development notebook of v6, or else the one of v5
+HAND_WRITTEN = next((f for f in (HERE / "01_development_v6.ipynb", HERE / "01_development_v5.ipynb") if f.exists()), None)
 DATA = HERE / "data"
 T = pd.read_csv(DATA / "model_comparison.csv").set_index("model")
 SC = json.loads((DATA / "final_scores.json").read_text())
@@ -53,9 +55,10 @@ HAND_PARTS = {       # what each hand-written part does, by its title
     "Pre-processing and features": "tracks become steps; the physics we measure, including the diffusion law",
     "Training": "the hidden Markov model written in code and checked piece by piece, on a simulated movie and a real one",
     "Testing": "the fit on simulated movies with known answers, and on the example movies",
+    "Testing, and the answers to the challenge": "when the model sees the LPS run out, the bonds of `8PXAOX` against the truth, and the scores on the examples",
 }
 GENERATED_PARTS = [  # the parts written here, in order; they are numbered after the hand-written ones
-    ("The model we submit, v6, and a real fit", "what v6 adds to the model, and one movie fitted here with the code of the submission (about 2 minutes)"),
+    ("v6 as submitted, and a real fit", "the model in short, and one movie fitted here with the code of the submission (about 2 minutes)"),
     ("Every model we tried", "all of them scored on the same three movies with known bonds"),
     ("Why v6, and the second solution", "a test that uses no answers, and the two solutions compared on all 150 movies"),
     ("How good are the answers?", f"what {T.bonds_exact['v6']:.1%} means, and why it is not higher"),
@@ -100,14 +103,24 @@ Two companion notebooks: `02_inference.ipynb` fits a new movie from a file and w
 """.strip("\n"), metadata={"tags": ["generated"]})
 
 
-def bridge_cell(n_training):
-    # Links the hand-written part that writes the HMM in code with the model that we submit.
-    return nbf.v4.new_markdown_cell(f"""
-Part {n_training} wrote a hidden Markov model in code and checked it piece by piece: bonds that form and break one at
-a time, the corrected diffusion law and a mobility scale for each particle. That is the model of v5. **The model
-we submit, v6, is that model plus the two rows in bold of the table below.** From here on we use the code that
+def bridge_cell(hand_parts, source):
+    # Links the hand-written parts, which write the model in code, with the code that we submitted.
+    n = hand_parts.index("Training") + 1
+    if "v6" in source:
+        text = f"""
+Parts {n} and {n + 1} wrote the model of v6 in code, piece by piece, and tested it on `8PXAOX`. This part runs **the code
+that produced the submission**, `v6_hmm/hmm_v6.py`, on another example movie, and then checks the 150 answers
+that we submit. The table below is the model in short: each piece, why it is there, and the version that brought
+it.
+"""
+    else:
+        text = f"""
+Part {n} wrote a hidden Markov model in code and checked it piece by piece: bonds that form and break one at a time,
+the corrected diffusion law and a mobility scale for each particle. That is the model of v5. **The model we
+submit, v6, is that model plus the two rows in bold of the table below.** From here on we use the code that
 produced the submission, `v6_hmm/hmm_v6.py`, and we fit one movie with it.
-""".strip("\n"), metadata={"tags": ["generated"]})
+"""
+    return nbf.v4.new_markdown_cell(text.strip("\n"), metadata={"tags": ["generated"]})
 
 
 def renumber(cell, shift):
@@ -138,7 +151,7 @@ inferred.
 # ======================================================================================= Part 3
 md(r"""
 ---
-# Part 3. The model we submit, v6, and a real fit
+# Part 3. v6 as submitted, and a real fit
 
 ## 3.1 The model
 
@@ -482,6 +495,7 @@ uses those same movies.
 | **v6** | `v6_hmm/` | **56.5 %** | follows the LPS and gives each particle its own rates: **main solution** |
 | **LPS-depletion HMM** | `lps_depletion_hmm/` | **56.0 %** | written separately, same physics: **second solution** (`v3c_submission/`) |
 | HMM with pair emission | `tested_models/hmm_pair_emission/` | 55.1 % | each step depends on the bonds before and after it; the gain is minimal |
+| BiGRU corrector on v5 | `tested_models/bigru_corrector/` | 55.9 % | a network trained only on simulated movies corrects the v5 probabilities; its gain over v5, 0.12 points, is below the 1 point set beforehand to adopt it |
 | LSTM | `tested_models/lstm/` | 45.9 % | three movies with answers are too few to train on |
 | Free HMM + BIC | `tested_models/free_hmm_bic/` | 42.5 % | BIC does not reveal `N`; it confirmed the corrected diffusion law and led to v6 |
 | Neural estimator (NPE) | `tested_models/npe_sbi/` | not applicable | splits `koff` and `kdig` worse than the v1 rule; more simulations do not help |
@@ -1094,7 +1108,7 @@ md(r"""
 
 def hand_written_cells():
     # The cells written by hand, without their own title cell.
-    if HAND_WRITTEN.exists():
+    if HAND_WRITTEN is not None:
         cells = nbf.read(HAND_WRITTEN, as_version=4).cells
         if cells and cells[0].cell_type == "markdown" and cells[0].source.lstrip().startswith("# Single-bond kinetics"):
             cells = cells[1:]
@@ -1114,7 +1128,7 @@ if __name__ == "__main__":
     shift = len(hand_parts) - 2
     generated = [renumber(c, shift) for c in C]
     if "Training" in hand_parts:
-        generated.insert(1, bridge_cell(hand_parts.index("Training") + 1))
+        generated.insert(1, bridge_cell(hand_parts, source))
     # the last hand-written cell announces its own next part: point it at the part that follows here
     last = next(c for c in reversed(hand_written) if c.cell_type == "markdown")
     last.source = re.sub(r"\*\*Next, Part \d+:\*\*.*\Z", f"**Next, Part {len(hand_parts) + 1}:** the model we submit, v6. It adds LPS that "

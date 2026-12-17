@@ -17,9 +17,11 @@ the constants that govern those bonds: `kon`, `koff`, `kdig` and `D_anchor`.
 | [`02_inference.ipynb`](summary/02_inference.ipynb) | **Use it on your own file**: give it the tracks of a movie and get the bonds at every position, the constants and four plots, without touching the code |
 | [`03_interactive.ipynb`](summary/03_interactive.ipynb) | **Explore by hand**: the viewer of v6, the track explorer of the second solution, and figures with menus and sliders. Open it in Jupyter or VS Code and trust it: the preview of GitHub does not draw its figures |
 
-The first notebook is put together by `summary/scripts/build_development.py`. Its first parts are written by hand
-in [`01_development_v5.ipynb`](summary/01_development_v5.ipynb) (Spanish version in `summary/es/`): edit them
-there. The script adds the parts about v6, the other models and the second solution, and runs it all.
+The first notebook is put together by `summary/scripts/build_development.py`. Its first four parts are written by
+hand in [`01_development_v6.ipynb`](summary/01_development_v6.ipynb), where the model of v6 is written in code
+step by step: edit them there. The script copies them, adds the fit with the submitted code, the other models
+and the second solution, and runs it all. [`01_development_v5.ipynb`](summary/01_development_v5.ipynb) is the
+same walk through the earlier model, v5. Both have a Spanish version in `summary/es/`.
 
 ## Two solutions, one submission
 
@@ -79,8 +81,8 @@ You need the dataset and Python with `numpy`, `scipy`, `pandas`, `pyarrow`, `sci
 `P1_DATOS` at the `public/` folder of the dataset. Each version's README gives its commands.
 
 The notebooks need `matplotlib`, `nbformat`, `nbclient` and `ipykernel` as well, and the third one `plotly` and
-`ipywidgets`. Each one is built and run from top to bottom by its script, with a live fit of one example movie
-(2 to 4 minutes each on one core):
+`ipywidgets`: `pip install -r requirements.txt` installs everything. Each of the three is built and run from top
+to bottom by its script, with a live fit of one example movie (2 to 4 minutes each on one core):
 
 ```bash
 export P1_DATOS=/path/to/public

@@ -13,3 +13,11 @@ ipykernel>=7         # para ejecutar los notebooks en Jupyter / VS Code
 # Solo para volver a entrenar el clasificador de condición (v6_hmm/clasificar_v6.py).
 # No hace falta para los notebooks: el de inferencia lee las probabilidades guardadas.
 scikit-learn
+
+# Solo para summary/03_interactive.ipynb (figuras con menús y controles).
+plotly>=6
+ipywidgets>=8
+
+# Solo para regenerar los tres notebooks con summary/scripts/build_*.py.
+nbformat
+nbclient
