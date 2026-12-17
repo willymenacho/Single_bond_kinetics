@@ -73,11 +73,109 @@ validación, y aun así pierde contra una regla fija de un solo número.
 Si se retoma, el camino no es generar más simulaciones, sino que el arranque del EM en las
 simulaciones tenga la misma dispersión que en los datos reales, o dejarlo converger.
 
+## Segunda lectura (17 dic): películas reales, variantes y qué no probar
+
+Añadido después de reentrenar en local desde el `.npz` (`entrenar.py --npz ... --modelo v4_hmm/modelo_local`, 5 min 53 s en CPU,
+sin GPU; reproduce lo de arriba: acierto de cero 0,731, koff 0,221, kdig 0,554) y de correr por primera vez
+`aplicar.py --sin-entrega` sobre las películas reales.
+
+### Aclaración sobre la tabla de v1 de arriba
+
+El «v1 (detector de cero + f = 0,64)» de las simulaciones (koff 0,208, kdig 0,181) es un **oráculo**: en
+`entrenar.py` se calcula suponiendo que el cero se detecta siempre bien (`koff_v1ideal`, `kdig_v1ideal`). El 98,7 % de
+acierto es del clasificador de condiciones de v1 sobre las películas **reales**, no sobre simulaciones. Contra reglas
+que no conocen el cero, el NPE gana (suma de errores koff + kdig: NPE 0,775; f = 0,30 fijo 0,952; f = 0,64 fijo 1,108).
+Lo que mide el oráculo es cuánto vale conocer el cero (0,330 con la mediana de f).
+
+### Películas reales con constantes conocidas (`aplicar.py`, modelo local)
+
+| película | f verdadero | f que decide el NPE | P(kdig = 0) | error koff / kdig del NPE |
+|---|---|---|---|---|
+| SAUJ7P | 0,55 | 0,33 | 0,26 | 0,17 / 0,22 |
+| FZKVZK (kdig = 0) | 0 | 0,35 | 0,34 | 0,18 / **1,18** |
+| X6BIQ3 | 0,73 | **0** | 0,51 | 0,56 / **1,90** |
+
+Error medio del reparto (suma tomada de v2): NPE koff 0,305, kdig **1,10**; v1 koff 0,074, kdig 0,042. La cifra de v1 es
+optimista (su regla «C12 → kdig = 0» sale de estos mismos ejemplos; en la evaluación estricta su kdig es ~0,55), pero el
+NPE sigue siendo peor y **falla justo en el cero**: no lo detecta en FZKVZK y lo declara en X6BIQ3.
+kon, suma y D_anchor del NPE salen bien (SAUJ7P: kon 0,0159 frente a 0,0169 real; D 0,646 frente a 0,668).
+
+Por condición (data/ y ejemplos, mediana de las películas): con agotamiento fuerte (C01, C02, C08, C13) `P(kdig = 0)` ≈ 0 y
+f entre 0,56 y 0,71, coherente con que digieren. En C04 y C12, donde v1 apuesta por cero, el NPE da `P(kdig = 0)` 0,25 y
+0,39 (f = 0,475 y 0,19): solo C12 sale algo más bajo que las demás. Dispersión grande entre réplicas (C06: f de 0 a 0,62).
+En test el NPE da kdig = 0 en 4 películas (v1: 8). La regla de `rel_lps_conc` de `aplicar.py` acierta el 96 % en data/.
+**No se cumplen los criterios 2 y 3 de §6 del `CONTEXTO.md`**: la entrega sigue siendo v2 + reparto de v1.
+
+### Qué hace el NPE cuando kdig > 0 (2 482 simulaciones de validación)
+
+| | NPE | f = 0,64 fijo |
+|---|---|---|
+| koff | **0,277** | 0,302 |
+| kdig | 0,357 | **0,263** |
+| kdig, sin contar falsas alarmas | 0,274 | **0,244** |
+
+Sí aprende algo de f (correlación con el f verdadero 0,39; error absoluto 0,21 frente a 0,24 de f = 0,5 constante), pero
+solo cuando el LPS cae más de ~3 %: correlación 0,15 con caída < 3 %, 0,44–0,48 con caída mayor. Lo que arruina kdig son
+las **falsas alarmas**: en el 7,2 % de las películas con kdig > 0 decide «cero», con error 1,42 cada una.
+kon, suma y D_anchor en simulación: 0,014 / 0,011 / 0,011.
+
+### Resultado negativo: cambiar la regla de decisión del cero no ayuda
+
+Probado sobre las 3 600 simulaciones de validación (`modelo_local/validacion_filas.csv`; suma de errores koff + kdig):
+
+| regla | koff | kdig | suma |
+|---|---|---|---|
+| **decisión actual (pérdida esperada con P(cero) y la posterior de f)** | 0,221 | 0,554 | **0,775** |
+| nunca cero, f = mediana del NPE | 0,241 | 0,644 | 0,885 |
+| cero si P > 0,5, si no la mediana | 0,236 | 0,580 | 0,816 |
+| cero si P > 0,8, si no la mediana | 0,241 | 0,631 | 0,872 |
+| f = 0,30 fijo / f = 0,64 fijo | 0,262 / 0,343 | 0,690 / 0,764 | 0,952 / 1,108 |
+| oráculo del cero + mediana de f | 0,177 | 0,153 | 0,330 |
+
+La decisión actual ya es la mejor que no usa el oráculo: sube o baja el umbral, o nunca decir cero, solo empeora. Lo que
+falta (0,775 → 0,330) es el coste de **no saber cuándo kdig es cero**, y eso no se arregla con la regla de decisión.
+Tampoco ayuda cambiar el resumen para «distinguir cómo se perdió un enlace»: en una trayectoria suelta por koff y por
+kdig son eventos idénticos; la única diferencia es colectiva (la caída de LPS) y ya está en la entrada.
+Más simulaciones tampoco (13 992 frente a 30 000: mismas cifras).
+
+### Qué se podría probar (dos opciones; ninguna promete mejora)
+
+**Opción 1. Híbrido: el cero lo decide v1, el reparto lo decide el NPE.**
+- Qué: `kdig = 0` en las películas que v1 marca como cero (`salidas/v1/clasificacion_test.csv`, columna `kdig0`; en data/ las
+  condiciones C04 y C12); en el resto, `f` = mediana del NPE (`f_mediana` de `v4_hmm/resultados/reparto_npe.csv`) en vez de 0,64.
+- Por qué: elimina las falsas alarmas y aprovecha lo que cada método sabe hacer (v1: el cero por la condición; NPE: algo
+  de f con agotamiento > 3 %).
+- Cómo evaluarlo: no se puede en simulación (v1 no está definido allí). Solo con los 3 ejemplos y la coherencia entre réplicas.
+  Con lo medido hasta ahora, sin falsas alarmas el NPE queda igual que 0,64 en simulación (koff 0,282 frente a 0,298; kdig
+  0,274 frente a 0,244; suma 0,556 frente a 0,542) y en los ejemplos no lo supera (X6BIQ3: mediana 0,38 frente a 0,73 real).
+  **Esperar un resultado neutro**; solo tendría sentido aplicarlo en las condiciones con caída de LPS > ~3 % (C01, C02, C08 y C13), donde el NPE sí se correlaciona con f, y dejar 0,64 en el resto.
+- Coste: 1–2 h, solo CPU, con lo que ya hay. Sin riesgo para la entrega actual.
+
+**Opción 2. Arreglar el arranque del EM en las simulaciones y reentrenar** (lo propone también el issue #6).
+- Qué: en `correr.py::una_sim` el EM arranca en los parámetros verdaderos con `c_med = (1 + c_final)/2`:
+  `th0 = dict(kon_c = kon·c_med/FACT, koff_kdig = suma/FACT, D_anchor = D/FACT, ...)`. Eso (a) deja `l_kon_c`, `l_suma` y `l_D` pegados
+  a la verdad (0 de 30 000 convergieron; se mueven 0,014–0,017 dex frente a 0,047–0,084 de error real de v2) y (b) mete
+  **información del agotamiento** en la entrada, porque `c_med` depende de cuánto LPS se digirió: una fuga que en las
+  películas reales no existe. Propuesta: quitar `c_med`, y arrancar de `verdad × exp(N(0, σ))` con σ ≈ 0,05–0,08 dex (el error de v2
+  frente a la verdad), o dejar converger el EM (`max_pasos` alto, más lento).
+- Cómo: borrar `salidas/npe/sims/`, regenerar (el `.npz` solo guarda los resúmenes ya calculados; los JSON crudos no están en el
+  repo): unas 2 h con 120 núcleos para 30 000 (basta con ~10 000: más simulaciones no mejoraban); repetir `comprobar.py`;
+  reentrenar con `entrenar.py` (~6 min) y volver a correr `aplicar.py --sin-entrega`.
+- Qué esperar: la validación en simulación **empeorará** (la entrada ya no será artificialmente limpia); lo que se busca es que
+  el comportamiento en las películas reales (los 3 ejemplos y las condiciones) se parezca al de la simulación. Mejora de
+  koff/kdig reales: no garantizada, y la señal de fondo sigue siendo la misma (caída de LPS < 8 % en el 55 % de los casos).
+- Aceptar solo si: en los 3 ejemplos no empeora el reparto de v1 y detecta el cero en FZKVZK sin declararlo en X6BIQ3.
+
+Archivos de esta segunda lectura (sin versionar a fecha 17 dic): `v4_hmm/modelo_local/` (modelo reentrenado aquí),
+`v4_hmm/resultados/reparto_npe.csv` y `resumen_v4.json` (salida de `aplicar.py --sin-entrega`) y la opción `--npz` de `entrenar.py`.
+
 ## Reproducir
 
 ```bash
 python3 -I v4_hmm/comprobar.py     # contrasta las simulaciones con las películas reales
-python3 -I v4_hmm/entrenar.py      # reentrena y vuelve a validar (~4 min)
+python3 -I v4_hmm/entrenar.py      # reentrena desde los JSON de salidas/npe/sims
+python3 -I v4_hmm/entrenar.py --npz v4_hmm/sims/sims_v4_30000.npz --modelo v4_hmm/modelo_local   # sin los JSON (~6 min en CPU)
+python3 -I v4_hmm/aplicar.py --modelo v4_hmm/modelo_local --sin-entrega   # películas reales
 ```
 
 Hace falta `torch` y `sbi` (unos 1,1 GB con `python3 -m venv --system-site-packages`).

@@ -1,0 +1,49 @@
+/home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/.venv/lib64/python3.14/site-packages/sbi/inference/trainers/npe/npe_base.py:266: UserWarning: Data has extreme outliers in dimension(s) [3, 13, 15, 20, 21, 22, 26, 27, 28, 29, 31, 33, 34] (beyond 10.0x IQR from quartiles). This may cause precision loss during z-scoring, where distinct values become indistinguishable. Consider removing outliers from your data or setting `z_score_x='none'` (though this may affect training).
+  warn_if_invalid_for_zscoring(x)
+30000 simulaciones (0.30 con kdig = 0), 26400 de entrenamiento, 3600 de validacion, 41 componentes
+ Training neural network. Epochs trained: 1 Training neural network. Epochs trained: 2 Training neural network. Epochs trained: 3 Training neural network. Epochs trained: 4 Training neural network. Epochs trained: 5 Training neural network. Epochs trained: 6 Training neural network. Epochs trained: 7 Training neural network. Epochs trained: 8 Training neural network. Epochs trained: 9 Training neural network. Epochs trained: 10 Training neural network. Epochs trained: 11 Training neural network. Epochs trained: 12 Training neural network. Epochs trained: 13 Training neural network. Epochs trained: 14 Training neural network. Epochs trained: 15 Training neural network. Epochs trained: 16 Training neural network. Epochs trained: 17 Training neural network. Epochs trained: 18 Training neural network. Epochs trained: 19 Training neural network. Epochs trained: 20 Training neural network. Epochs trained: 21 Training neural network. Epochs trained: 22 Training neural network. Epochs trained: 23 Training neural network. Epochs trained: 24 Training neural network. Epochs trained: 25 Training neural network. Epochs trained: 26 Training neural network. Epochs trained: 27 Training neural network. Epochs trained: 28 Training neural network. Epochs trained: 29 Training neural network. Epochs trained: 30 Training neural network. Epochs trained: 31 Training neural network. Epochs trained: 32 Training neural network. Epochs trained: 33 Training neural network. Epochs trained: 34 Training neural network. Epochs trained: 35 Training neural network. Epochs trained: 36 Training neural network. Epochs trained: 37 Training neural network. Epochs trained: 38 Training neural network. Epochs trained: 39 Training neural network. Epochs trained: 40 Training neural network. Epochs trained: 41 Training neural network. Epochs trained: 42 Training neural network. Epochs trained: 43 Training neural network. Epochs trained: 44 Training neural network. Epochs trained: 45 Training neural network. Epochs trained: 46 Training neural network. Epochs trained: 47 Training neural network. Epochs trained: 48 Training neural network. Epochs trained: 49 Training neural network. Epochs trained: 50 Training neural network. Epochs trained: 51 Training neural network. Epochs trained: 52 Training neural network. Epochs trained: 53 Training neural network. Epochs trained: 54 Training neural network. Epochs trained: 55 Training neural network. Epochs trained: 56 Training neural network. Epochs trained: 57 Training neural network. Epochs trained: 58 Training neural network. Epochs trained: 59 Training neural network. Epochs trained: 60 Training neural network. Epochs trained: 61 Training neural network. Epochs trained: 62 Training neural network. Epochs trained: 63 Training neural network. Epochs trained: 64 Training neural network. Epochs trained: 65 Training neural network. Epochs trained: 66 Training neural network. Epochs trained: 67 Training neural network. Epochs trained: 68 Training neural network. Epochs trained: 69 Training neural network. Epochs trained: 70 Training neural network. Epochs trained: 71 Training neural network. Epochs trained: 72 Training neural network. Epochs trained: 73 Training neural network. Epochs trained: 74 Training neural network. Epochs trained: 75 Training neural network. Epochs trained: 76 Training neural network. Epochs trained: 77 Training neural network. Epochs trained: 78 Training neural network. Epochs trained: 79 Training neural network. Epochs trained: 80 Training neural network. Epochs trained: 81 Training neural network. Epochs trained: 82 Training neural network. Epochs trained: 83 Training neural network. Epochs trained: 84 Training neural network. Epochs trained: 85 Training neural network. Epochs trained: 86 Training neural network. Epochs trained: 87 Training neural network. Epochs trained: 88 Training neural network. Epochs trained: 89 Training neural network. Epochs trained: 90 Training neural network. Epochs trained: 91 Training neural network. Epochs trained: 92 Training neural network. Epochs trained: 93 Training neural network. Epochs trained: 94 Training neural network. Epochs trained: 95 Training neural network. Epochs trained: 96 Training neural network. Epochs trained: 97 Training neural network. Epochs trained: 98 Training neural network. Epochs trained: 99 Training neural network. Epochs trained: 100 Training neural network. Epochs trained: 101 Training neural network. Epochs trained: 102 Training neural network. Epochs trained: 103 Training neural network. Epochs trained: 104 Training neural network. Epochs trained: 105 Training neural network. Epochs trained: 106 Training neural network. Epochs trained: 107 Training neural network. Epochs trained: 108 Training neural network. Epochs trained: 109 Training neural network. Epochs trained: 110 Training neural network. Epochs trained: 111 Training neural network. Epochs trained: 112 Training neural network. Epochs trained: 113 Training neural network. Epochs trained: 114 Training neural network. Epochs trained: 115 Training neural network. Epochs trained: 116 Training neural network. Epochs trained: 117 Training neural network. Epochs trained: 118 Training neural network. Epochs trained: 119 Training neural network. Epochs trained: 120/home/jhonatan/JAM/Hackaton_ML/Single_bond_kinetics/.venv/lib64/python3.14/site-packages/nflows/transforms/lu.py:80: UserWarning: torch.triangular_solve is deprecated in favor of torch.linalg.solve_triangularand will be removed in a future PyTorch release.
+torch.linalg.solve_triangular has its arguments reversed and does not return a copy of one of the inputs.
+X = torch.triangular_solve(B, A).solution
+should be replaced with
+X = torch.linalg.solve_triangular(A, B). (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/native/BatchLinearAlgebra.cpp:2259.)
+  outputs, _ = torch.triangular_solve(
+
+Neural network successfully converged after 120 epochs.
+
+VALIDACION EN SIMULACIONES APARTADAS (error medio |log10|, metrica oficial)
+  acierto de kdig = 0: 0.731   cobertura del intervalo 90 % de f: 0.884
+  NPE              koff 0.221  kdig 0.554
+  f = 0,64 fijo    koff 0.343  kdig 0.765
+  v1 ideal (cero siempre acertado + 0,64)  koff 0.208  kdig 0.181
+  de paso: kon 0.014  suma 0.011  D 0.011
+
+por grupo de agotamiento verdadero (1 - c final):
+                       n   koff   kdig  koff_fijo  kdig_fijo  koff_v1ideal  kdig_v1ideal  P_kdig0  ancho_f
+grupo                                                                                                     
+8 a 20 %             565  0.332  0.387      0.291      0.181         0.291         0.181    0.246    0.891
+< 8 %               1495  0.241  0.400      0.292      0.329         0.292         0.329    0.304    0.921
+agotamiento > 20 %   422  0.332  0.161      0.352      0.138         0.352         0.138    0.058    0.932
+kdig = 0            1118  0.096  0.992      0.435      1.879         0.000         0.000    0.419    0.827
+
+por condicion de la plantilla:
+        n   koff   kdig  kdig_fijo   agot
+cond                                     
+C01   214  0.213  0.421      0.780  0.150
+C02   245  0.172  0.408      0.804  0.125
+C03   255  0.269  0.648      0.716  0.016
+C04   256  0.239  0.495      0.565  0.028
+C05   253  0.189  0.596      0.789  0.065
+C06   226  0.219  0.610      0.861  0.037
+C07   224  0.266  0.677      0.765  0.019
+C08   258  0.173  0.377      0.721  0.206
+C09   230  0.213  0.663      0.888  0.054
+C10   244  0.209  0.577      0.829  0.070
+C11   274  0.216  0.550      0.796  0.082
+C12   237  0.239  0.482      0.576  0.045
+C13   234  0.205  0.351      0.788  0.185
+C14   230  0.279  0.741      0.783  0.006
+C15   220  0.222  0.745      0.838  0.034
+
+real	5m53,278s
+user	23m0,856s
+sys	0m4,171s

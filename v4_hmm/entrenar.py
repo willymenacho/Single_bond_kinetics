@@ -43,6 +43,15 @@ def cargar_sims(carpeta):
     return np.array(X), np.array(T), meta
 
 
+def cargar_npz(ruta):
+    """Lee las simulaciones ya resumidas (sims_v4_30000.npz) con el mismo formato que `cargar_sims`."""
+    z = np.load(ruta, allow_pickle=False)
+    assert list(z["nombres"]) == list(R.NOMBRES), "el orden de componentes del .npz no coincide con resumen.NOMBRES"
+    meta = [dict(semilla=int(a), cond=str(b), c_final=float(c), L_ref=np.nan, N=int(d), dt=float(e))
+            for a, b, c, d, e in zip(z["semilla"], z["cond"], z["c_final"], z["N"], z["dt"])]
+    return z["X"].astype(np.float64), z["T"].astype(np.float64), meta
+
+
 def columnas():
     return [i for i, n in enumerate(R.NOMBRES) if n not in QUITAR]
 
@@ -97,6 +106,7 @@ class Modelo:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sims", type=Path, default=BASE / "salidas" / "npe" / "sims")
+    ap.add_argument("--npz", type=Path, default=None, help="simulaciones ya resumidas (en vez de --sims)")
     ap.add_argument("--modelo", type=Path, default=AQUI / "modelo")
     ap.add_argument("--val", type=float, default=0.12)
     ap.add_argument("--semilla", type=int, default=0)
@@ -109,7 +119,7 @@ def main():
     from sklearn.ensemble import HistGradientBoostingClassifier
 
     torch.manual_seed(a.semilla)
-    X, T, meta = cargar_sims(a.sims)
+    X, T, meta = cargar_npz(a.npz) if a.npz else cargar_sims(a.sims)
     cols = columnas()
     X = X[:, cols]
     n = len(X)
