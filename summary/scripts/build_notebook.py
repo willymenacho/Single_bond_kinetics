@@ -275,20 +275,21 @@ md(f"""
 of `kon` at the start. In C08 it gives a ratio of 3.1 instead of 6, and one replica falls far below the
 other four.
 
-**The models that follow the LPS, c(t), fix it.** The second solution gives 6.1. The final model
-{"gives the values shown above." if READY else "result goes here: " + PEND + "."}
+**The models that follow the LPS, c(t), fix it.** {"v6 gives 6.4" if READY else PEND} and the second solution 6.1, and the outlying
+replica of C08 joins the others.
 
-**The test is not one-sided.** Outside C08 the differences are small, and v5 is closer than the second
-solution in three of the other four comparisons (C10, C11 and C15). These ratios are evidence, not a measured error: the statement
+**The test is not one-sided.** In the other four comparisons v5 is as close to the expected value as v6, or
+slightly closer. But there v6 is never more than 17 % off, while v5 misses C08 by half. These ratios are evidence, not a measured error: the statement
 warns that conditions can also differ in unknown ways.
 
 **Why v6 is the main solution**
 
-1. It keeps the bond accuracy of v5 and corrects its one clear failure.
+1. It has the best bond accuracy of all our models and corrects the one clear failure of v5.
 2. It is a single model that grows step by step from v0, so each change can be explained and measured.
 3. The second solution has its own code, also models c(t) and recovers the same factor of 6. The two are
-   not fully independent: they share the `koff`/`kdig` rule of v1, and v6 was written with the other
-   estimator already known. **The second solution is not less accurate than v6**; we submit it alongside.
+   not fully independent: both start from the `koff`/`kdig` rule of v1, and v6 was written with the other
+   estimator already known. **The second solution is slightly better on
+   `kon` and `D_anchor` in the examples**, and slightly worse on bonds; we submit it alongside.
 """)
 
 md(r"""
@@ -382,7 +383,8 @@ plt.tight_layout()
 md(r"""
 Detecting the movies without digestion and using a fixed share of 64 % beat the neural estimator (NPE).
 More simulations did not help the NPE: going from 14,000 to 30,000 changed only the third decimal. v6
-starts from that 64 % and adjusts it where it detects LPS running out.
+starts from that 64 % and adjusts it where it detects LPS running out. In the examples this adjustment does
+not beat the fixed share; we keep it because it is the only part of the split that comes from the data.
 
 **The split is an informed estimate, not a measurement.** The 64 % comes from the example movies, and the
 rule "no digestion in C04 and C12" rests on a single example. Without using the movie being scored, the

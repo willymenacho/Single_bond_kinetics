@@ -10,4 +10,5 @@ v1,v1 rate split + N,0.4807,0.5958,0.1406,0.1674,0.0309,0.0460,v1_hmm/resultados
 v2,v2 per-particle scale,0.5504,0.4874,0.0237,0.1023,0.0267,0.0182,v2_hmm/resultados,no,v2_hmm
 pair,pair-emission HMM,0.5514,0.4857,,,,,,no,tested_models/hmm_pair_emission
 v5,v5 diffusion law,0.5577,0.4747,0.0221,0.0873,0.0297,0.0059,v5_hmm/resultados,no,v5_hmm
+v6,v6 LPS depletion + own rates,0.5648,0.4636,0.0162,0.0902,0.0325,0.0054,v6_hmm/resultados,no,v6_hmm
 v3c,LPS-depletion HMM (v3c),0.5600,0.4720,0.0106,0.0811,0.0378,0.0041,tested_models/lps_depletion_hmm/v3c_submission/resultados,no,tested_models/lps_depletion_hmm

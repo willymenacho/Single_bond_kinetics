@@ -12,23 +12,23 @@ the constants that govern those bonds: `kon`, `koff`, `kdig` and `D_anchor`.
 
 | | Main: v6 | Second: LPS-depletion HMM (v3c) |
 |---|---|---|
-| Folder | `v6_hmm/` (PENDING-V6) | [`tested_models/lps_depletion_hmm/`](tested_models/lps_depletion_hmm/) |
-| Bonds, exactly right | PENDING-V6 | 56.0 % |
-| `kon`, mean \|log10\| error | PENDING-V6 | 0.011 |
-| `koff` / `kdig` | PENDING-V6 | 0.081 / 0.038 |
-| `D_anchor` | PENDING-V6 | 0.004 |
-| `kon` ratio C08/C09, expected 6 | PENDING-V6 | 6.1 |
+| Folder | [`v6_hmm/`](v6_hmm/) | [`tested_models/lps_depletion_hmm/`](tested_models/lps_depletion_hmm/) |
+| Bonds, exactly right | **56.5 %** | 56.0 % |
+| `kon`, mean \|log10\| error | 0.016 | **0.011** |
+| `koff` / `kdig` | 0.090 / **0.033** | **0.081** / 0.038 |
+| `D_anchor` | 0.005 | **0.004** |
+| `kon` ratio C08/C09, expected 6 | 6.4 | **6.1** |
 
 Scores come from the organisers' `score.py` on the example movies: three with known bonds and three with
 known constants. Both solutions are hidden Markov models that follow how LPS runs out during the movie. They
-have separate code but share the v1 rule that splits `koff` and `kdig`.
+have separate code, but both start from the v1 rule that splits `koff` and `kdig`.
 
 ## Folders
 
 | Folder | What it is |
 |---|---|
 | [`summary/`](summary/) | notebook, two-page summary, figures and the scripts behind them |
-| `v6_hmm/` | **main solution** (PENDING-V6) |
+| [`v6_hmm/`](v6_hmm/) | **main solution**, with an [interactive viewer](v6_hmm/visor/) |
 | [`v5_hmm/`](v5_hmm/) | corrected diffusion law |
 | [`v2_hmm/`](v2_hmm/) | diffusion scale for each particle, exact fit of the rates |
 | [`v1_hmm/`](v1_hmm/) | split of `koff` and `kdig`, and `N` of the test movies |
@@ -37,6 +37,24 @@ have separate code but share the v1 rule that splits `koff` and `kdig`.
 
 The versions build on each other: v6 starts from the results of v5 and v1, so the folders stay together.
 The fit **never reads the true bonds**.
+
+## Download
+
+```bash
+git clone https://github.com/willymenacho/Single_bond_kinetics.git
+```
+
+Every version keeps its bonds at each position in zip files, 690 MB in total. To leave them out and get the
+code, constants, summary and notebook (about 60 MB):
+
+```bash
+git clone --filter=blob:none --no-checkout --single-branch https://github.com/willymenacho/Single_bond_kinetics.git
+cd Single_bond_kinetics
+git sparse-checkout set --no-cone '/*' '!*.zip'
+git checkout main
+```
+
+`git sparse-checkout disable` brings the zip files back when you need them.
 
 ## Run it
 

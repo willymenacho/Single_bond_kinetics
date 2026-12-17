@@ -28,10 +28,8 @@ Without C08, the comparison between conditions slightly favours v5.
 
 | File | Content |
 |---|---|
+| `resultados/bonds_data.zip`, `bonds_test.zip` | the bonds at every position: 150 movies, 56,212,606 rows (125 MB) |
 | `resultados/params_data.csv`, `params_test.csv` | the constants and `N` |
 | `resultados/puntuacion_ejemplos.txt` | output of the official `score.py` |
 | `comparar.py`, `combinar.py`, `control_n.py` | comparison with v5, combination of the two parts, check of `N` |
 | `config/`, `grupos/`, `parches/`, `mogon/` | settings, patches and cluster jobs |
-
-The bonds of every position (125 MB, 150 movies, 56,212,606 rows) are on the
-[`entrega-v3c`](https://github.com/willymenacho/Single_bond_kinetics/tree/entrega-v3c/v3c_pablo/resultados) branch, to keep this one light.
