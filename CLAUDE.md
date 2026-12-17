@@ -223,16 +223,17 @@ scripts/py -c "import bondkin; print(bondkin.DATA_ROOT)"
 │   ├── download_data.sh     Zenodo download + size/MD5/CRC check + read-only extraction
 │   ├── inspect_dataset.py   dataset inventory → docs/_inventory.md
 │   ├── make_figures.py      figures F1–F15 → results/figures/ (--publish: docs/figures/)
-│   ├── make_explorer.py     docs/explorer.html from the stored fits (explorer_template.html)
+│   ├── make_explorer.py     docs/explorer.html from the stored fits (bondkin.explorer)
 │   └── probes/              planning probes P1–P5 (evidence for the plan; not pipeline code)
 ├── config/                 constants.toml: global model constants with provenance (WP2 refits)
 ├── src/bondkin/            the package: io, prep, nuisance, ladder, baseline, constants,
 │                            emission, spread, generator, hmm, fit, simulate, depletion,
 │                            select, hierarchy, decide, events, submission, scoring, provenance,
-│                            viz (07 § 13)
+│                            viz, explorer (07 § 13; explorer_template.html is its page)
 ├── tests/                  unittest checks and recovery tests on simulated movies (simtools.py)
 ├── notebooks/              01_demo (one movie end to end), 02_results_tour (all results), both
-│                            executed; built by make_demo.py and make_tour.py
+│                            executed, both with the track explorer embedded
+│                            (bondkin.explorer); built by make_demo.py and make_tour.py
 ├── data/                   raw/ (READ-ONLY) · interim/ · processed/   [not versioned]
 ├── results/                tables/ (generated, versioned) · figures/ (scratch, not versioned)
 └── submission/             generated answer folder (README, params_*.csv and manifest.json

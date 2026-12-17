@@ -18,7 +18,8 @@ few frames.*
 [`notebooks/01_demo.ipynb`](notebooks/01_demo.ipynb) · all results with their figures,
 [`notebooks/02_results_tour.ipynb`](notebooks/02_results_tour.ipynb) · single tracks, their
 posterior and the movie's LPS clock in the interactive explorer,
-[`docs/explorer.html`](docs/explorer.html) (open the file in a browser; GitHub shows its source).
+[`docs/explorer.html`](docs/explorer.html) (open the file in a browser; GitHub shows its source);
+the same explorer is embedded in both notebooks.
 
 - Official statement (Miro card and dataset README, verbatim) and our reading:
   [`docs/00-problem-statement.md`](docs/00-problem-statement.md)
@@ -156,9 +157,17 @@ Notebooks and explorer (all committed with their outputs):
 
 | What | Shows | Needs |
 |---|---|---|
-| [`notebooks/01_demo.ipynb`](notebooks/01_demo.ipynb) | the method on one example movie, end to end: tracks, fit, posterior of k, confusion, one track in full, ladder, calibration | the dataset; about 1 minute |
-| [`notebooks/02_results_tour.ipynb`](notebooks/02_results_tour.ipynb) | every result with its figure (F1–F15) and the numbers behind it, for all 150 movies | `results/tables/` (versioned); F3, F4 and F14 also read the pipeline's `data/processed/` |
+| [`notebooks/01_demo.ipynb`](notebooks/01_demo.ipynb) | the method on one example movie, end to end: tracks, fit, posterior of k, confusion, one track in full, six tracks in the embedded explorer, ladder, calibration | the dataset; about 1 minute |
+| [`notebooks/02_results_tour.ipynb`](notebooks/02_results_tour.ipynb) | every result with its figure (F1–F15) and the numbers behind it, for all 150 movies; in section 4 the explorer itself, embedded (the 8 movies and 48 tracks of the page, a movie with six times more LPS, one long track) | `results/tables/` (versioned); F3, F4, F14 and the explorer also read the pipeline's `data/processed/`, the explorer the dataset too; about half a minute |
 | [`docs/explorer.html`](docs/explorer.html) | 48 real tracks of 8 movies: path coloured by k, P(k \| track), step length, the movie's LPS clock and submitted parameters; slider and play | a browser (plotly.js from its CDN; `scripts/py scripts/make_explorer.py --offline` embeds it) |
+
+The explorer inside a notebook is the same page in an `<iframe>` (`bondkin.explorer`): it runs
+in the browser, so JupyterLab shows it once the cell is run or the notebook is trusted
+(`jupyter trust notebooks/02_results_tour.ipynb`; checked in JupyterLab 4.5, VS Code not
+checked), and GitHub's static rendering does not run it. In a notebook any of the 156 movies and
+any track can be opened:
+`explorer.show("79CHLZ")`, `explorer.show(("examples_bonds", "BWPU3Z"), track_ids=[209])`, or
+`explorer.show_posterior(st, gamma)` for a fit made in the session.
 
 ```bash
 scripts/py notebooks/make_demo.py && scripts/py -m jupyter nbconvert --to notebook --execute --inplace notebooks/01_demo.ipynb
@@ -201,7 +210,7 @@ N = 18 test movies (`v4p18`) and the twin runs whose tables `run_hierarchy.py` r
 | [`docs/07-model-and-methods.md`](docs/07-model-and-methods.md) | the generative model as measured, likelihood, algorithms, module interfaces, validation |
 | [`docs/08-results.md`](docs/08-results.md) | **results and validation**: every number with its command and in-sample flag; figures F1–F15 |
 | [`docs/figures/`](docs/figures/) · [`docs/explorer.html`](docs/explorer.html) | published figures F1–F15 and the animated track; interactive explorer |
-| [`notebooks/`](notebooks/) | `01_demo` (one movie end to end) and `02_results_tour` (all results), executed |
+| [`notebooks/`](notebooks/) | `01_demo` (one movie end to end) and `02_results_tour` (all results), executed; both embed the track explorer |
 | [`results/tables/`](results/tables/) | the tables behind every number (scorer outputs, twins, validation, hierarchy) |
 | [`deliverables/`](deliverables/) | hackathon summary and video script |
 | [`docs/challenge/`](docs/challenge/README.md) | official material verbatim (Miro card, organisers' README, dataset README, `score.py`, Zenodo record) and every link |
@@ -217,7 +226,8 @@ scripts/       pipeline (fit, decode, profiles, select, hierarchy, submission, s
                probes/ (planning probes)
 src/bondkin/   the package: readers, step arrays, nuisance, ladder, emission, HMM (generator,
                hmm, fit), simulator, depletion, N selection, hierarchy, decisions, events,
-               submission, scoring, viz (every figure)
+               submission, scoring, viz (every figure), explorer (the interactive page, as
+               a file or as a notebook output)
 deliverables/  hackathon summary and video script
 config/        constants.toml: global model constants with provenance
 tests/         unittest checks

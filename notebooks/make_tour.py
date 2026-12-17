@@ -6,7 +6,10 @@
 Kept as a script so the notebook's cells are reviewed as code. The notebook refits nothing: it
 reads results/tables/ (versioned) and, for F3, F4 and F14, data/processed/ (posteriors and
 depletion profiles written by the pipeline). Figures are drawn by bondkin.viz, the same functions
-scripts/make_figures.py publishes under docs/figures/. Deterministic (jitter seed 20261217).
+scripts/make_figures.py publishes under docs/figures/. Section 4 also embeds the interactive
+track explorer (bondkin.explorer, the page of docs/explorer.html): it recomputes the bond
+posterior of the movies shown from the stored fits (data/processed/fits/v4; needs the dataset)
+and checks it against the stored decode. Deterministic (jitter seed 20261217).
 """
 
 from __future__ import annotations
@@ -35,8 +38,9 @@ pipeline (`results/tables/`, `data/processed/`) and runs in seconds. Each number
 *in-sample* (tuned on the same example movies) or *validated* (twins with known truth, or movies
 not used for the choice); the full record, with the command behind each number, is
 [`docs/08-results.md`](../docs/08-results.md). The method on one movie, end to end, is in
-[`01_demo.ipynb`](01_demo.ipynb); single tracks can be browsed in the interactive explorer
-(`docs/explorer.html`). Bond counts and rates inferred from motion are model-based estimates:
+[`01_demo.ipynb`](01_demo.ipynb); single tracks can be browsed interactively in section 4 (the
+explorer of `docs/explorer.html`, embedded). Bond counts and rates inferred from motion are
+model-based estimates:
 the model is stated in [`docs/07-model-and-methods.md`](../docs/07-model-and-methods.md).
 
 Units: positions µm, time s, D µm²/s, rates 1/s. Data: Conca, D. V., & Bally, M. (2026).
@@ -105,6 +109,33 @@ counts differ in mobility by less than a factor two while a single step scatters
 so a state that lasts a few frames leaves no trace. An animated version of this figure is
 `docs/figures/F3_track.gif`."""),
     ("code", """viz.show(viz.track())"""),
+    ("md", """**The same view, interactive.** The cell below embeds the explorer of
+`docs/explorer.html`: pick a movie and a track, press *Play* or drag the slider, and the
+particle moves along its path while the posterior P(k | track), the step length and the movie's
+LPS clock (section 8) follow. Eight movies, six tracks each: the three bond examples (truth
+drawn in black) and, without truth, one movie each of C13 (six times more particles), C01
+(N = 18), C10 (dt = 0.2 s), C11 (dt = 5 s) and an N = 18 test movie. Nothing is refitted: the
+posterior is recomputed here from the stored fits and has to reproduce the stored decode (the
+lines printed above the view). The tracks are the six of 80–450 positions with the widest range
+of decoded k in each movie: illustrations, not a random sample.
+
+The view runs in the browser (plotly.js, loaded from its CDN; `explorer.show(offline=True)`
+embeds the library, about 5 MB), so it stays alive in the saved notebook: JupyterLab shows it
+once the cell is run or the notebook is trusted, and so should any front end that runs JavaScript
+in its outputs (VS Code; not checked). A static renderer such as GitHub does not run it: the
+figure above is the static version."""),
+    ("code", """from bondkin import explorer
+
+explorer.show(verbose=True)"""),
+    ("md", """Any of the 156 movies opens the same way, by its id, and any of its tracks by
+`track_ids`. Two examples. A movie with six times more LPS (C08): up to six bonds are decoded and
+the clock falls well below 1, the depletion that only cleavage causes. And one long track of the
+bond example BWPU3Z (1,493 positions, longer than the tracks kept above; that movie's median
+track has 1,741): the true count changes 53 times, and the posterior follows the slow level, not
+the single changes."""),
+    ("code", """# C08: six times more LPS
+explorer.show("79CHLZ", n_tracks=3, verbose=True)"""),
+    ("code", """explorer.show(("examples_bonds", "BWPU3Z"), track_ids=[209], verbose=True)"""),
 
     ("md", """## 5. How good are the bond counts, and why not better?
 

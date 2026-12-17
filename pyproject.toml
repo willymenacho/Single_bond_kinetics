@@ -23,6 +23,9 @@ dev = ["pytest", "ruff"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+bondkin = ["*.html"]        # explorer_template.html, the page of bondkin.explorer
+
 [tool.ruff]
 line-length = 100
 target-version = "py312"

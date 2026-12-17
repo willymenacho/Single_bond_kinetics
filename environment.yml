@@ -24,7 +24,7 @@ dependencies:
   # Plotting
   - matplotlib      # figures (bondkin.viz); its Pillow writer makes docs/figures/F3_track.gif
   - seaborn
-  - plotly          # scripts/make_explorer.py: version and bundle of plotly.js for docs/explorer.html
+  - plotly          # bondkin.explorer: version and bundle of plotly.js (docs/explorer.html, notebooks)
   # Utilities
   - joblib
   - threadpoolctl

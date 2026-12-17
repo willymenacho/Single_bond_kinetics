@@ -220,4 +220,7 @@ F9–F15 draw tables of the sections named; they add no number. Interactive view
 (posterior P(k | track), step length, the movie's c(t) and answers):
 [`docs/explorer.html`](explorer.html), built by `scripts/py scripts/make_explorer.py` from the
 stored v4 fits (8 movies, 48 tracks; the recomputed decode equals the stored one in 100 % of
-their positions).
+their positions). The same view is embedded in the notebooks (`bondkin.explorer`):
+`02_results_tour.ipynb` § 4 shows those 8 movies, a movie with six times more LPS (79CHLZ, C08)
+and one long track (BWPU3Z, track 209, 1,493 positions), each with the same check printed;
+`01_demo.ipynb` § 3 shows six tracks of BWPU3Z with the posterior fitted in that notebook.

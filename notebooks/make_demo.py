@@ -32,9 +32,10 @@ the production scripts (`scripts/run_fit.py`, `scripts/run_decode.py`):
 What it does **not** run (hours of CPU, see `docs/04-technical-plan.md` § 14): the LPS-depletion
 profiles that split kloss into koff and kdig, the choice of N for test movies, the class
 hierarchy. Those results, for all 150 movies, are shown in
-[`02_results_tour.ipynb`](02_results_tour.ipynb); single tracks can be browsed in the
-interactive explorer (`docs/explorer.html`). Model: `docs/07-model-and-methods.md`; results with
-every number: `docs/08-results.md`. The plots are drawn by `bondkin.viz`.
+[`02_results_tour.ipynb`](02_results_tour.ipynb); single tracks of this movie can be browsed
+interactively in section 3, those of other movies in `docs/explorer.html`. Model:
+`docs/07-model-and-methods.md`; results with every number: `docs/08-results.md`. The plots are
+drawn by `bondkin.viz`.
 
 Units: positions µm, time s, D µm²/s, rates 1/s. Run with the project interpreter
 (`scripts/py`, environment `hackathon-microscopia`). The fit never reads the true bond column; it
@@ -131,6 +132,24 @@ hit = (k_mode[sl] == truth[sl]).mean()
 viz.show(viz.track_detail(
     t_s, st.x_um[sl], st.y_um[sl], gamma[sl], truth[sl],
     title=f"{MOVIE}, track {st.track_ids[j]}: {st.n_pos[j]} positions, share exact {hit:.2f}"))"""),
+    ("md", """The same view, interactive, for six tracks of this movie (`bondkin.explorer`: the
+page of `docs/explorer.html`, fed here with the posterior just computed). Choose a track, press
+*Play* or drag the slider: the particle moves along its path, coloured by the decoded bond
+count, while the posterior and the step length follow. The tracks are the six of 80–450
+positions with the widest range of decoded k: illustrations, not a random sample. The LPS clock
+and the submitted parameters are not shown, because this notebook does not compute them.
+
+The view runs in the browser (plotly.js, loaded from its CDN), so it stays alive in the saved
+notebook: JupyterLab shows it once the cell is run or the notebook is trusted, and so should any
+front end that runs JavaScript in its outputs (VS Code; not checked). A static renderer such as
+GitHub does not run it: the figure above is the static version."""),
+    ("code", """from bondkin import explorer
+
+explorer.show_posterior(
+    st, gamma, label=f"{MOVIE}: fitted in this notebook (N = {N}, truth known)",
+    class_label=f"{movie['condition_id']}, fitted in this notebook",
+    note=f"Bond example: share of positions decoded exactly on the whole movie {share:.3f} "
+         f"(fit of this notebook; the truth is used only for this comparison).")"""),
     ("md", """## 4. The physics read back
 
 **Mobility ladder.** Grouping steps by the true bond count and dividing out the noise gives the

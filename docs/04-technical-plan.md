@@ -84,7 +84,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run 17 Dec 07:30 UTC with all ten N = 18 profiles; last regenerated 10:24 UTC with the C10 kloss correction of WP8) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.077, koff 0.238 → 0.110 (first v5: 0.067, 0.100); class-consistent twins kdig 0.256 → 0.037 (first v5: 0.029), 90 % coverage 22/24; 13 exact kdig = 0 (12 C12 movies, two of them examples, + D3AN1V: 11 in the submission); koff/kdig intervals from the joint (f, kloss) posterior; G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
 | WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | done | `scripts/run_hard_twins.py` → `results/tables/twin_hard{,_more}_{rows,summary}`; `run_depletion_twin.py --only C15_hard C05_hard C11_hard C03_hard` → `depletion_twin_hard_*`, `--only C01_hard C10_hard --tag _hard2` → `depletion_twin_hard2_*`; no engine refinement passes G8 (fit = ceiling within 0.002 in every setting); per-class G7 corrections in `run_hierarchy.py` (C15, C11 kon/kloss; C03 kloss, D_anchor; C10 kloss, D_anchor; C01 none); validation table in `07` § 12.1 | 17 Dec |
 | WP9 | Validation report, events, identifiability atlas, figures | done | `bondkin.events`, `scripts/run_validation.py` (events, reliability, ablation, coverage), `scripts/run_atlas.py`, `scripts/make_figures.py`, `tests/test_events.py`; `docs/08-results.md` (all numbers with command and flag); figures F1–F8; event F1 0.27 (twins 0.275); calibration error 0.016; coverage kon 0.89, kloss 0.83, kdig 0.92; atlas: one-factor-at-a-time (9 cells × 2), not factorial | 17 Dec |
-| WP10 | Deliverables and hand-in | in progress | `deliverables/summary.md`, `deliverables/video_script.md`, README rewritten (results, reproduction), `notebooks/01_demo.ipynb` (executed, BWPU3Z: 0.589 exact, fit 57 s in the stored run, 85 s when it ran beside the test suite; five plots), `notebooks/02_results_tour.ipynb` (every result with its figure, from stored outputs), `bondkin.viz` (figures F1–F15, published under `docs/figures/`, F4 redrawn, animated F3; bond counts drawn on a reversed-viridis scale shared by F3, its animation, the demo's track figure and the explorer), interactive explorer `docs/explorer.html` (S2: 8 movies, 48 tracks), `results/tables/` and the kinetic answers of `submission/` versioned; 90 tests green (416 s); open: licence, video recording, Google Docs copy, hand-in channel, Miro card, and which pipeline the team hands in (`origin/main` has its own v5; `06` part B) | 17 Dec |
+| WP10 | Deliverables and hand-in | in progress | `deliverables/summary.md`, `deliverables/video_script.md`, README rewritten (results, reproduction), `notebooks/01_demo.ipynb` (executed, BWPU3Z: 0.589 exact, fit 57 s in the stored run, 85 s when it ran beside the test suite; five plots), `notebooks/02_results_tour.ipynb` (every result with its figure, from stored outputs), `bondkin.viz` (figures F1–F15, published under `docs/figures/`, F4 redrawn, animated F3; bond counts drawn on a reversed-viridis scale shared by F3, its animation, the demo's track figure and the explorer), interactive explorer `docs/explorer.html` (S2: 8 movies, 48 tracks), since 17 Dec built by `bondkin.explorer` and embedded in both notebooks (tour § 4, demo § 3), `results/tables/` and the kinetic answers of `submission/` versioned; 95 tests green (90 took 416 s before the explorer's five); open: licence, video recording, Google Docs copy, hand-in channel, Miro card, and which pipeline the team hands in (`origin/main` has its own v5; `06` part B) | 17 Dec |
 
 Latest scores on the examples (organisers' `score.py`, `results/tables/scores_log.md`):
 
@@ -461,7 +461,7 @@ the documented commands; the hand-in is confirmed by a human.
 | ID | Item | Trigger |
 |---|---|---|
 | S1 | Learned decoder (1D CNN or bi-GRU on displacement sequences plus HMM posteriors, trained on twin movies; GPU) | gate G3 still open after its suspects are exhausted, and before 17 Dec 08:00 Bolivia |
-| S2 | Interactive explorer (one HTML page, Plotly: a movie's tracks coloured by inferred k, the posterior ribbon, c(t)) for the video. **Built 17 Dec**: `scripts/make_explorer.py` → `docs/explorer.html` | v3 archived |
+| S2 | Interactive explorer (one HTML page, Plotly: a movie's tracks coloured by inferred k, the posterior ribbon, c(t)) for the video. **Built 17 Dec**: `scripts/make_explorer.py` → `docs/explorer.html`; the same page inside the notebooks through `bondkin.explorer` (§ 15) | v3 archived |
 | S3 | Command-line tool for experimental tracks: `scripts/fit_tracks.py tracks.parquet --dt-s 1 --n-sites 6` → bonds, parameters, intervals | v3 archived; it is what the card literally asks for ("an analysis pipeline") |
 | S4 | Simulation-based second opinion on the zero call (a small regressor on twin summary statistics) | G5 open |
 
@@ -689,6 +689,33 @@ scored with `score_examples.py --version <v> --what "…" --in-sample partly`).
 
 ## 15. Change log
 
+- **17 Dec, the explorer inside the notebooks (WP10).** The interactive explorer existed only as
+  the page `docs/explorer.html`. No pipeline output and no answer changed. (1) Its code moved
+  from `scripts/make_explorer.py` into the package: `bondkin.explorer` (payload, track choice,
+  rendering) with its page `src/bondkin/explorer_template.html`; the script is now a thin
+  command. The page rebuilt through the module carries the same data as the one published
+  before (embedded payload identical, 1,366,399 characters); the template gained a notebook
+  variant (no page title, lead or footnotes), a frame that follows the height of the page, an
+  optional clock and answer table, and a notice when plotly.js cannot be loaded.
+  (2) `explorer.show(...)` returns an object that displays itself in a notebook as that page
+  inside an `<iframe srcdoc>`: slider and play run in the browser with no kernel round trip,
+  and the view stays in the saved notebook. In a notebook any of the 156 movies and any track
+  can be opened (`show("79CHLZ")`, `show((set, movie), track_ids=[...])`), and a posterior held
+  in the session can be shown without stored outputs (`show_posterior(steps, gamma)`: no clock,
+  no answers). (3) `02_results_tour.ipynb` § 4 embeds the eight movies of the page, 79CHLZ
+  (C08, six times more LPS; c(T) = 0.62 [0.54, 0.71]) and track 209 of BWPU3Z (1,493
+  positions), each with the check "decode = stored in 100 % of positions" printed;
+  `01_demo.ipynb` § 3 embeds six tracks of BWPU3Z with the posterior fitted in that notebook.
+  Every other cell output of both notebooks is identical to the committed one (compared cell
+  by cell). Sizes: tour 1.45 → 3.13 MB, demo 0.46 → 0.60 MB; the tour executes in 26 s.
+  (4) Checked in a headless Chromium: the standalone page (deep link; the notice with the CDN
+  blocked), the embedded view at two widths with and without clock (play, pause, movie and
+  track change, frame height), both notebooks exported to HTML, and the tour opened in
+  JupyterLab 4.5.7 (not trusted: a one-line notice in place of the view; trusted: the view,
+  play and movie change). Not checked: VS Code's notebook view, the Notebook 7 interface, and
+  what GitHub's static rendering shows in place of the view. (5) `tests/test_explorer.py`
+  (five tests on a simulated movie; suite: 95 tests, green). No package was installed: plotly
+  6.6.0 and the Jupyter stack were already in the environment.
 - **17 Dec, visual deliverables (WP10).** The repository showed one notebook with one plot and
   no figure at all (`results/` was ignored and no document embedded an image). Added, without
   changing any pipeline output: (1) `bondkin.viz`, one function per figure, used by
