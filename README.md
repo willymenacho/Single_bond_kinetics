@@ -44,8 +44,8 @@ The fit **never reads the true bonds**.
 git clone https://github.com/willymenacho/Single_bond_kinetics.git
 ```
 
-To skip the bond files of both solutions (four zip files, 250 MB) and get only code, constants, summary and
-notebook:
+Every version keeps its bonds at each position in zip files, 690 MB in total. To leave them out and get the
+code, constants, summary and notebook (about 60 MB):
 
 ```bash
 git clone --filter=blob:none --no-checkout --single-branch https://github.com/willymenacho/Single_bond_kinetics.git
