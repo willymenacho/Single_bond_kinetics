@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Dos cosas para el notebook:
+"""Two things for the notebook:
 
-1. TECHO con los parametros de CADA pelicula de ejemplo. Simula peliculas con el modelo
-   del reto usando el ajuste v2 de 8PXAOX, 9HV39E y BWPU3Z (mismo N, dt, numero y duracion
-   de trazas) y las ajusta igual que a los datos reales. Es el acierto maximo alcanzable
-   cuando el modelo es exacto por construccion: el techo con el que comparar el 55 %.
+1. CEILING with the parameters of EACH example movie. Simulates movies with the challenge
+   model using the v2 fit of 8PXAOX, 9HV39E and BWPU3Z (same N, dt, number and length
+   of tracks) and fits them exactly like the real data. It is the best reachable hit rate
+   when the model is exact by construction: the ceiling to compare the 55 % with.
 
-2. Una TRAZA de ejemplo: enlaces verdaderos frente a los deducidos, con el tamano del paso.
+2. An example TRACK: true bonds versus inferred bonds, with the step size.
 
-    python3 -I analisis/techo_y_traza.py <carpeta_destino>
+    python3 -I analisis/techo_y_traza.py <output_folder>
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -28,7 +28,7 @@ import hmm_v2 as M  # noqa: E402
 
 
 def simular(N, dt, kon, suma, D, off, sD, ntr, nf, dur, seed):
-    """Misma dinamica que el enunciado: nacimiento-muerte + difusion D*e/k."""
+    """Same dynamics as the problem statement: birth-death + diffusion D*e/k."""
     g = np.random.default_rng(seed)
     filas = []
     for tr in range(ntr):
@@ -75,14 +75,14 @@ def techo_una(a):
 
 
 def traza_ejemplo(mid="9HV39E", minimo=400):
-    """Una traza larga: enlaces verdaderos, deducidos y el tamano del paso."""
+    """One long track: true bonds, inferred bonds and the step size."""
     a = pd.read_parquet(DATOS / f"examples_bonds/tracks/{mid}.parquet",
                         columns=["track_id", "frame", "x_um", "y_um", "bonds"])
     v = pd.read_parquet(BASE / f"salidas/v2/examples_bonds/bonds/{mid}.parquet")
     d = a.merge(v, on=["track_id", "frame"], validate="1:1")
     n = d.groupby("track_id").size()
     cam = d[d.track_id.isin(n[n > minimo].index)]
-    # la mas ilustrativa: la que mas estados distintos visita
+    # the most illustrative: the one that visits the most distinct states
     var = cam.groupby("track_id").bonds.nunique().sort_values(ascending=False)
     tid = var.index[0]
     t = cam[cam.track_id == tid].sort_values("frame").reset_index(drop=True)
@@ -103,11 +103,11 @@ if __name__ == "__main__":
     t = pd.DataFrame(r)
     t.to_csv(SAL / "twins.csv", index=False)
     print(t.round(4).to_string(index=False))
-    print("TECHO ponderado: exacto %.4f  dentro_1 %.4f  MAE %.4f" % (
+    print("Weighted CEILING: exact %.4f  within_1 %.4f  MAE %.4f" % (
         np.average(t.exacto, weights=t.posiciones),
         np.average(t.dentro_1, weights=t.posiciones),
         np.average(t.mae, weights=t.posiciones)))
     tz = traza_ejemplo()
     tz.to_csv(SAL / "example_track.csv", index=False)
-    print("traza:", tz.movie_id.iat[0], tz.track_id.iat[0], len(tz), "posiciones,",
-          "acierto %.3f" % (tz.bonds == tz.mediana).mean())
+    print("track:", tz.movie_id.iat[0], tz.track_id.iat[0], len(tz), "positions,",
+          "hit rate %.3f" % (tz.bonds == tz.mediana).mean())

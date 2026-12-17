@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Corre la v6 (hmm_v6.py) sobre uno o varios conjuntos, una pelicula por proceso.
+"""Runs v6 (hmm_v6.py) on one or several data sets, one movie per process.
 
-  P1_DATOS=/ruta/public python3 -I v6_hmm/correr_v6.py [conjuntos...] [--procs 16]
+  P1_DATOS=/path/public python3 -I v6_hmm/correr_v6.py [conjuntos...] [--procs 16]
          [--salida salidas/v6] [--solo ID ...] [--sin-agotamiento]
 
-N: data/ y ejemplos, de conditions.csv; test/, de v1_hmm/resultados/clasificacion_test.csv.
-Arranca de las estimaciones de la v5 (v5_hmm/resultados/estimaciones_crudas_v5.csv).
-Reanudable: salta las peliculas ya terminadas.
+N: data/ and examples, from conditions.csv; test/, from v1_hmm/resultados/clasificacion_test.csv.
+Starts from the v5 estimates (v5_hmm/resultados/estimaciones_crudas_v5.csv).
+Resumable: skips movies that are already finished.
 """
 import os
 for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -34,7 +34,7 @@ def tareas(conj, salida):
     cond = pd.read_csv(DATOS / "conditions.csv").set_index("condition_id").max_multivalency
     mv = pd.read_csv(DATOS / conj / "movies.csv")
     N = mv.movie_id.map(CLAS.N) if conj == "test" else mv.condition_id.map(cond)
-    assert N.notna().all(), f"{conj}: peliculas sin N"
+    assert N.notna().all(), f"{conj}: movies without N"
     out = []
     for m, n in zip(mv.itertuples(), N.astype(int)):
         prev = PREVIO.loc[m.movie_id].to_dict() if m.movie_id in PREVIO.index else None
@@ -51,17 +51,17 @@ def main():
     ap.add_argument("conjuntos", nargs="*", default=TODOS)
     ap.add_argument("--procs", type=int, default=os.cpu_count())
     ap.add_argument("--salida", default=str(BASE / "salidas" / "v6"))
-    ap.add_argument("--solo", nargs="*", help="solo estos movie_id")
+    ap.add_argument("--solo", nargs="*", help="only these movie_id")
     ap.add_argument("--sin-agotamiento", action="store_true")
-    ap.add_argument("--het", action="store_true", help="heterogeneidad de tasas por particula")
+    ap.add_argument("--het", action="store_true", help="per-particle rate heterogeneity")
     ap.add_argument("--escalas-d", type=int, default=M.N_D_HET,
-                    help="con --het: valores de la escala de D por traza (9 = ajuste unico)")
+                    help="with --het: number of D-scale values per track (9 = single fit)")
     a = ap.parse_args()
     ts = [t for c in a.conjuntos for t in tareas(c, Path(a.salida))]
     if a.solo:
         ts = [t for t in ts if Path(t[0]).stem in a.solo]
     ts.sort(key=lambda t: -os.path.getsize(t[0]))
-    print(f"{len(ts)} peliculas, {a.procs} procesos -> {a.salida}", flush=True)
+    print(f"{len(ts)} movies, {a.procs} processes -> {a.salida}", flush=True)
     t0, fallos = time.time(), 0
     with ProcessPoolExecutor(a.procs) as ex:
         fut = {ex.submit(M.procesar, *t, agotamiento=not a.sin_agotamiento, het=a.het,
@@ -75,8 +75,8 @@ def main():
                       flush=True)
             except Exception as e:                            # noqa: BLE001
                 fallos += 1
-                print(f"[{k}/{len(ts)}] FALLO {fut[f]}: {e!r}", flush=True)
-    print(f"total {time.time() - t0:.0f} s, {fallos} fallos", flush=True)
+                print(f"[{k}/{len(ts)}] FAILED {fut[f]}: {e!r}", flush=True)
+    print(f"total {time.time() - t0:.0f} s, {fallos} failures", flush=True)
     sys.exit(1 if fallos else 0)
 
 

@@ -1,29 +1,29 @@
 # -*- coding: utf-8 -*-
-"""v6, paso final: reparte koff / kdig con el agotamiento medido, puntua los ejemplos y arma la entrega.
+"""v6, final step: splits koff / kdig with the measured LPS depletion, scores the examples and builds the submission.
 
-  P1_DATOS=/ruta/public python3 -I v6_hmm/armar_v6.py --v6 salidas/v6 --clas v6_hmm/resultados \
+  P1_DATOS=/path/public python3 -I v6_hmm/armar_v6.py --v6 salidas/v6 --clas v6_hmm/resultados \
         [--entrega submission_v6] [--solo-evaluar]
 
-Dos ajustes de hmm_v6.py por pelicula:
-  * --v6     rejilla fina de D (9 escalas por traza): de aqui salen los ENLACES.
-  * --v6het  con heterogeneidad de tasas por particula (--het): de aqui salen las CONSTANTES.
-    kon y koff + kdig del modelo con agotamiento (M1): se pide kon al inicio (c = 1).
-    D_anchor del modelo que elige BIC (M0 y M1 dan practicamente el mismo).
+Two hmm_v6.py fits per movie:
+  * --v6     fine D grid (9 scales per track): the BONDS come from here.
+  * --v6het  with per-particle rate heterogeneity (--het): the CONSTANTS come from here.
+    kon and koff + kdig from the depletion model (M1): kon is asked at the start (c = 1).
+    D_anchor from the model chosen by BIC (M0 and M1 give practically the same value).
 
-Reparto de koff / kdig (lo nuevo):
-  * La digestion es lo unico que gasta LPS:  dc/dt = -kdig * B(t) / L0,  L0 = L_ref * rel_lps_conc.
-    Cada pelicula mide kappa = (1 - c_fin) / A(T)  (modelo con agotamiento, M1), asi que
+Split of koff / kdig (the new part):
+  * Digestion is the only thing that consumes LPS:  dc/dt = -kdig * B(t) / L0,  L0 = L_ref * rel_lps_conc.
+    Each movie measures kappa = (1 - c_fin) / A(T)  (depletion model, M1), so
         kdig = kappa * L_ref * rel_lps_conc.
-  * Una pelicula sola mide kappa con ruido (en las condiciones de referencia el LPS cae un 5-25 %),
-    asi que la fraccion  f = kdig / (koff + kdig)  se agrega por condicion (mediana de las
-    peliculas de data/ y de los ejemplos de esa condicion) y se aplica a la suma de cada pelicula.
-  * Solo se usa donde BIC detecta el agotamiento en la mayoria de las peliculas de la condicion,
-    contraida hacia la fraccion de referencia (0,64) en escala logit; en el resto, 0,64.
-    En test, sin condition_id, f = sum_c P(c | pelicula) f_c con el clasificador de la v6.
-  * L_ref es una constante fisica GLOBAL (el inventario de LPS de referencia en el campo). Es lo
-    unico que sale de las respuestas: de los ejemplos con kdig > 0. Se informa tambien dejando
-    uno fuera.
-  * C04 y C12 (sin digestion, como en la v1): kdig = 0. En test, P(C04) + P(C12) > 0,5.
+  * A single movie measures kappa with noise (in the reference conditions LPS drops by 5-25 %),
+    so the fraction  f = kdig / (koff + kdig)  is pooled per condition (median over the
+    movies of data/ and the examples of that condition) and applied to the sum of each movie.
+  * It is only used where BIC detects depletion in most movies of the condition,
+    shrunk towards the reference fraction (0.64) on the logit scale; elsewhere, 0.64.
+    In test, without condition_id, f = sum_c P(c | movie) f_c with the v6 classifier.
+  * L_ref is a GLOBAL physical constant (the reference LPS inventory in the field). It is the
+    only thing taken from the answers: from the examples with kdig > 0. It is also reported
+    leave-one-out.
+  * C04 and C12 (no digestion, as in v1): kdig = 0. In test, P(C04) + P(C12) > 0.5.
 """
 import argparse
 import contextlib
@@ -43,7 +43,7 @@ BASE = AQUI.parent
 DATOS = Path(os.environ.get("P1_DATOS", str(BASE / "datos")))
 KDIG0 = ("C04", "C12")
 F_MIN, F_MAX = 0.10, 0.95
-F_PRIOR = 0.64          # fraccion media de los ejemplos con kdig > 0 (la de v1 / v5)
+F_PRIOR = 0.64          # mean fraction of the examples with kdig > 0 (the one of v1 / v5)
 PESO_MEDIDA = 0.5
 CONJ = ["examples_bonds", "examples_kinetics", "data", "test"]
 
@@ -67,8 +67,8 @@ def cargar_params(v6):
     cc = pd.read_csv(DATOS / "conditions.csv").set_index("condition_id")
     p["rel_lps"] = p.cond.map(cc.rel_lps_conc)
     p["kappa"] = (1.0 - p.c_fin_M1) / p.A_T
-    # constantes que se entregan: kon y koff + kdig del modelo con agotamiento (M1), porque lo
-    # que se pide es kon al inicio (c = 1); M0 da un promedio de la pelicula
+    # submitted constants: kon and koff + kdig from the depletion model (M1), because what is
+    # asked is kon at the start (c = 1); M0 gives an average over the movie
     p["kon_bic"], p["S_bic"] = p.kon, p.S
     p["kon"], p["S"] = p.kon_M1, p.S_M1
     return p, cc
@@ -79,13 +79,13 @@ def _logit(x):
 
 
 def fracciones_por_condicion(p, L_ref, f_prior=F_PRIOR):
-    """Fraccion de kdig por condicion.
+    """kdig fraction per condition.
 
-    f_medida = mediana de kappa * L_ref * rel_lps / S en las peliculas de la condicion.
-    Solo se usa donde BIC detecta el agotamiento (modelo M1) en la mayoria de las peliculas de la
-    condicion; sin deteccion, kappa es ruido (sale distinto de 0 incluso en C04 / C12, que no
-    digieren) y se usa f_prior. Con deteccion se contrae hacia f_prior en escala logit (peso 1/2),
-    porque L_ref sale de dos peliculas."""
+    f_medida = median of kappa * L_ref * rel_lps / S over the movies of the condition.
+    It is only used where BIC detects depletion (model M1) in most movies of the
+    condition; without detection, kappa is noise (it is nonzero even in C04 / C12, which do not
+    digest) and f_prior is used. With detection it is shrunk towards f_prior on the logit scale
+    (weight 1/2), because L_ref comes from two movies."""
     q = p[p.cond.notna()].copy()
     q["f"] = q.kappa * L_ref * q.rel_lps / q.S
     g = q.groupby("cond")
@@ -100,9 +100,9 @@ def fracciones_por_condicion(p, L_ref, f_prior=F_PRIOR):
 
 
 def calibrar_L_ref(p, ver, excluir=None):
-    """L_ref tal que la fraccion de la condicion reproduce la verdad de los ejemplos con kdig > 0.
+    """L_ref such that the condition fraction reproduces the truth of the examples with kdig > 0.
 
-    Unidad: con L_ref = 1, f_c(1) = mediana(kappa * rel_lps / S). L_ref = mediana(f_verdad / f_c(1))."""
+    Unit: with L_ref = 1, f_c(1) = median(kappa * rel_lps / S). L_ref = median(f_true / f_c(1))."""
     q = p[p.cond.notna()].copy()
     if excluir is not None:
         q = q.drop(index=excluir)
@@ -141,9 +141,9 @@ def tabla_params(p, idx, f_mov, kdig0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v6", type=Path, default=BASE / "salidas" / "v6",
-                    help="ajuste con la rejilla fina de D: de aqui salen los enlaces")
+                    help="fit with the fine D grid: the bonds come from here")
     ap.add_argument("--v6het", type=Path, default=None,
-                    help="ajuste con heterogeneidad de tasas (--het): de aqui salen las constantes")
+                    help="fit with rate heterogeneity (--het): the constants come from here")
     ap.add_argument("--clas", type=Path, default=AQUI / "resultados")
     ap.add_argument("--entrega", type=Path, default=BASE / "submission_v6")
     ap.add_argument("--resultados", type=Path, default=AQUI / "resultados")
@@ -152,32 +152,32 @@ def main():
     a.resultados.mkdir(parents=True, exist_ok=True)
 
     p, cc = cargar_params(a.v6het or a.v6)
-    pb, _ = cargar_params(a.v6)                       # el de los enlaces (para comprobar N)
+    pb, _ = cargar_params(a.v6)                       # the bonds fit (to check N)
     assert (pb.N == p.N.reindex(pb.index)).all()
     ver = pd.read_csv(DATOS / "examples_kinetics" / "kinetics.csv").set_index("movie_id")
     res = {}
 
-    # ---- enlaces
+    # ---- bonds
     tmp = a.v6 / "_eval"
     shutil.rmtree(tmp, ignore_errors=True)
     res["bonds"] = {dec: puntuar_bonds(a.v6, tmp, dec) for dec in ("mediana", "moda")}
     shutil.rmtree(tmp, ignore_errors=True)
     for k, r in res["bonds"].items():
-        print(f"bonds [{k}] exacto {r['share_exact']:.4f}  MAE {r['mean_abs_err']:.4f}", r["por_pelicula"])
+        print(f"bonds [{k}] exact {r['share_exact']:.4f}  MAE {r['mean_abs_err']:.4f}", r["por_pelicula"])
 
-    # ---- reparto koff / kdig
+    # ---- koff / kdig split
     L_ref = calibrar_L_ref(p, ver)
     f_cond, q, f_med, detect = fracciones_por_condicion(p, L_ref)
     print(f"L_ref = {L_ref:.4g}")
-    print("fraccion kdig medida:", f_med.round(3).to_dict())
-    print("agotamiento detectado:", sorted(detect.index[detect]))
-    print("fraccion kdig usada:", f_cond.round(3).to_dict())
+    print("measured kdig fraction:", f_med.round(3).to_dict())
+    print("depletion detected:", sorted(detect.index[detect]))
+    print("kdig fraction used:", f_cond.round(3).to_dict())
     res["L_ref"] = L_ref
     res["f_cond"] = f_cond.to_dict()
     res["f_medida"] = f_med.to_dict()
     res["detectado"] = sorted(detect.index[detect])
 
-    # ---- puntuacion de las constantes en los ejemplos: v6 (todo), v6 dejando uno fuera, v6 con 0,64 fijo
+    # ---- score of the constants on the examples: v6 (all), v6 leave-one-out, v6 with fixed 0.64
     ej = ver.index
     filas = {"v6": [], "v6_loo": [], "v6_frac_fija": []}
     k0 = p.loc[ej, "cond"].isin(KDIG0).values
@@ -197,7 +197,7 @@ def main():
         res["params_ejemplos"][k] = s
         print(f"params {k}:", {x[:-19]: y for x, y in s.items() if x.endswith("log10_err")})
 
-    # ---- controles entre condiciones (sin respuestas)
+    # ---- cross-condition checks (no answers)
     d = p[p.conj == "data"]
     med = d.groupby("cond")[["kon", "S", "D_anchor"]].median()
     sd = d.groupby("cond")[["kon", "S", "D_anchor"]].agg(lambda s: np.log10(s).std())
@@ -206,7 +206,7 @@ def main():
                           dispersion_kon_mediana=float(sd.kon.median()),
                           dispersion_kon_C08=float(sd.kon["C08"]),
                           elegido_M1=int((p.elegido == "M1").sum()))
-    print("controles:", {k: round(v, 3) for k, v in res["control"].items()})
+    print("checks:", {k: round(v, 3) for k, v in res["control"].items()})
     pd.concat([med.add_suffix("_med"), sd.add_suffix("_sd"), f_med.rename("f_kdig_medida"),
                detect.rename("agotamiento_detectado"), f_cond.rename("f_kdig_usada")], axis=1).round(5).to_csv(
         a.resultados / "por_condicion_v6.csv")
@@ -218,7 +218,7 @@ def main():
         (a.resultados / "resumen_v6.json").write_text(json.dumps(res, indent=1, default=float))
         return
 
-    # ---- entrega
+    # ---- submission
     if a.entrega.exists():
         shutil.rmtree(a.entrega)
     (a.entrega / "bonds").mkdir(parents=True)
@@ -229,14 +229,14 @@ def main():
         tpl = pd.read_csv(DATOS / plantilla)
         idx = tpl.movie_id
         falta = sorted(set(idx) - set(p.index))
-        assert not falta, f"{conj}: faltan {falta}"
+        assert not falta, f"{conj}: missing {falta}"
         if conj == "data":
             kdig0 = p.loc[idx, "cond"].isin(KDIG0).values
             f_mov = p.loc[idx, "cond"].map(f_cond).values
         else:
             kdig0 = clas_v1.loc[idx, "kdig0"].astype(bool).values
             P = Pt.loc[idx, f_cond.index]
-            # f esperada sin las condiciones sin digestion (ya decididas aparte)
+            # expected f without the no-digestion conditions (decided separately)
             Pn = P.drop(columns=list(KDIG0))
             f_mov = (Pn.values @ f_cond.drop(list(KDIG0)).values) / Pn.sum(axis=1).values
         out = tabla_params(p, idx, f_mov, kdig0)
@@ -246,7 +246,7 @@ def main():
         for mid in idx:
             b = pd.read_parquet(a.v6 / conj / "bonds" / f"{mid}.parquet")
             n_orig = pd.read_parquet(DATOS / conj / "tracks" / f"{mid}.parquet", columns=["frame"]).shape[0]
-            assert len(b) == n_orig, f"{mid}: {len(b)} filas vs {n_orig}"
+            assert len(b) == n_orig, f"{mid}: {len(b)} rows vs {n_orig}"
             assert b.mediana.between(1, int(p.loc[mid, "N"])).all(), mid
             b[["track_id", "frame"]].assign(bonds=b.mediana).to_csv(a.entrega / "bonds" / f"{mid}.csv", index=False)
             filas_b += len(b)
@@ -256,7 +256,7 @@ def main():
         with zipfile.ZipFile(a.resultados / f"bonds_{conj}.zip", "w", zipfile.ZIP_DEFLATED) as z:
             for mid in idx:
                 z.write(a.entrega / "bonds" / f"{mid}.csv", f"bonds/{mid}.csv")
-    print("entrega:", a.entrega, res["entrega"])
+    print("submission:", a.entrega, res["entrega"])
     (a.resultados / "resumen_v6.json").write_text(json.dumps(res, indent=1, default=float))
 
 

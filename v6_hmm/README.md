@@ -1,7 +1,6 @@
 # v6: LPS runs out, and each particle has its own rates
 
-**Main solution.** It starts from v5 and fixes what v5 gets wrong. The fit never reads the true bonds. Notes of
-the first version, in Spanish: [`README_es.md`](README_es.md).
+**Main solution.** It starts from v5 and fixes what v5 gets wrong. The fit never reads the true bonds.
 
 ## What changes from v5
 

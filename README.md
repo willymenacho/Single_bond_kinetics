@@ -79,4 +79,6 @@ the dataset:
 python3 summary/scripts/build_notebook.py
 ```
 
-Code comments and the longer notes of each version (`README_es.md`) are in Spanish.
+The two solutions, `summary/` and this README are in English; `summary/es/` holds a Spanish copy of the
+development notebook. The longer notes of v0–v5 (`README_es.md`) and of the models in `tested_models/` are in
+Spanish, as are the code comments of v0–v5.

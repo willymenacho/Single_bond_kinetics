@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Calcula las tablas pequenas que usa el notebook resumen (summary/data/).
+"""Computes the small tables used by the summary notebook (summary/data/).
 
-Todo sale de los datos reales; el notebook solo las lee y dibuja, asi que se puede
-ejecutar sin tener los 600 MB del dataset.
+Everything comes from the real data; the notebook only reads and plots them, so it can
+run without the 600 MB dataset.
 
-    python3 -I analisis/evidencia.py <carpeta_destino>
+    python3 -I analisis/evidencia.py <output_folder>
 """
 import json
 import os
@@ -20,7 +20,7 @@ V2 = BASE / "salidas" / "v2"
 
 
 def bonds_examples():
-    """Verdad frente a prediccion en examples_bonds: aciertos, metodos simples, escalera."""
+    """Truth versus prediction on examples_bonds: hit rates, simple methods, ladder."""
     err, kk, pasos = [], [], []
     for m in pd.read_csv(DATOS / "examples_bonds" / "movies.csv").movie_id:
         a = pd.read_parquet(DATOS / f"examples_bonds/tracks/{m}.parquet",
@@ -34,7 +34,7 @@ def bonds_examples():
         r2 = dx ** 2 + dy ** 2
         r2[0] = np.nan
         r2[1:][tid[1:] != tid[:-1]] = np.nan
-        r2 = np.r_[r2[1:], np.nan]                      # el paso que SALE de cada fila
+        r2 = np.r_[r2[1:], np.nan]                      # the step that LEAVES each row
         Dh = pd.Series(r2).rolling(41, min_periods=5, center=True).mean().to_numpy() / 4.0
         simple = np.nan_to_num(np.clip(np.round(0.5 / np.where(Dh > 0, Dh, np.nan)), 1, 6), nan=1.0)
         err.append(pd.DataFrame(dict(movie_id=m, k=k, hmm=d.mediana.to_numpy().astype(int),
@@ -44,7 +44,7 @@ def bonds_examples():
     e = pd.concat(err, ignore_index=True)
     p = pd.concat(pasos, ignore_index=True).dropna()
 
-    # 1. acierto global por metodo
+    # 1. overall hit rate per method
     glob = []
     for nom, col in (("azar (1 de 6)", None), ("mas frecuente", "frecuente"),
                      ("regla por difusion", "simple"), ("HMM v2", "hmm")):
@@ -56,7 +56,7 @@ def bonds_examples():
                              dentro_1=float((d <= 1).mean())))
     pd.DataFrame(glob).to_csv(SAL / "bonds_by_method.csv", index=False)
 
-    # 2. acierto por numero real de enlaces
+    # 2. hit rate per true number of bonds
     d = (e.hmm - e.k).abs()
     por_k = e.assign(err=d).groupby("k").agg(
         exacto=("err", lambda x: float((x == 0).mean())),
@@ -67,12 +67,12 @@ def bonds_examples():
                                   for k in por_k.k]
     por_k.to_csv(SAL / "bonds_by_k.csv", index=False)
 
-    # 3. varianza del paso por numero de enlaces (la senal que usa el HMM)
+    # 3. step variance per number of bonds (the signal the HMM uses)
     v = p.groupby("k").r2.agg(["mean", "count"]).reset_index()
     v["D"] = v["mean"] / 4.0
     v.to_csv(SAL / "diffusion_by_k.csv", index=False)
 
-    # 4. escalera: tasas de subida y bajada medidas con la verdad
+    # 4. ladder: up and down rates measured with the truth
     fil = []
     for m in pd.read_csv(DATOS / "examples_bonds" / "movies.csv").movie_id:
         a = pd.read_parquet(DATOS / f"examples_bonds/tracks/{m}.parquet",
@@ -95,7 +95,7 @@ def bonds_examples():
 
 
 def versiones():
-    """Tabla v0/v1/v2 en los ejemplos (numeros ya puntuados con score.py)."""
+    """Table v0/v1/v2 on the examples (numbers already scored with score.py)."""
     pd.DataFrame([
         dict(version="v0", bonds_exacto=0.4807, bonds_mae=0.5958, kon=0.1406,
              koff=0.2897, kdig=0.7074, D_anchor=0.0460),
@@ -107,7 +107,7 @@ def versiones():
 
 
 def aterrizajes():
-    """Caida de aterrizajes por concentracion de particulas: la huella de la digestion."""
+    """Drop of landings per particle concentration: the signature of digestion."""
     v = pd.read_csv(BASE / "analisis" / "huella_por_ventana.csv")
     v = v[v.conjunto == "data"]
     cs = pd.read_csv(DATOS / "conditions.csv").set_index("condition_id")
@@ -121,7 +121,7 @@ def aterrizajes():
 
 
 def entrega():
-    """Resumen de lo entregado y de las estimaciones por condicion."""
+    """Summary of the submission and of the estimates per condition."""
     import glob
     p = pd.DataFrame([json.load(open(f)) for c in ("data", "test")
                       for f in glob.glob(str(V2 / c / "params" / "*.json"))])
@@ -143,6 +143,6 @@ if __name__ == "__main__":
     versiones()
     aterrizajes()
     entrega()
-    print("escrito en", SAL)
+    print("written to", SAL)
     for f in sorted(SAL.iterdir()):
         print("  ", f.name)

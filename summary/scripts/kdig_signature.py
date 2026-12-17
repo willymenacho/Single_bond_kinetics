@@ -1,22 +1,22 @@
 # -*- coding: utf-8 -*-
-"""Busca en los datos la huella de kdig, lo unico que el HMM no puede separar de koff.
+"""Looks in the data for the signature of kdig, the only thing the HMM cannot separate from koff.
 
-Idea: koff suelta el LPS intacto, kdig lo consume. Solo kdig gasta el LPS de la
-superficie, asi que solo kdig hace que c(t) baje durante la pelicula. Si c(t) baja:
-  * la tasa de formacion de enlaces por sitio libre, kon*c(t), decae con el tiempo;
-  * aterrizan menos particulas nuevas segun avanza la pelicula;
-  * la tasa de PERDIDA por enlace, koff + kdig, NO depende de c: debe quedarse plana
-    (control: si tambien decae, lo que vemos es un artefacto, no agotamiento).
+Idea: koff releases the LPS intact, kdig consumes it. Only kdig uses up the LPS of the
+surface, so only kdig makes c(t) drop during the movie. If c(t) drops:
+  * the bond formation rate per free site, kon*c(t), decays with time;
+  * fewer new particles land as the movie goes on;
+  * the LOSS rate per bond, koff + kdig, does NOT depend on c: it must stay flat
+    (control: if it also decays, what we see is an artifact, not depletion).
 
-Se mide por ventanas de tiempo, usando los enlaces de la v2 (nunca la columna `bonds`):
-    kon_c(w)  = (subidas en w) / (suma de (N - k) dt en w)
-    perdida(w)= (bajadas + salidas en w) / (suma de k dt en w)
-    aterrizajes(w) = trazas que empiezan en w / label_fraction
+Measured in time windows, using the v2 bonds (never the `bonds` column):
+    kon_c(w)  = (ups in w) / (sum of (N - k) dt in w)
+    perdida(w)= (downs + exits in w) / (sum of k dt in w)
+    aterrizajes(w) = tracks that start in w / label_fraction
 
-La prueba decisiva es C04, C09 y C12: en conditions.csv son IDENTICAS (9NA, N = 6,
-mismas concentraciones, dt y ruido). Si C04 y C12 no digieren y C09 si, la huella tiene
-que separarlas. Si no las separa, en los datos no queda informacion sobre kdig y
-tampoco la encontraria un metodo mas complejo (SBI).
+The decisive test is C04, C09 and C12: in conditions.csv they are IDENTICAL (9NA, N = 6,
+same concentrations, dt and noise). If C04 and C12 do not digest and C09 does, the signature
+must separate them. If it does not, the data hold no information on kdig and
+a more complex method (SBI) would not find it either.
 
     python3 -I analisis/huella_kdig.py [--procs 14] [--salida analisis/]
 """
@@ -35,12 +35,12 @@ import pandas as pd
 AQUI = Path(__file__).resolve().parent
 BASE = AQUI.parent
 DATOS = Path(os.environ.get("P1_DATOS", str(BASE / "datos")))
-NV = 6                      # ventanas de tiempo por pelicula
-T_TRANSITORIO = 600.0       # s que se descartan al medir la caida (equilibrio inicial)
+NV = 6                      # time windows per movie
+T_TRANSITORIO = 600.0       # s dropped when measuring the decay (initial equilibration)
 
 
 def una(arg):
-    """Mide una pelicula. Devuelve una fila por ventana."""
+    """Measures one movie. Returns one row per window."""
     conj, mid, N, dt, nf, lab = arg
     tr = pd.read_parquet(DATOS / conj / "tracks" / f"{mid}.parquet",
                          columns=["track_id", "frame"])
@@ -52,13 +52,13 @@ def una(arg):
     tid = d.track_id.to_numpy()
 
     mismo = tid[1:] == tid[:-1]
-    seguido = mismo & (fr[1:] - fr[:-1] == 1)          # solo pasos de 1 fotograma
+    seguido = mismo & (fr[1:] - fr[:-1] == 1)          # only 1-frame steps
     dk = np.where(seguido, k[1:].astype(np.int32) - k[:-1], 0)
     w_paso = np.minimum((fr[:-1] * dt / (nf * dt / NV)).astype(int), NV - 1)
 
-    ultimo = np.r_[~mismo, True]                        # ultima fila de cada traza
+    ultimo = np.r_[~mismo, True]                        # last row of each track
     primero = np.r_[True, ~mismo]
-    se_fue = ultimo & (fr < nf - 10)                    # acaba antes del final: salio
+    se_fue = ultimo & (fr < nf - 10)                    # ends before the end: it left
     w_fin = np.minimum((fr * dt / (nf * dt / NV)).astype(int), NV - 1)
 
     filas = []
@@ -80,7 +80,7 @@ def una(arg):
 
 
 def caida(g, col):
-    """Pendiente de log(col) frente al tiempo, saltando el transitorio. Por decada/hora."""
+    """Slope of log(col) versus time, skipping the transient. In decades/hour."""
     g = g[g.t_centro >= T_TRANSITORIO]
     y = np.log10(g[col].to_numpy())
     x = g.t_centro.to_numpy() / 3600.0
@@ -104,7 +104,7 @@ def main():
             N = int(cond.loc[m.condition_id, "max_multivalency"])
             tareas.append((conj, m.movie_id, N, float(m.dt_s), int(m.n_frames),
                            float(m.label_fraction)))
-    print(f"{len(tareas)} peliculas, {a.procs} procesos", flush=True)
+    print(f"{len(tareas)} movies, {a.procs} processes", flush=True)
     with ProcessPoolExecutor(a.procs) as ex:
         filas = [f for r in ex.map(una, tareas) for f in r]
     t = pd.DataFrame(filas)
@@ -128,12 +128,12 @@ def main():
     r["particulas"] = r.condicion.map(cond.rel_particle_conc)
     r.to_csv(a.salida / "huella_por_pelicula.csv", index=False, float_format="%.6g")
 
-    print("\n== por condicion (pendientes en decadas por hora; negativo = decae)")
+    print("\n== per condition (slopes in decades per hour; negative = decays)")
     cols = ["pend_kon", "pend_perdida", "pend_aterrizajes"]
     print(r[r.conjunto == "data"].groupby("condicion")[cols + ["kon_c_medio"]]
           .agg(["median", "std"]).round(3).to_string())
 
-    print("\n== prueba decisiva: C04 y C12 (creemos kdig = 0) frente a C09 (identicas en todo lo demas)")
+    print("\n== decisive test: C04 and C12 (we believe kdig = 0) versus C09 (identical in everything else)")
     sin = r[r.condicion.isin(["C04", "C12"]) & (r.conjunto == "data")]
     con = r[(r.condicion == "C09") & (r.conjunto == "data")]
     res = {}
@@ -146,24 +146,24 @@ def main():
                       sin_dig_rango=[round(float(x.min()), 4), round(float(x.max()), 4)],
                       con_dig_rango=[round(float(y.min()), 4), round(float(y.max()), 4)],
                       auc=round(auc, 3), separa_del_todo=sep, n=[len(x), len(y)])
-        print(f"  {c}: sin dig {res[c]['sin_dig_mediana']} {res[c]['sin_dig_rango']} | "
-              f"con dig {res[c]['con_dig_mediana']} {res[c]['con_dig_rango']} | "
-              f"AUC {auc:.3f} | separa del todo: {sep}")
+        print(f"  {c}: no dig {res[c]['sin_dig_mediana']} {res[c]['sin_dig_rango']} | "
+              f"with dig {res[c]['con_dig_mediana']} {res[c]['con_dig_rango']} | "
+              f"AUC {auc:.3f} | fully separates: {sep}")
 
-    print("\n== C15 (LPS x0,167) frente a C13 (LPS x1), las dos con 6x particulas")
+    print("\n== C15 (LPS x0.167) versus C13 (LPS x1), both with 6x particles")
     for c in ("C15", "C13"):
         q = r[(r.condicion == c) & (r.conjunto == "data")]
         print(f"  {c}: pend_kon {q.pend_kon.median():.3f}  pend_aterrizajes "
-              f"{q.pend_aterrizajes.median():.3f}  kon_c medio {q.kon_c_medio.median():.5f}")
+              f"{q.pend_aterrizajes.median():.3f}  mean kon_c {q.kon_c_medio.median():.5f}")
 
-    print("\n== los 3 ejemplos con kdig verdadero")
+    print("\n== the 3 examples with true kdig")
     ver = pd.read_csv(DATOS / "examples_kinetics" / "kinetics.csv").set_index("movie_id")
     e = r[r.conjunto == "examples_kinetics"].set_index("movie_id")
     print(pd.concat([ver[["koff", "kdig"]], e[cols + ["condicion"]]], axis=1).round(4).to_string())
 
     json.dump(dict(prueba_C04_C12_vs_C09=res, ventanas=NV, transitorio_s=T_TRANSITORIO),
               open(a.salida / "huella_kdig.json", "w"), indent=1)
-    print("\nescrito en", a.salida)
+    print("\nwritten to", a.salida)
 
 
 if __name__ == "__main__":

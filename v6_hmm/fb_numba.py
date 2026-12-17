@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Paso E de hmm_v6 compilado con numba (mismo calculo que `hmm_v6.paso_e`, bucle a bucle).
+"""E-step of hmm_v6 compiled with numba (same computation as `hmm_v6.paso_e`, loop by loop).
 
-Rejilla por traza de nQ puntos; el par de tasas del punto q es q % nP."""
+Per-track grid of nQ points; the rate pair of point q is q % nP."""
 import numpy as np
 from numba import njit
 
@@ -95,7 +95,7 @@ def paso_e_nb(ini, fin_, se_fue, si, bl, r2, C0, I2, A, salida, pi, lpr, nP, fin
                 nor[t, q] = z
                 for k1 in range(N):
                     be[t, q, k1] /= z
-        # posteriores (al pasa a ser g, ya pesado por w)
+        # posteriors (al becomes g, already weighted by w)
         for t in range(L):
             for q in range(nQ):
                 z = 0.0
@@ -112,7 +112,7 @@ def paso_e_nb(ini, fin_, se_fue, si, bl, r2, C0, I2, A, salida, pi, lpr, nP, fin
             for q in range(nQ):
                 escala_w[m, q] = w[q]
             continue
-        # xi (antes de sobrescribir al)
+        # xi (before overwriting al)
         for t in range(L - 1):
             s = si[i + t]; bk = bl[i + t]
             for q in range(nQ):

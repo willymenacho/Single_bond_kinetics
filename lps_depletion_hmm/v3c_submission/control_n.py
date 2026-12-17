@@ -1,4 +1,4 @@
-"""Control de N: ganancia de N = 18 sobre N = 6 (fits ctl18 y ctl6) en las peliculas de dt = 1 s."""
+"""N control: gain of N = 18 over N = 6 (fits ctl18 and ctl6) on the movies with dt = 1 s."""
 import json
 import pandas as pd
 import bondkin
