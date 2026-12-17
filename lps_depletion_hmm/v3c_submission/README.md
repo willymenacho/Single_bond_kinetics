@@ -32,4 +32,15 @@ Without C08, the comparison between conditions slightly favours v5.
 | `resultados/params_data.csv`, `params_test.csv` | the constants and `N` |
 | `resultados/puntuacion_ejemplos.txt` | output of the official `score.py` |
 | `comparar.py`, `combinar.py`, `control_n.py` | comparison with v5, combination of the two parts, check of `N` |
-| `config/`, `grupos/`, `parches/`, `mogon/` | settings, patches and cluster jobs |
+| `config/`, `parches/` | `N` and `kdig = 0` of the test movies from v1, and two patches to the model |
+| `run_v3c.sh` | rebuilds the whole answer on one computer |
+
+## Rebuild it
+
+```bash
+pip install "numpy>=2" scipy pandas pyarrow numba joblib threadpoolctl tabulate     # Python >= 3.12
+P1_DATOS=/path/to/Phage_tracking_kinetics_hackaton/public  bash lps_depletion_hmm/v3c_submission/run_v3c.sh
+```
+
+The script extracts the model at commit `0431caa`, applies the patches, fits every movie, computes the LPS
+depletion, applies the v1 split and writes the submission. It can be resumed.

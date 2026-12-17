@@ -131,7 +131,6 @@ resultados entregados no cambian.
 | `correr_v2.py` | lanza las películas en paralelo, una por proceso; reanudable |
 | `armar_v2.py` | puntúa los ejemplos y escribe `submission_v2/` |
 | `prueba_sintetica.py` | comprobación con datos simulados de verdad conocida (§3) |
-| `mogon/v2.sbatch` | job de SLURM; ajustar `<cuenta>` y `<particion>` |
 | `resultados/` | entrega y tablas (ver `resultados/README_es.md`) |
 
 `hmm_v2.py` reutiliza de `../v0_hmm/hmm_pelicula.py` la lectura, la preparación de trazas y las
@@ -151,8 +150,7 @@ python3 -I v2_hmm/armar_v2.py --calibrar-fino   # puntua y escribe ../submission
 python3 -I v2_hmm/prueba_sintetica.py /tmp/p1   # opcional, ~3 min
 ```
 
-En un clúster, `sbatch mogon/v2.sbatch` hace lo mismo que `correr_v2.py`. Las 156 películas
-tardaron **14 minutos en 76 núcleos**. El tiempo total lo marcan las películas más lentas: una de
+Las 156 películas tardaron **14 minutos en 76 núcleos**. El tiempo total lo marcan las películas más lentas: una de
 N = 18 (827 s) y las de dt = 0,2 s (unos 700 s). Las 156 convergieron, sin fallos.
 
 ## 8. Qué revisar (lista para el equipo)

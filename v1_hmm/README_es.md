@@ -76,7 +76,7 @@ En test salen **8 películas con kdig = 0**: 7 claras (P de 0,78 a 0,93) y KC844
 ## 4. N en test
 
 Se ajustaron **todas** las películas de data/ y test también con N = 18
-(`../v0_hmm/mogon/p1.sbatch data 18 salidas/v1_N18`). Se combinan dos señales:
+(`correr.py --N-forzado 18`, abajo). Se combinan dos señales:
 
 1. **Ganancia de verosimilitud** del HMM con N = 18 frente a N = 6, por cada 1000 filas.
    En data/: N = 18 verdadero → +0,10 a +1,27 (mediana 0,38); N = 6 verdadero → −1,21 a +0,32
@@ -158,7 +158,7 @@ Requisitos: lo de la v0 más `scikit-learn`.
 
 ```bash
 export P1_DATOS=/ruta/a/Phage_tracking_kinetics_hackaton/public
-cd v0_hmm                                                  # 1. ajustes (o en Mogon, ver mogon/)
+cd v0_hmm                                                  # 1. ajustes
 python3 correr.py data --N-forzado 18 --salida ../salidas/v1_N18
 python3 correr.py test --N-forzado 18 --salida ../salidas/v1_N18
 python3 correr.py data --N-forzado 6  --salida ../salidas/v0_N6   # solo hacen falta las 10 de C01/C03

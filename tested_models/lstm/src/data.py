@@ -17,7 +17,7 @@ from typing import Literal
 import polars as pl
 
 ROOT = Path(__file__).resolve().parents[1]
-# La variable P1_DATOS (convención de Mogon) manda; si no, la carpeta data/ del repo.
+# La variable P1_DATOS manda; si no, la carpeta data/ del repo.
 PUBLIC = Path(
     os.environ.get(
         "P1_DATOS", str(ROOT / "data" / "Phage_tracking_kinetics_hackaton" / "public")

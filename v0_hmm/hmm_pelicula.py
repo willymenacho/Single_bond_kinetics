@@ -20,7 +20,7 @@ Emision: recta  Var_k = off + 2 D_anchor dt / k  con los pasos de 1 fotograma.
 
 Decodificacion: marginales posteriores gamma_t(k) -> moda y mediana.
 
-Uso (una pelicula, p. ej. en un job del cluster):
+Uso (una pelicula):
   python3 hmm_pelicula.py <parquet> <N> <dt_s> <n_frames> <carpeta_salida>
 """
 import json

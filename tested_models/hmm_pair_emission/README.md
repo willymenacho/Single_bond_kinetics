@@ -37,7 +37,6 @@ fila y escala, ~70 MB por traza de 3000 filas; los xi se acumulan en bloques de 
 | `prueba_noregresion.py` | con `mezcla = 0` la v3 debe dar lo mismo que la v2 (verosimilitud, estadísticos, bonds) |
 | `prueba_submuestreo.py` | dt = 5 s con los ejemplos submuestreados (verdad conocida) |
 | `prueba_sintetica.py` | datos simulados sin mezcla (N = 18, dt = 0,2 y 5 s): no debe romperse |
-| `mogon/v3.sbatch` | job de SLURM (ajustar `<cuenta>`, `<particion>`; rutas como en el zip de la v2) |
 
 **Nunca se lee la columna `bonds` en el ajuste**; solo se usa para puntuar (`comparar_v2_v3.py`, `armar_v3.py`).
 
@@ -86,7 +85,7 @@ python3 -I v3_hmm/prueba_submuestreo.py --salida salidas/sub5m
 python3 -I v3_hmm/prueba_sintetica.py /tmp/p1v3
 
 # D. SOLO si B y C pasan la regla de aceptación: las 156 películas
-python3 -I v3_hmm/correr_v3.py --procs 76 --previo salidas/v2      # o: sbatch mogon/v3.sbatch
+python3 -I v3_hmm/correr_v3.py --procs 76 --previo salidas/v2
 python3 -I v3_hmm/armar_v3.py --calibrar-fino                       # escribe submission_v3/
 ```
 

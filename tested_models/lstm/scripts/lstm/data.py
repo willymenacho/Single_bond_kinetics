@@ -10,8 +10,8 @@ from pathlib import Path
 
 import polars as pl
 
-# Data root (the public/ folder). P1_DATOS env var (Mogon convention, see
-# v0_hmm/mogon/p1.sbatch) wins; otherwise the repo's data/ folder.
+# Data root (the public/ folder). The P1_DATOS env var wins; otherwise the
+# repo's data/ folder.
 PUBLIC = Path(
     os.environ.get(
         "P1_DATOS",

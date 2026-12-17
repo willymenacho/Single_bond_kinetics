@@ -141,8 +141,7 @@ export P1_DATOS=/ruta/a/Phage_tracking_kinetics_hackaton/public
 python3 -I v4_hmm/correr.py sims --n 20000 --procs <núcleos>      # reanudable
 ```
 Estimación: ~35 s por simulación y núcleo → con 64 núcleos, 3000 en ~30 min, 20 000 en ~3 h. Memoria ~0,3 GB
-por proceso. Job de SLURM: `v4_hmm/mogon/v4.sbatch` (ajustar `<cuenta>`, `<particion>` y las rutas `v4/`, `mogon/`
-al layout del clúster; es copia del de v2). Si se cambia el simulador (paso B), **borrar `salidas/npe/sims/`**
+por proceso. Si se cambia el simulador (paso B), **borrar `salidas/npe/sims/`**
 antes: las simulaciones viejas ya no valen.
 
 **D. Entrenar y validar** (minutos)
@@ -193,7 +192,6 @@ Si no, **entregar v2 con el reparto de v1** (ya hecho en `v2_hmm/resultados/`). 
 | `comprobar.py` | control: ¿las reales caen dentro de la nube simulada? |
 | `entrenar.py` | clasificador de «kdig = 0» + NPE de `sbi`; valida en simulaciones apartadas |
 | `aplicar.py` | aplica a las 156 películas, valida con los 3 ejemplos y escribe la entrega |
-| `mogon/v4.sbatch` | job de SLURM para la generación |
 | `CONTEXTO.md` | este documento |
 
 Contexto de las etapas anteriores: `notas/contexto_etapa1.md` (v0–v2), `v3_hmm/README.md` (v3: emisión por

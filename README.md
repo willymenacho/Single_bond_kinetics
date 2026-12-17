@@ -62,9 +62,18 @@ git checkout main
 
 ## Run it
 
-You need the dataset and Python with `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` and `numba`. Point
-`P1_DATOS` at the `public/` folder of the dataset. Each version's README gives its commands. The notebook
-runs without the dataset:
+You need the dataset. Point `P1_DATOS` at its `public/` folder. Each solution rebuilds its whole answer on one
+computer with one script:
+
+```bash
+pip install -r v6_hmm/requirements.txt
+P1_DATOS=/path/to/Phage_tracking_kinetics_hackaton/public  bash v6_hmm/run_v6.sh                       # main
+P1_DATOS=/path/to/Phage_tracking_kinetics_hackaton/public  bash lps_depletion_hmm/v3c_submission/run_v3c.sh  # second
+```
+
+The main solution takes about 14 CPU hours, roughly 2 h on 8 cores. The answers are written in the format the
+organisers ask for: `params_data.csv`, `params_test.csv` and `bonds/<movie_id>.csv`. The notebook runs without
+the dataset:
 
 ```bash
 python3 summary/scripts/build_notebook.py
