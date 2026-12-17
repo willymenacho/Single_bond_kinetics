@@ -1,0 +1,15 @@
+# Dependencias para correr los notebooks de summary/ y el pipeline v6_hmm/.
+# Versiones mínimas = las usadas al desarrollar (Python 3.13).
+
+numpy>=2.5
+pandas>=3.1
+scipy>=1.18
+matplotlib>=3.11
+numba>=0.68          # núcleo compilado del paso E (v6_hmm/fb_numba.py y el notebook de desarrollo)
+pyarrow>=26          # pd.read_parquet de las trazas
+ipython>=9           # display() dentro de los notebooks
+ipykernel>=7         # para ejecutar los notebooks en Jupyter / VS Code
+
+# Solo para volver a entrenar el clasificador de condición (v6_hmm/clasificar_v6.py).
+# No hace falta para los notebooks: el de inferencia lee las probabilidades guardadas.
+scikit-learn
