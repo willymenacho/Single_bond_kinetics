@@ -1,0 +1,16 @@
+# Entorno del entregable: notebooks de summary/ (01 desarrollo y 02 inferencia) y pipeline v6_hmm/.
+# Versiones mínimas = las usadas al desarrollar (Python 3.13).
+#
+# Fuera de este archivo:
+#   requirements-dev.txt        herramientas de build, tests, lint y clasificador de condición (v1/v6)
+#   lps_depletion_hmm/          environment.yml (entorno conda, Python 3.14); no crear un segundo entorno
+#   tested_models/<modelo>/     cada uno con su pyproject.toml o requirements.txt (torch, sbi, polars, ...)
+
+numpy>=2.5
+pandas>=3.1
+scipy>=1.18
+matplotlib>=3.11
+numba>=0.68          # núcleo compilado del paso E (v6_hmm/fb_numba.py y el notebook de desarrollo)
+pyarrow>=26          # pd.read_parquet de las trazas
+ipython>=9           # display() dentro de los notebooks
+ipykernel>=7         # para ejecutar los notebooks en Jupyter / VS Code
