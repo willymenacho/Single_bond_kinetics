@@ -95,6 +95,10 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
   Examples: kdig 0.569 → 0.067, koff 0.238 → 0.100; X6BIQ3 (true f 0.73) falls outside its
   90 % interval, so τ may be too narrow. Hyperparameters are soft (Δ log L < 1 over τ 0.2–0.5).
   Cost stated: a kdig = 0 movie hidden in a cleaving class would be answered ≈ 0.5·kloss.
+- **Hard settings (WP8)**: the bond fit reaches its decoder's ceiling on twins of every hard
+  setting (dt = 0.2 s 0.70, dt = 5 s 0.37, N = 18 0.42–0.54, C15 0.83); no engine refinement
+  pays. The profile pipeline's rates are biased in C15 (kon −0.10 log10) and at dt = 5 s
+  (kon +0.06): corrected per class from twins (`07` § 12.1).
 - Splitting the loss rate into koff and kdig is only possible at the movie level, through the
   LPS depletion c(t) that only cleavage causes. This is the hardest and most expensive part of
   the score: answering kdig = 0 when it is not costs ~2 log10 units for that movie.

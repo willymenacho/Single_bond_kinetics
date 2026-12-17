@@ -17,9 +17,11 @@ Answers (bondkin.decide, 07 § 9): (koff, kdig) = the pair minimising the expect
 loss under the posterior of f; kon and kloss = posterior medians in log of the profile's
 re-fitted values over (L_ref, f); D_anchor from the base fit. Bias correction (gate G7,
 07 § 9.3): a parameter is corrected only where the twins show a bias beyond 2 standard errors
-with one sign across twins — per class for kon and kloss (depletion twins of WP5,
-results/tables/depletion_twin_conv_rows.csv: the profile pipeline itself), globally for D_anchor
-(WP4 twins, free δ, results/tables/twin_examples_fits.csv). 90 % intervals: posterior quantiles,
+with one sign across twins — per class for kon and kloss (depletion twins of WP5 and of the
+WP8 hard settings, results/tables/depletion_twin_{conv,hard}_rows.csv: the profile pipeline
+itself), per class for D_anchor where a WP8 hard-setting twin exists
+(results/tables/twin_hard{,_more}_rows.csv, free δ), otherwise globally (WP4 twins,
+results/tables/twin_examples_fits.csv). 90 % intervals: posterior quantiles,
 widened in quadrature by the twins' spread for kon, kloss and D_anchor; koff = (1 − f)·kloss and
 kdig = f·kloss take their quantiles from the joint posterior of (f, kloss), so that they carry
 the uncertainty of kloss too (a movie answered kdig = 0 has the koff interval of its kloss), and
@@ -66,23 +68,33 @@ def l_posterior():
     return L[keep], w[keep] / w[keep].sum()
 
 
+def _g7(x: pd.Series) -> tuple[float, float, bool]:
+    """Mean, se and the G7 verdict (|mean| > 2 se and one sign across twins) of log10 errors."""
+    m, se = float(x.mean()), float(x.std(ddof=1) / np.sqrt(len(x)))
+    return m, se, bool(len(x) >= 3 and abs(m) > 2 * se and (np.all(x > 0) or np.all(x < 0)))
+
+
 def twin_bias() -> dict:
-    """G7: per-class (kon, kloss) log10 bias of the profile pipeline on the depletion twins, and
-    the global D_anchor bias of the free-δ fit on the WP4 twins; kept only if |mean| > 2 se and
-    every twin of the group has the same sign."""
-    out = {"kon": {}, "kloss": {}, "D_anchor": {}, "rows": []}
-    r = pd.read_csv(TABLES / "depletion_twin_conv_rows.csv")
+    """G7: per-class (kon, kloss) log10 bias of the profile pipeline on the depletion twins
+    (WP5 settings and the WP8 hard settings), per-class D_anchor bias of the free-δ fit on the
+    WP8 hard-setting twins, and the global D_anchor bias on the WP4 twins (classes without a
+    hard twin); a bias is kept only if |mean| > 2 se and every twin of the group has the same
+    sign."""
+    out = {"kon": {}, "kloss": {}, "D_anchor": {}, "D_anchor_sd_by": {}, "rows": []}
+    r = pd.concat([pd.read_csv(f) for f in (TABLES / "depletion_twin_conv_rows.csv",
+                                            TABLES / "depletion_twin_hard_rows.csv")
+                   if f.exists()], ignore_index=True)
     r["cls"] = r.setting.str.slice(0, 3)
     r["kon"] = np.log10(r.kon_at_hat / r.kon_true)
     r["kloss"] = np.log10(r.kloss_at_hat / (r.koff_true + r.kdig_true))
     for par in ("kon", "kloss"):
         for g, x in r.groupby("cls")[par]:
-            m, se = x.mean(), x.std(ddof=1) / np.sqrt(len(x))
-            ok = abs(m) > 2 * se and (np.all(x > 0) or np.all(x < 0))
+            m, se, ok = _g7(x)
             out["rows"].append({"parameter": par, "group": g, "n": len(x), "mean_log10": m,
-                                "se": se, "sd": x.std(ddof=1), "applied": bool(ok)})
+                                "se": se, "sd": x.std(ddof=1), "applied": ok,
+                                "note": "profile pipeline, depletion twins"})
             if ok:
-                out[par][g] = float(m)
+                out[par][g] = m
         out[f"{par}_sd"] = float(r[par].std(ddof=1))
     f = pd.read_csv(TABLES / "twin_examples_fits.csv")
     b = np.log10(f.D_free / f.D_true)
@@ -91,10 +103,23 @@ def twin_bias() -> dict:
     ok = abs(m) > 2 * se and (np.all(by < 0) or np.all(by > 0))
     out["rows"].append({"parameter": "D_anchor", "group": "all", "n": len(b), "mean_log10": m,
                         "se": se, "sd": b.std(ddof=1), "applied": bool(ok),
-                        "note": f"{int((by < 0).sum())} of {len(by)} templates negative"})
+                        "note": f"WP4 twins; {int((by < 0).sum())} of {len(by)} templates "
+                                "negative"})
     if ok:
         out["D_anchor"]["all"] = float(m)
     out["D_anchor_sd"] = float(b.std(ddof=1))
+    hard = [TABLES / f"twin_{t}_rows.csv" for t in ("hard", "hard_more")]
+    hard = [pd.read_csv(h) for h in hard if h.exists()]
+    if hard:
+        h = pd.concat(hard, ignore_index=True)
+        for g, x in h.groupby("setting")["err_D"]:
+            m, se, ok = _g7(x)
+            out["rows"].append({"parameter": "D_anchor", "group": g, "n": len(x),
+                                "mean_log10": m, "se": se, "sd": x.std(ddof=1), "applied": ok,
+                                "note": "WP8 hard-setting twins (free-δ fit)"})
+            out["D_anchor_sd_by"][g] = float(x.std(ddof=1))
+            if ok:
+                out["D_anchor"][g] = m
     return out
 
 
@@ -246,10 +271,10 @@ def main(argv: list[str] | None = None) -> int:
             src = "profile x class hierarchy"
         g_map = int(np.argmax(resp))
         cls = classes[g_map]
-        # G7 corrections (log10), per class for kon/kloss, global for D_anchor
+        # G7 corrections (log10): per class for kon/kloss; D_anchor per class, else global
         dkon = bias["kon"].get(cls, 0.0)
         dkl = bias["kloss"].get(cls, 0.0)
-        dD = bias["D_anchor"].get("all", 0.0)
+        dD = bias["D_anchor"].get(cls, bias["D_anchor"].get("all", 0.0))
         kon_c = a["kon_l10"] - dkon
         kl_c = a["kloss_l10"] - dkl
         kloss = 10 ** kl_c[1]
@@ -258,7 +283,8 @@ def main(argv: list[str] | None = None) -> int:
         D = float(b.D_anchor) * 10 ** (-dD)
         hw_kon = np.hypot((kon_c[2] - kon_c[0]) / 2, Z90 * bias["kon_sd"])
         hw_kl = np.hypot((kl_c[2] - kl_c[0]) / 2, Z90 * bias["kloss_sd"])
-        sdD = np.hypot(float(b.se_log_D_anchor) / np.log(10), bias["D_anchor_sd"])
+        sdD = np.hypot(float(b.se_log_D_anchor) / np.log(10),
+                       max(bias["D_anchor_sd"], bias["D_anchor_sd_by"].get(cls, 0.0)))
         scale = kloss / (10 ** a["kloss_l10"][1])
         koff, kdig = (1 - f_star) * kloss, f_star * kloss
         ko_lo, ko_hi = widen(a["koff_lo"] * scale, a["koff_hi"] * scale, koff,

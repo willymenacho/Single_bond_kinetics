@@ -10,7 +10,9 @@ bondkin.simulate (M1 with depletion: c(t) = 1 − cleavages/L0, landings ∝ c),
 - ``C09_null``: the same with kdig = 0 (koff = kloss);
 - ``C12_null``: FZKVZK's true parameters (kdig = 0; long-lived particles);
 - ``C13_strong`` / ``C13_null``: the v2 fit of 8UY7RY (6× particles) with kdig = kloss/2 / 0;
-- ``C08_strong``: the v2 fit of BA4UGK (6× LPS, L0 = 6 L_ref) with kdig = kloss/2.
+- ``C08_strong``: the v2 fit of BA4UGK (6× LPS, L0 = 6 L_ref) with kdig = kloss/2;
+- WP8, with ``--only``: ``C15_hard``, ``C05_hard``, ``C11_hard``, ``C03_hard`` (N = 18): the v4
+  fit of the median-size data/ movie of the class with its WP7 share f = kdig/kloss.
 
 Each twin goes through the real pipeline: nuisance, κ = 0 fit with δ free (v2), decoding,
 bond load A(t) from the posterior mean k, binding profile over c_end (each track's binding
@@ -85,6 +87,19 @@ def settings(consts: dict) -> list[dict]:
                       ("C13_strong_nospread", {"tau_on": 0.0, "tau_loss": 0.0})):
         out.append({**base, "setting": name, "params": replace(base["params"], **mod),
                     "diagnostic": True})
+    # WP8 hard settings (run only with --only): the v4 fit of the median-size data/ movie of
+    # the class, kdig/kloss = the class's WP7 answer for that movie, the class's rel_lps_conc
+    v4 = pd.read_csv(bondkin.PROCESSED_DIR / "predictions" / "v4dec" / "params.csv"
+                     ).set_index("movie_id")
+    k5 = pd.read_csv(bondkin.REPO_ROOT / "results" / "tables" / "kinetics_v5.csv"
+                     ).set_index("movie_id")
+    for name, mid, rel in (("C15_hard", "6XUEVO", 1 / 6), ("C05_hard", "D9IXT9", 1),
+                           ("C11_hard", "6HPY7T", 1), ("C03_hard", "ZHC6P8", 1)):
+        f, share = v4.loc[mid], float(k5.loc[mid, "f_star"])
+        n0 = len(out)
+        add(name, "data", mid, f.kon, (1 - share) * f.kloss, share * f.kloss, f.D_anchor,
+            f.delta, rel, 0.9 if share > 0 else 1.0)
+        out[n0]["diagnostic"] = True
     # mobility drift of 8 %/h (as measured in 8PXAOX, 07 § 1 item 13), with and without LPS
     # depletion: does the clock need the drift term?
     for src, name in (("C09_ref", "C09_ref_drift"), ("C09_null", "C09_null_drift")):

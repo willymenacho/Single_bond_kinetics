@@ -82,7 +82,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; converged profiles of all 156 movies (`v2c`; the first, unconverged run `v2d` read false depletion and is superseded); 32 + 8 + 24 converged twins (τ = 1); G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; § 6.5 variant rejected; two non-unimodal test profiles rescanned; G5 a narrow fail (bound/calibration 0.64 vs 0.67; the calibration is weak and contains the bound), joint L_ref = 1.72·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
 | WP6 | Test movies: N and class | done (N = 18 depletion profiles of the 10 test movies running) | `bondkin.select`, `scripts/run_select.py` (fit/decide/adopt), `tests/test_select.py`; `results/tables/n_selection.md`, `data/processed/test_classes.csv`; N right in 81/81 known movies (with the class prior; 79/81 with equal odds); 10 test movies N = 18; G6: no mixing needed (smallest test |Λ| with N = 18 is 12.6); v4 installed | 17 Dec |
 | WP7 | Hierarchy, decision layer, bias correction (v2, v3) | done (v5; re-run when the N = 18 profiles finish) | `bondkin.decide`, `bondkin.hierarchy`, `scripts/run_hierarchy.py`, `tests/test_decide.py`, `tests/test_hierarchy.py`; `results/tables/hierarchy_v5.md`, `kinetics_v5.csv`; examples kdig 0.569 → 0.067, koff 0.238 → 0.100; class-consistent twins kdig 0.256 → 0.029, 90 % coverage 22/24; 13 exact kdig = 0 (12 C12 movies, two of them examples, + D3AN1V: 11 in the submission); koff/kdig intervals from the joint (f, kloss) posterior; G7: C08 kon/kloss and C09 kloss corrected | 17 Dec |
-| WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | not started | | |
+| WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | done | `scripts/run_hard_twins.py` → `results/tables/twin_hard{,_more}_{rows,summary}`; `run_depletion_twin.py --only C15_hard C05_hard C11_hard C03_hard` → `depletion_twin_hard_*`; no engine refinement passes G8 (fit = ceiling within 0.002 in every setting); per-class G7 corrections in `run_hierarchy.py` (C15, C11 kon/kloss; C03 kloss, D_anchor; C10 D_anchor); validation table in `07` § 12.1 | 17 Dec |
 | WP9 | Validation report, events, identifiability atlas, figures | not started | | |
 | WP10 | Deliverables and hand-in | not started | | |
 
@@ -96,6 +96,7 @@ Latest scores on the examples (organisers' `score.py`, `results/tables/scores_lo
 | v3 = v2 bonds + WP5 kinetics | 0.560 (0.507, 0.580, 0.589) | 0.011 | 0.238 | 0.569 | 0.004 | partly: L_ref is calibrated on SAUJ7P and X6BIQ3 (two of these three movies); τ = 1 from twins, the bound from data/; f per movie from an interim prior (WP7 replaces it) |
 | v4 = v3 + WP6 N for test | 0.560 (0.507, 0.580, 0.589) | 0.011 | 0.238 | 0.569 | 0.004 | as v3; identical on the examples by construction (their N is known): WP6 changes only test movies |
 | v5 = v4 + WP7 hierarchy | 0.560 (0.507, 0.580, 0.589) | 0.005 | 0.100 | 0.067 | 0.004 | partly: L_ref still calibrated on SAUJ7P and X6BIQ3; the six examples are left out of the hyperparameter fit (predicted as new movies of their class) |
+| v5 + WP8 corrections, 6/10 N = 18 profiles | 0.560 (0.507, 0.580, 0.589) | 0.005 | 0.110 | 0.077 | 0.004 | as v5; WP8 touches no example class (C06, C09, C12): koff/kdig moved because the global centre μ0 stepped 0.10 → 0.00 on its grid when 7LXU2J's N = 18 profile entered (hyperparameter softness) |
 
 `submission/` holds v5 (valid; 150 files, 56,212,606 rows): v4 with the WP7 class hierarchy
 over f = kdig/kloss and expected-loss decisions; UA9KNA uses its finished N = 18 profile (regenerated 17 Dec 01:19 UTC); the other nine N = 18
@@ -643,13 +644,36 @@ scripts/py scripts/run_decode.py --version v4 --jobs 20 && mv data/processed/pre
 scripts/py scripts/run_profiles.py --fit-version v4 --out-version v4p18 --drift --sets test --movies 1MFN9H 5NQ9ZN 76INFX 7LXU2J 7TU8DK 7WTZRV CE0VRB UA9KNA YNOFL6 Z43JAC --jobs 10
 scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v4dec --out v4 --temper 1.0
 scripts/py scripts/make_submission.py --version v4
-scripts/py scripts/run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5 --twins   # WP7
+scripts/py scripts/run_hard_twins.py --seeds 3 --jobs 12                                  # WP8
+scripts/py scripts/run_hard_twins.py --settings C01 C03 C05 C15 --seeds 5 --seed-offset 3 --jobs 6 --suite hard_more
+scripts/py scripts/run_depletion_twin.py --only C15_hard C05_hard C11_hard C03_hard --seeds 3 --jobs 12 --u-nodes 3 --v-nodes 3 --x-nodes 1 --drift --tag _hard
+scripts/py scripts/run_hierarchy.py --profiles v2c v4p18 --base v4dec --out v5 --twins   # WP7 (+ WP8 corrections)
 scripts/py scripts/make_submission.py --version v5 # validate, install, archive
 scripts/py scripts/score_examples.py               # organisers' score.py, logged
 scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
 ```
 
 ## 15. Change log
+
+- **17 Dec, WP8.** Twins of the hard settings, run alongside the N = 18 test profiles
+  (`scripts/run_hard_twins.py`: one template per class, the median-size data/ movie, v4 fit
+  parameters, no depletion; 3 seeds, 8 for C01, C03, C05, C15). **Bonds: the fit reaches the
+  decoder's ceiling in every setting** (|share with true parameters − share fitted| ≤ 0.002):
+  C10 (dt = 0.2 s) 0.70, C15 0.83, C03 0.54, C09 0.52, C05 0.51, C01 0.42, C11 (dt = 5 s)
+  0.37. No engine refinement passes G8: at dt = 5 s only 4.6 % of steps carry two or more bond
+  changes and the dt = 5 s movies hold about 1 % of all positions, so the step mixture of `07`
+  § 3.3 cannot move the score; σ² is estimated without bias at high noise (C05 0.0020–0.0025
+  against 0.0024 µm²) and at dt = 0.2 s, so "σ² free" was not built. **Parameters**: the
+  profile pipeline (it gives kon and kloss) has large stable biases in two settings, measured
+  with `run_depletion_twin.py` on hard templates: C15 kon −0.099, kloss −0.044 log10 (short
+  tracks and the 5-position rule), C11 kon +0.060, kloss +0.027; C03 kloss +0.005; C05 none.
+  The free-δ fit biases D_anchor in C03 (−0.024) and C10 (−0.004); C01 (−0.016) and C15
+  (−0.014) miss the pre-registered one-sign rule by one twin each and are not corrected. All
+  passing biases are removed per class by `run_hierarchy.py` (`07` § 9.3; the truncated
+  likelihood of § 3.6 was not built, the twin correction removes the C15 bias at the
+  template). Not tested: the profile pipeline at N = 18 for C01 (8 h per twin) and at
+  dt = 0.2 s. v5 re-installed with the corrections and the six N = 18 test profiles finished
+  so far.
 
 - **17 Dec, audit of WP6 and WP7.** Numbers in the docs re-derived from the generated tables:
   all agree. Fixed: (1) the koff and kdig intervals came from the posterior of f alone, so the

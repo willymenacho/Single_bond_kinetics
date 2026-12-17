@@ -704,6 +704,31 @@ well as the true ones (0.570 against 0.569 over all 30 twins). **Gate G3 passed*
 the v1 bonds are at the information limit; more bond accuracy needs a richer model, not a
 better fit.
 
+### 12.1 Hard settings on the twin (WP8) [M]
+
+`scripts/run_hard_twins.py` (template: the median-size data/ movie of the class, its v4 fit,
+no depletion; seeds 20261217 + i) and `scripts/run_depletion_twin.py --only C15_hard C05_hard
+C11_hard C03_hard` (same templates with their WP7 share f and depletion; the production clock:
+3 + 3 rate-spread nodes, drift). Errors in log10; "fit" = fitted parameters, "ceiling" = true
+parameters with the same decoder; share exact by the organisers' score.py.
+
+| setting | twins | share fit | ceiling | D_anchor bias (fit) | kon / kloss bias (profile) | action |
+|---|---|---|---|---|---|---|
+| C09 reference (control) | 3 (+12 WP5) | 0.519 | 0.517 | −0.003 (n.s.) | −0.003 / −0.007 | kloss C09 corrected (WP7) |
+| C10 dt = 0.2 s | 3 | 0.703 | 0.701 | −0.004 (passes) | not tested (thinned clock) | D_anchor corrected |
+| C11 dt = 5 s | 3 | 0.375 | 0.374 | +0.000 | **+0.060 / +0.027** | kon, kloss corrected; step mixture not built |
+| C01 N = 18 | 8 | 0.424 | 0.424 | −0.016 (one twin +0.0004) | not tested (8 h per twin) | none |
+| C03 N = 18 | 8 | 0.536 | 0.537 | −0.024 (passes) | −0.008 (n.s.) / +0.005 | D_anchor, kloss corrected |
+| C05 high noise | 8 | 0.511 | 0.509 | −0.005 (n.s.) | −0.003 / +0.001 (n.s.) | none; σ² unbiased |
+| C15 6× particles, 1/6 LPS | 8 | 0.828 | 0.828 | −0.014 (one twin positive) | **−0.099 / −0.044** | kon, kloss corrected |
+
+Reading: the bond decoder is at its own ceiling everywhere, so more bond accuracy would need a
+richer emission model, and the only candidate (the dt = 5 s mixture) cannot pay at ≈ 1 % of the
+positions. The rate biases come from the data selection (5-position rule, short tracks in C15)
+and from the clock at dt = 5 s; they are removed by the per-class twin correction of § 9.3,
+calibrated at one template per class (a second-order error where a movie's rates differ from
+its template's).
+
 ## 13. Modules and interfaces [D]
 
 All under `src/bondkin/`; pure functions on NumPy arrays; I/O only in `io.py`, `prep.py`,
