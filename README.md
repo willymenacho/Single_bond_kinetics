@@ -5,8 +5,21 @@
 From the motion of phages on a membrane we infer how many bonds each particle holds at every moment, and
 the constants that govern those bonds: `kon`, `koff`, `kdig` and `D_anchor`.
 
-> **Start here:** [`summary/summary_2.11.ipynb`](summary/summary_2.11.ipynb), the full story with figures.
+> **Start here:** [`summary/01_development.ipynb`](summary/01_development.ipynb), the whole project in one notebook,
+> from the raw tracks to the answers, with a live fit and the comparison of every model.
 > Short version: [`summary/SUMMARY.md`](summary/SUMMARY.md). Task: [`CHALLENGE.md`](CHALLENGE.md).
+
+## Three notebooks
+
+| Notebook | What it is for |
+|---|---|
+| [`01_development.ipynb`](summary/01_development.ipynb) | **How it was done**: the data, the physics, the model written in code, a live fit, every model we tried, the two solutions side by side, and the limits |
+| [`02_inference.ipynb`](summary/02_inference.ipynb) | **Use it on your own file**: give it the tracks of a movie and get the bonds at every position, the constants and four plots, without touching the code |
+| [`03_interactive.ipynb`](summary/03_interactive.ipynb) | **Explore by hand**: the viewer of v6, the track explorer of the second solution, and figures with menus and sliders. Open it in Jupyter or VS Code and trust it: the preview of GitHub does not draw its figures |
+
+The first notebook is put together by `summary/scripts/build_development.py`. Its first parts are written by hand
+in [`01_development_v5.ipynb`](summary/01_development_v5.ipynb) (Spanish version in `summary/es/`): edit them
+there. The script adds the parts about v6, the other models and the second solution, and runs it all.
 
 ## Two solutions, one submission
 
@@ -30,7 +43,7 @@ and the `N` of the test movies from v1. Its folder also holds a later version of
 
 | Folder | What it is |
 |---|---|
-| [`summary/`](summary/) | notebook, two-page summary, figures and the scripts behind them |
+| [`summary/`](summary/) | the three notebooks, the two-page summary, figures and the scripts behind them |
 | [`v6_hmm/`](v6_hmm/) | **main solution**, with an [interactive viewer](v6_hmm/visor/) |
 | [`lps_depletion_hmm/`](lps_depletion_hmm/) | **second solution**; its answers are in [`v3c_submission/`](lps_depletion_hmm/v3c_submission/) |
 | [`v5_hmm/`](v5_hmm/) | corrected diffusion law |
@@ -63,11 +76,29 @@ git checkout main
 ## Run it
 
 You need the dataset and Python with `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` and `numba`. Point
-`P1_DATOS` at the `public/` folder of the dataset. Each version's README gives its commands. The notebook
-runs without the dataset:
+`P1_DATOS` at the `public/` folder of the dataset. Each version's README gives its commands.
+
+The notebooks need `matplotlib`, `nbformat`, `nbclient` and `ipykernel` as well, and the third one `plotly` and
+`ipywidgets`. Each one is built and run from top to bottom by its script, with a live fit of one example movie
+(2 to 4 minutes each on one core):
 
 ```bash
-python3 summary/scripts/build_notebook.py
+export P1_DATOS=/path/to/public
 ```
+
+```bash
+python3 summary/scripts/build_development.py
+```
+
+```bash
+python3 summary/scripts/build_inference.py
+```
+
+```bash
+python3 summary/scripts/build_interactive.py
+```
+
+To use the model on your own movie, open `summary/02_inference.ipynb`, edit its first code cell and run it all.
+The third notebook reads the zip files of the two submissions.
 
 Code comments and the longer notes of each version (`README_es.md`) are in Spanish.

@@ -2,7 +2,7 @@
 
 **Challenge 2.11 · ML for Microscopy Hackathon 3 · UMSS site, Cochabamba, Bolivia**
 
-Code: https://github.com/willymenacho/Single_bond_kinetics · Notebook: `summary/summary_2.11.ipynb`
+Code: https://github.com/willymenacho/Single_bond_kinetics · Notebooks in `summary/`: `01_development.ipynb` (how it was done), `02_inference.ipynb` (use it on a new file), `03_interactive.ipynb` (explore by hand)
 
 ## The problem
 
