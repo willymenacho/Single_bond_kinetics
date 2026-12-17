@@ -146,7 +146,7 @@ and C12 rests on a single example.
 **The `kon` we report is the effective binding frequency at the start of each movie**,
 r_on = k_on · [LPS], so it includes the LPS concentration of its condition and is not divided by
 `rel_lps_conc`. The authors of the dataset confirmed this reading, and our estimates scale with LPS
-as 5.07× and 0.18× against the expected 6× and 0.167×.
+as 4.7× and 0.17× (median per condition) against the expected 6× and 0.167×.
 
 ## Deliverable
 
