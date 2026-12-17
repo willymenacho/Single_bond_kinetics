@@ -129,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--write-constants", action="store_true",
                     help="write the [lps] table of config/constants.toml")
     args = ap.parse_args(argv)
+    if args.out and args.out == args.base:
+        raise SystemExit("--out must differ from --base (the output folder is replaced)")
 
     P = load_profiles(args.profiles)
     movies = pd.concat([bondkin.load_movies(s) for s in bondkin.SETS], ignore_index=True)
@@ -202,6 +204,20 @@ def main(argv: list[str] | None = None) -> int:
         pr = d["profile"]
         s = d["set"]
         b = base.loc[m]
+        prior = np.where(f_grid == 0, args.pi0, (1 - args.pi0) / (f_grid.size - 1))
+        if "n_binders" in b and int(d["summary"]["n_sites"]) != int(b.n_binders):
+            # the profile was computed at another N than the base fit (WP6 changed N): it is
+            # not used; kon and kloss from the base fit, f from the prior alone (interim)
+            f_star = decide_f(prior / prior.sum(), f_grid, float(b.kloss))
+            rows.append({"set": s, "movie_id": m, "rel_lps_conc": np.nan,
+                         "rel_lps_source": f"no profile at N = {int(b.n_binders)}",
+                         "A_total_bond_s": np.nan, "bind_c_hat": np.nan,
+                         "bind_drop_at_1": np.nan, "p_f0": float(args.pi0),
+                         "f_mean": float((prior / prior.sum()) @ f_grid), "f_star": f_star,
+                         "kon": float(b.kon), "kloss": float(b.kloss),
+                         "koff": (1 - f_star) * float(b.kloss), "kdig": f_star * float(b.kloss),
+                         "kon_v2": float(b.kon), "kloss_v2": float(b.kloss)})
+            continue
         if s == "test":
             rel = rel_lps_test(kon0[m], kloss0[m],
                                float(b.n_tracks) / float(movies.loc[m, "label_fraction"]))

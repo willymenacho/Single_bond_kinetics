@@ -83,6 +83,10 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
   fail). Check profiles for local optima (non-unimodal scans; `--rescan-from-peak`). In weakly
   depleted movies the koff/kdig split is decided by the prior on f = kdig/kloss: the class
   hierarchy (WP7) is where the remaining kdig score is.
+- **N of test movies (WP6)**: fits at N = 6 and N = 18 compared by marginal likelihood, with
+  prior odds from a class model on N-free features: 81/81 known movies right, **10 test movies
+  N = 18** (`data/processed/test_classes.csv`). N is not identifiable from motion where
+  particles rarely exceed two bonds (C14, C15): there the class prior decides.
 - Splitting the loss rate into koff and kdig is only possible at the movie level, through the
   LPS depletion c(t) that only cleavage causes. This is the hardest and most expensive part of
   the score: answering kdig = 0 when it is not costs ~2 log10 units for that movie.

@@ -540,6 +540,30 @@ L_ref = 1.68·10⁵ and a passing G5 after tempering the bound; superseded.)
   Adding the column is harmless if it is not (the scorer ignores columns absent from the
   answers); see WP6.
 
+### 8.1 As built and measured (WP6) [M]
+
+`bondkin.select`, `scripts/run_select.py`. Each movie is fitted with `fit.fit_movie` (δ free) at
+N = 6 and at N = 18, with the same σ² and p_gap; movies with dt = 0.2 s are thinned to 1 s for
+both fits. Statistic: Λ = ℓ_18 − ℓ_6, ℓ_N = Σ_i log ∫ L_i(θ̂_N, x) p(x) dx (adaptive
+Gauss–Hermite, 7 nodes, checked against dense quadrature in `tests/test_select.py`). Decision:
+P(N = 18) = σ(Λ + logit π), π = P(class ∈ {C01, C03}) from a Gaussian class model with pooled
+diagonal variance on N-free features of the N = 6 fit (log dt, log landing rate, log kon,
+log kloss, log D_anchor, log σ², censored share), clipped to [0.02, 0.98].
+
+- Known movies (75 data/ + 6 examples): with equal odds 79/81; with the class prior 81/81.
+  True N = 6: Λ from −98.7 to +2.8; true N = 18: +4.9 to +98.7.
+- **N is not identifiable from motion when particles rarely exceed two bonds** (C14, C15:
+  |Λ| ≤ 3 in 7 of their 10 movies). At low k the up-rate kon·(N − k) ≈ kon·N, so the N = 18 fit
+  answers kon about 3× lower and explains the data equally. In such movies N barely matters for
+  the bonds; it matters for `n_binders` (if scored) and for the meaning of kon.
+- The N = 6 fit of an N = 18 movie answers δ < 0 (−0.21 to −0.07 in C01-like movies): the
+  ladder tries to reach mobilities below D(6). At N = 18 the same movies give δ = 0.10–0.43.
+- Test: 10 movies N = 18 (Λ ≥ 12.6), 65 N = 6; the class model puts five in C01 and five in C03.
+- Class model, leave-one-out on data/: 71/75 exact (C04/C09/C12 are separated by their fitted
+  rates, not by settings). Test probabilities after a Sinkhorn balance (five per class in
+  expectation, a soft constraint): `data/processed/test_classes.csv`, with the N margin,
+  P(N = 18), the expected rel_lps_conc and P(rel_lps = 6), P(rel_lps = 1/6).
+
 ## 9. Decision layer: answers that minimise the expected score loss [D]
 
 ### 9.1 Bonds
@@ -646,7 +670,7 @@ All under `src/bondkin/`; pure functions on NumPy arrays; I/O only in `io.py`, `
 | `provenance.py` | code version and UTC timestamps for manifests and the score log | `code_version()`, `now_utc()` |
 | `fit.py` | WP3: per-movie maximum likelihood (x-step, ridge step, θ-step; § 5 "As built"), Laplace errors, decoding | `initial_guess(...)`, `fit_movie(steps, n_sites, delta, sigma2, p_gap, tau_D, init) -> MovieFit`, `decode_movie(steps, fit, n_nodes)` |
 | `depletion.py` | A(t), c(t; κ), landing likelihood, κ profile (WP5, built) | `bond_load`, `time_bins`, `profile_binding`, `landing_loglik`, `profile_movie`, `read_profile` |
-| `select.py` | N by likelihood; class features and assignment | `choose_n(...)`, `assign_classes(...)` |
+| `select.py` | N by likelihood; class features and assignment | `marginal_loglik(...)`, `choose_n(...)`, `class_features(...)`, `fit_class_model(...)`, `class_logpost(...)`, `balance(...)` |
 | `hierarchy.py` | L_ref inference, class-level pooling, posterior draws | `pool(fits, profiles, classes) -> Posterior` |
 | `decide.py` | score-optimal answers (§ 9) | `decide_params(posterior)`, `decide_bonds(posteriors)` |
 | `simulate.py` | WP4: the twin (§ 11) on a grid h = min(dt, 1 s) with exact Gillespie paths inside a step, c(t) updated per step; per-particle truth; `summary_stats` for the predictive check | `simulate_movie(TwinParams, seed) -> TwinMovie`, `summary_stats(tracks, dt_s, n_frames, n_sites)` |

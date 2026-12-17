@@ -80,7 +80,7 @@ These are what make the project more than an HMM. Each maps to work packages and
 | WP3 | Inference engine and first HMM submission (v1) | done | `bondkin.generator.build_tables`, `bondkin.hmm`, `bondkin.fit`; `scripts/run_fit.py`, `run_decode.py`, `check_delta.py`; v1 installed and archived; G2 passed (0.560) | 15 Dec |
 | WP4 | Digital twin, recovery, Bayes ceiling | done | `bondkin.simulate`, `scripts/run_twin.py`, `summarise_twin.py` → `results/tables/twin_examples_summary.md`; G3 passed (ceiling gap ≤ 0.008); G1 → δ per movie; kloss bias −5 % (to −9.5 %) for § 9.3 | 15 Dec |
 | WP5 | LPS depletion, two clocks, κ profiles, L_ref | done | `bondkin.depletion` (leveled HMM tables, rate-spread nodes, drift term), `scripts/run_profiles.py`, `landing_profiles.py`, `kdig_from_profiles.py`, `run_depletion_twin.py`, `plot_depletion.py`; converged profiles of all 156 movies (`v2c`; the first, unconverged run `v2d` read false depletion and is superseded); 32 + 8 + 24 converged twins (τ = 1); G4 passed on strong classes (19/20) but the landing clock fails the kdig = 0 control → not used; § 6.5 variant rejected; two non-unimodal test profiles rescanned; G5 a narrow fail (bound/calibration 0.64 vs 0.67; the calibration is weak and contains the bound), joint L_ref = 1.72·10⁵ in `config/constants.toml`; v3 installed | 16 Dec |
-| WP6 | Test movies: N and class | not started | | |
+| WP6 | Test movies: N and class | done (N = 18 depletion profiles of the 10 test movies running) | `bondkin.select`, `scripts/run_select.py` (fit/decide/adopt), `tests/test_select.py`; `results/tables/n_selection.md`, `data/processed/test_classes.csv`; N right in 81/81 known movies (with the class prior; 79/81 with equal odds); 10 test movies N = 18; G6: no mixing needed (smallest test |Λ| with N = 18 is 12.6); v4 installed | 17 Dec |
 | WP7 | Hierarchy, decision layer, bias correction (v2, v3) | not started | | |
 | WP8 | Hard settings: dt = 5 s, dt = 0.2 s, N = 18, high noise | not started | | |
 | WP9 | Validation report, events, identifiability atlas, figures | not started | | |
@@ -94,9 +94,13 @@ Latest scores on the examples (organisers' `score.py`, `results/tables/scores_lo
 | v1 HMM (WP3) | 0.560 (0.507, 0.580, 0.589) | 0.019 | 0.177 | 0.526 | 0.013 | partly: δ and τ_D were fitted on the bond examples with their truth (WP2); every movie's rates, D_anchor and scales are fitted without truth; the kinetics examples were used only to check |
 | v2 = v1 + δ free per movie (G1) | 0.560 (0.507, 0.580, 0.589) | 0.026 | 0.181 | 0.524 | 0.004 | partly: τ_D from WP2; δ now fitted per movie without truth; the switch was decided on the twin (WP4), not on these scores |
 | v3 = v2 bonds + WP5 kinetics | 0.560 (0.507, 0.580, 0.589) | 0.011 | 0.238 | 0.569 | 0.004 | partly: L_ref is calibrated on SAUJ7P and X6BIQ3 (two of these three movies); τ = 1 from twins, the bound from data/; f per movie from an interim prior (WP7 replaces it) |
+| v4 = v3 + WP6 N for test | 0.560 (0.507, 0.580, 0.589) | 0.011 | 0.238 | 0.569 | 0.004 | as v3; identical on the examples by construction (their N is known): WP6 changes only test movies |
 
-`submission/` holds v3 (valid; 150 files, 56,212,606 rows). Test movies use N = 6 (provisional
-until WP6). v3 takes kon, koff and kdig from the WP5 depletion profiles (converged clock,
+`submission/` holds v4 (valid; 150 files, 56,212,606 rows): v3 with the WP6 N. Ten test movies
+are N = 18 (their bonds change at 45–95 % of positions, ≈ 2.4 M positions); `n_binders` = the
+inferred N. Their kon and kloss come from the N = 18 fit and their koff/kdig split from the
+interim prior alone (f* = 0.335) until their N = 18 depletion profiles (`v4p18`, running) are in.
+Previously (v3) test movies used N = 6. v3 takes kon, koff and kdig from the WP5 depletion profiles (converged clock,
 `v2c`): kon improves (0.026 → 0.011) because the profile maximum re-fits the rates with the
 rate spread and the drift; the koff/kdig split comes from an interim prior on f = kdig/kloss
 that dominates in weakly depleted movies such as these three, so it is not better than v2's
@@ -626,12 +630,39 @@ scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --
 scripts/py scripts/run_profiles.py --fit-version v2 --out-version v2c --drift --sets test --movies UA9KNA KC844L --rescan-from-peak
 scripts/py scripts/landing_profiles.py --profiles v2c --jobs 16
 scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v2 --out v3 --temper 1.0 --write-constants
-scripts/py scripts/make_submission.py --version v3 # hierarchy, decisions, validate, archive
+scripts/py scripts/run_select.py fit --jobs 20    # WP6: N = 6 and N = 18 fits of every movie (115 min)
+scripts/py scripts/run_select.py decide           # N rule, check on known movies, classes
+scripts/py scripts/run_select.py adopt --base v2 --out v4
+scripts/py scripts/run_decode.py --version v4 --jobs 20 && mv data/processed/predictions/v4 data/processed/predictions/v4dec
+scripts/py scripts/run_profiles.py --fit-version v4 --out-version v4p18 --drift --sets test --movies 1MFN9H 5NQ9ZN 76INFX 7LXU2J 7TU8DK 7WTZRV CE0VRB UA9KNA YNOFL6 Z43JAC --jobs 10
+scripts/py scripts/kdig_from_profiles.py --profiles v2c --base v4dec --out v4 --temper 1.0
+scripts/py scripts/make_submission.py --version v4 # hierarchy, decisions, validate, archive
 scripts/py scripts/score_examples.py               # organisers' score.py, logged
 scripts/py scripts/run_validation.py && scripts/py scripts/make_figures.py
 ```
 
 ## 15. Change log
+
+- **17 Dec, WP6.** N by evidence (`bondkin.select`, `07` § 8): every movie fitted at N = 6 and
+  N = 18 (δ free; dt = 0.2 s movies thinned to 1 s for both; 312 fits, 115 min wall on 20
+  workers), margin Λ = ℓ_18 − ℓ_6 of the marginal likelihood over the track scales. With equal
+  prior odds 79/81 known movies right: **N is not identifiable from motion in C14 and C15**
+  (1/6 particles with P22, or 1/6 LPS; |Λ| < 3 in 7 of 10, FF0XJA +2.8, RFT9I4 +0.02): their
+  particles rarely hold more than two bonds and at low k the binding rate depends only on
+  kon·N. The prior odds are therefore P(C01 or C03) from a class model on N-free features of the
+  N = 6 fit (leave-one-out for data/, clipped to [0.02, 0.98]): **81/81 right**. Smallest
+  margins of true N = 18 movies: ZHC6P8 (C03) +4.9 (decided at P = 0.73: the weakest call;
+  its class prior is 0.02), then +19. Test: **10 movies N = 18** (5 C01-like, 5 C03-like; Λ
+  from +12.6 to +76; all 8 v2 movies with δ < 0 under N = 6 among them, plus UA9KNA and
+  1MFN9H), 65 N = 6; six test movies have |Λ| < 10 and are N = 6 by the class prior (S9DRBN
+  Λ = +1.1, P(N = 18) = 0.06). G6: no movie with 0.1 < P(N = 18) < 0.9, so no mixing. 1S8KLB
+  (44 % of positions at k = 6 in v1, an N = 18 suspect) is N = 6 at Λ = −43: a 6× LPS movie
+  (class C08). Classes: leave-one-out 71/75 on data/; the test assignment after the soft balance
+  is 5 per class except C05 4, C06 6; rel_lps_conc from the class agrees with WP5's provisional
+  rule in 65/65 test movies with a profile. v4 = v3 with the inferred N (examples unchanged:
+  0.560 / 0.011 / 0.238 / 0.569 / 0.004). The ten N = 18 test movies use the interim prior for
+  koff/kdig until their N = 18 profiles (`v4p18`, started 17 Dec 00:33 UTC, hours each) finish;
+  then re-run `kdig_from_profiles.py` on v2c with those ten replaced.
 
 - **15 Dec, setup session.** First plan (six phases) after the data were verified.
 - **15 Dec, planning session.** Probes P1–P5. Changes against the first plan: the ladder is
