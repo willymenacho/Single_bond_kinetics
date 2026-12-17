@@ -73,11 +73,15 @@ class TestViz(unittest.TestCase):
                 self.assertTrue(viz.to_png(fig, dpi=60).startswith(PNG))
 
     def test_bond_colors(self):
-        for n in (6, 18):
-            cols = viz.bond_colors(n)
+        from matplotlib.colors import to_rgb
+        for n in (6, 10, 18):
+            cols = [to_rgb(c) for c in viz.bond_colors(n)]
             self.assertEqual(len(cols), n)
             lum = [0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] for c in cols]
             self.assertTrue(np.all(np.diff(lum) < 0), "more bonds must be darker")
+        self.assertEqual(viz.bond_scale_top(6, 5), 6)      # N = 6: always the whole ladder
+        self.assertEqual(viz.bond_scale_top(18, 4), 6)     # never fewer than six levels
+        self.assertEqual(viz.bond_scale_top(18, 10), 10)   # N = 18: up to the largest decoded k
 
     def test_setting_label(self):
         ref = pd.Series({"max_multivalency": 6, "rel_particle_conc": 1.0, "rel_lps_conc": 1.0,

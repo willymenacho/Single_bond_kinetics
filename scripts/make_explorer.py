@@ -17,6 +17,12 @@ are illustrations, not a random sample; the page says so and gives the share exa
 per movie. The page loads plotly.js from its CDN (pinned to the version bundled with the
 installed plotly package); ``--offline`` embeds the library instead (about 5 MB, for use without
 a network). Deterministic (no random numbers).
+
+Colours: the path uses the bond scale of the figures (``viz.bond_colors``, reversed viridis: light
+green for k = 1, dark purple for the top of the scale; F3 and its animation use the same). The
+scale runs from k = 1 to the largest k decoded anywhere in the movie (``viz.bond_scale_top``: at
+least 6, so N for every N = 6 movie); in the N = 18 movies no position is decoded above k ≈ 10.
+The same k keeps the same colour in every track of a movie; the legend says where the scale stops.
 """
 
 from __future__ import annotations
@@ -27,7 +33,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from matplotlib.colors import to_hex
 
 import bondkin
 from bondkin import viz
@@ -118,7 +123,8 @@ def movie_payload(set_name: str, movie_id: str, kin: pd.DataFrame, cond: pd.Data
           f"{same:.4%} of positions")
     return {"id": movie_id, "label": f"{movie_id}: {setting} ({cls}, {truth_tag})",
             "class_label": class_label, "n_sites": n_sites, "facts": facts, "note": note,
-            "colors": [to_hex(c) for c in viz.bond_colors(n_sites)], "answers": answers,
+            "colors": viz.bond_colors(viz.bond_scale_top(n_sites, k_mode.max())),
+            "answers": answers,
             "clock": {"t": np.round(cv["t_s"], 1).tolist(), "c": np.round(cv["bind"], 4).tolist(),
                       "lo": np.round(cv["bind_lo"], 4).tolist(),
                       "hi": np.round(cv["bind_hi"], 4).tolist()},

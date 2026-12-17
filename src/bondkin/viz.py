@@ -30,7 +30,7 @@ import matplotlib as mpl
 import numpy as np
 import pandas as pd
 from matplotlib.backends.backend_agg import FigureCanvasAgg
-from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap
+from matplotlib.colors import BoundaryNorm, LinearSegmentedColormap, ListedColormap, to_hex
 from matplotlib.figure import Figure
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
@@ -52,9 +52,13 @@ STYLE = {
     "lines.linewidth": 2.0, "savefig.dpi": 160, "savefig.bbox": "tight",
     "figure.facecolor": "white", "savefig.facecolor": "white"}
 
-# probability (0 = surface) and ordered bond count (lightest step still clears the surface)
+# probability (0 = surface): one blue hue, white to dark
 CMAP_PROB = LinearSegmentedColormap.from_list("prob", ["#ffffff", *BLUE_RAMP])
-CMAP_BONDS = LinearSegmentedColormap.from_list("bonds", BLUE_RAMP[3:])
+# ordered bond count: reversed viridis from BOND_LIGHT_END (k = 1) to 0 (darkest k); above ~0.85
+# viridis turns yellow and fades on white. Even k = 1 (#9bd93c) is only 1.7:1 on white, so the
+# marks wear a thin dark ring (BOND_RING).
+BOND_LIGHT_END = 0.85
+BOND_RING = (0.098, 0.098, 0.098, 0.55)
 
 
 def styled(fn):
@@ -106,9 +110,22 @@ def show(fig: Figure, dpi: int = 110):
     return Image(data=to_png(fig, dpi))
 
 
-def bond_colors(n_sites: int) -> list:
-    """One colour per bond count k = 1…N: light (few bonds, mobile) to dark (many, slow)."""
-    return [CMAP_BONDS(i / max(n_sites - 1, 1)) for i in range(n_sites)]
+def bond_colors(k_top: int) -> list[str]:
+    """One hex colour per bond count k = 1…k_top: reversed viridis, light green (few bonds,
+    mobile) to dark purple (many, slow). Lightness falls monotonically, so the order reads light
+    to dark, and the hue turns so that neighbouring k stay apart: the smallest neighbour distance
+    is 12.3 OKLab×100 over six levels (protanopia 12.3, deuteranopia 11.3, tritanopia 10.1,
+    Machado 2009 simulation; the one-hue blue ramp used until 17 Dec gave 7.6), 6.8 over ten and
+    3.5 over eighteen, hence ``bond_scale_top``."""
+    cmap = mpl.colormaps["viridis"]
+    return [to_hex(cmap(BOND_LIGHT_END * (1 - i / max(k_top - 1, 1)))) for i in range(k_top)]
+
+
+def bond_scale_top(n_sites: int, k_max: int) -> int:
+    """Highest k of the colour scale: the largest k drawn, at least 6 (so N for every N = 6
+    movie). In N = 18 movies no position is decoded above k ≈ 10; spreading the colours over 18
+    levels would leave every track in the light half of the scale."""
+    return int(max(min(n_sites, 6), k_max))
 
 
 def read_md_tables(path: Path) -> list[pd.DataFrame]:
@@ -234,22 +251,23 @@ def pick_track(m: pd.DataFrame) -> int:
     return int(cand.index[min(3, len(cand) - 1)])
 
 
-def _bond_colorbar(fig: Figure, ax, n_sites: int, label: str = "decoded bonds k"):
-    cmap = ListedColormap(bond_colors(n_sites))
-    norm = BoundaryNorm(np.arange(0.5, n_sites + 1), n_sites)
+def _bond_colorbar(fig: Figure, ax, k_top: int, label: str = "decoded bonds k"):
+    cmap = ListedColormap(bond_colors(k_top))
+    norm = BoundaryNorm(np.arange(0.5, k_top + 1), k_top)
     sm = mpl.cm.ScalarMappable(norm=norm, cmap=cmap)
     cb = fig.colorbar(sm, ax=ax, orientation="horizontal", fraction=0.05, pad=0.16,
-                      ticks=np.arange(1, n_sites + 1) if n_sites <= 8
-                      else np.arange(2, n_sites + 1, 2))
+                      ticks=np.arange(1, k_top + 1) if k_top <= 12
+                      else np.arange(2, k_top + 1, 2))
     cb.set_label(label, fontsize=8)
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=0, labelsize=7.5)
     return cmap, norm
 
 
-def _draw_path(ax, x, y, k, n_sites: int, cmap, norm, ms: float = 9) -> None:
-    ax.plot(x, y, color=AXIS, lw=0.6, zorder=1)
-    ax.scatter(x, y, c=k, cmap=cmap, norm=norm, s=ms, lw=0, zorder=2)
+def _draw_path(ax, x, y, k, cmap, norm, ms: float = 11) -> None:
+    ax.plot(x, y, color=GREY, lw=0.6, zorder=1)
+    ax.scatter(x, y, c=k, cmap=cmap, norm=norm, s=ms, edgecolors=[BOND_RING], linewidths=0.3,
+               zorder=2)
     ax.plot(x[0], y[0], "o", ms=7, mfc="white", mec=INK, mew=1.2, zorder=3)
     box = {"fc": "white", "ec": "none", "alpha": 0.85, "pad": 1.2}
     ax.annotate("lands", (x[0], y[0]), textcoords="offset points", xytext=(-7, -3), fontsize=7,
@@ -281,8 +299,8 @@ def track(movie: str = "9HV39E", track_id: int | None = None, version: str = "v4
     a0 = fig.add_subplot(gs[:, 0])
     a1 = fig.add_subplot(gs[0, 1])
     a2 = fig.add_subplot(gs[1, 1], sharex=a1)
-    cmap, norm = _bond_colorbar(fig, a0, n_sites)
-    _draw_path(a0, t.x_um.to_numpy(), t.y_um.to_numpy(), t.k_mode.to_numpy(), n_sites, cmap, norm)
+    cmap, norm = _bond_colorbar(fig, a0, bond_scale_top(n_sites, t.k_mode.max()))
+    _draw_path(a0, t.x_um.to_numpy(), t.y_um.to_numpy(), t.k_mode.to_numpy(), cmap, norm)
     a0.set_title("where it went", loc="left", fontsize=8.5)
     a1.plot(ts, step, color=GREY, lw=0.8)
     a1.set_ylabel("step length (µm)")
@@ -998,8 +1016,10 @@ def track_detail(t_s: np.ndarray, x_um: np.ndarray, y_um: np.ndarray, gamma: np.
     a0 = fig.add_subplot(gs[:, 0])
     a1 = fig.add_subplot(gs[0, 1])
     a2 = fig.add_subplot(gs[1, 1], sharex=a1)
-    cmap, norm = _bond_colorbar(fig, a0, n_sites)
-    _draw_path(a0, x_um, y_um, k_mode, n_sites, cmap, norm)
+    k_top = bond_scale_top(n_sites, k_mode.max())
+    cmap, norm = _bond_colorbar(fig, a0, k_top, "decoded bonds k" if k_top == n_sites else
+                                f"decoded bonds k (N = {n_sites}; none decoded above {k_top})")
+    _draw_path(a0, x_um, y_um, k_mode, cmap, norm)
     a0.set_title("path, coloured by the decoded k", loc="left", fontsize=8.5)
     step = np.r_[np.nan, np.hypot(np.diff(x_um), np.diff(y_um))]
     a1.plot(t_s, step, color=GREY, lw=0.8)
@@ -1089,16 +1109,18 @@ def animate_track(path: Path, movie: str = "9HV39E", track_id: int | None = None
     gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.5], wspace=0.24, left=0.07, right=0.98,
                           bottom=0.2, top=0.84)
     a0, a1 = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
-    cmap = ListedColormap(bond_colors(n_sites))
-    norm = BoundaryNorm(np.arange(0.5, n_sites + 1), n_sites)
-    a0.plot(x, y, color=GRID, lw=0.6, zorder=1)
-    sc = a0.scatter(x[:1], y[:1], c=k_mode[:1], cmap=cmap, norm=norm, s=12, lw=0, zorder=2)
+    k_top = bond_scale_top(n_sites, k_mode.max())
+    cmap = ListedColormap(bond_colors(k_top))
+    norm = BoundaryNorm(np.arange(0.5, k_top + 1), k_top)
+    a0.plot(x, y, color=AXIS, lw=0.6, zorder=1)
+    sc = a0.scatter(x[:1], y[:1], c=k_mode[:1], cmap=cmap, norm=norm, s=14,
+                    edgecolors=[BOND_RING], linewidths=0.3, zorder=2)
     head, = a0.plot(x[:1], y[:1], "o", ms=10, mfc="none", mec=INK, mew=1.6, zorder=3)
     a0.set_aspect("equal", adjustable="datalim")
     a0.set_xlabel("x (µm)")
     a0.set_ylabel("y (µm)")
     cb = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=a0, fraction=0.05,
-                      pad=0.03, ticks=np.arange(1, n_sites + 1))
+                      pad=0.03, ticks=np.arange(1, k_top + 1))
     cb.set_label("decoded bonds k", fontsize=8)
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=0, labelsize=7.5)

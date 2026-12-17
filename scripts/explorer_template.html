@@ -8,9 +8,10 @@
 <style>
   :root {
     color-scheme: light;
-    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
-    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11, 11, 11, 0.10);
-    --s1: #257de0; --s2: #f47230; --wash: rgba(37, 125, 224, 0.15);
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #525252;
+    --grid: #e7e7e7; --axis: #a8a8a8; --border: rgba(11, 11, 11, 0.14);
+    --trail: #9c9c9c; --signal: #6b6b6b; --ring: rgba(25, 25, 25, 0.55);
+    --s1: #257de0; --s2: #f47230; --wash: rgba(37, 125, 224, 0.24);
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--ink);
@@ -42,7 +43,7 @@
   .legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--ink2);
             margin: 2px 0 8px; align-items: center; }
   .legend span.sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px;
-                    margin-right: 4px; vertical-align: -2px; }
+                    margin-right: 4px; vertical-align: -2px; border: 1px solid var(--ring); }
   table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 4px 0 8px; }
   th, td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--grid);
            font-variant-numeric: tabular-nums; }
@@ -137,7 +138,8 @@ const DATA = /*__DATA__*/null;
 const $ = id => document.getElementById(id);
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const C = {surface: css("--surface"), ink: css("--ink"), ink2: css("--ink2"), grid: css("--grid"),
-           axis: css("--axis"), s1: css("--s1"), s2: css("--s2"), wash: css("--wash")};
+           axis: css("--axis"), trail: css("--trail"), signal: css("--signal"), ring: css("--ring"),
+           s1: css("--s1"), s2: css("--s2"), wash: css("--wash")};
 const CONFIG = {responsive: true, displayModeBar: false};
 const PROB_SCALE = [[0, "#ffffff"], [0.08, "#cce3fd"], [0.3, "#84b9f3"], [0.55, "#338ced"],
                     [0.8, "#1b64be"], [1, "#0e3d7e"]];
@@ -161,7 +163,7 @@ function axis(title, extra) {
 }
 function cursor(x) {
   return [{type: "line", xref: "x", yref: "paper", x0: x, x1: x, y0: 0, y1: 1,
-           line: {color: C.ink2, width: 1.5}}];
+           line: {color: C.ink, width: 1.5}}];
 }
 function fill(select, labels) {
   select.textContent = "";
@@ -179,9 +181,9 @@ function drawTrack() {
   const hover = "t = %{customdata[0]} s<br>decoded k = %{customdata[1]} (P = %{customdata[2]:.2f})" +
                 (tr.truth ? "<br>true k = %{customdata[3]}" : "") + "<extra></extra>";
   Plotly.react("path", [
-    {x: tr.x, y: tr.y, mode: "lines", line: {color: C.axis, width: 1}, hoverinfo: "skip"},
+    {x: tr.x, y: tr.y, mode: "lines", line: {color: C.trail, width: 1}, hoverinfo: "skip"},
     {x: tr.x, y: tr.y, mode: "markers", customdata: custom, hovertemplate: hover,
-     marker: {color: colors, size: 7, line: {color: C.surface, width: 0.6}}},
+     marker: {color: colors, size: 8, line: {color: C.ring, width: 0.7}}},
     {x: [tr.x[0]], y: [tr.y[0]], mode: "markers+text", text: ["lands"], textposition: "top left",
      textfont: {size: 11, color: C.ink2}, hoverinfo: "skip",
      marker: {symbol: "circle-open", size: 12, color: C.ink, line: {width: 2}}},
@@ -217,7 +219,7 @@ function drawTrack() {
   }), CONFIG);
 
   Plotly.react("step", [
-    {x: tr.t, y: tr.step, mode: "lines", line: {color: "#9c9c9c", width: 1.2},
+    {x: tr.t, y: tr.step, mode: "lines", line: {color: C.signal, width: 1.2},
      hovertemplate: "t = %{x} s<br>step = %{y:.2f} µm<extra></extra>"}
   ], layout({
     margin: {l: 58, r: 64, t: 8, b: 42},
@@ -241,13 +243,20 @@ function drawMovie() {
   legend.textContent = "";
   const lead = document.createElement("span");
   lead.textContent = "bonds k:"; legend.appendChild(lead);
+  const top = m.colors.length;
   m.colors.forEach((c, i) => {
-    if (m.n_sites > 8 && (i + 1) % 2 === 0 && i + 1 !== m.n_sites) return;
+    if (top > 12 && (i + 1) % 2 === 0 && i + 1 !== top) return;
     const item = document.createElement("span"), sw = document.createElement("span");
     sw.className = "sw"; sw.style.background = c;
     item.appendChild(sw); item.appendChild(document.createTextNode(String(i + 1)));
     legend.appendChild(item);
   });
+  if (top < m.n_sites) {
+    const note = document.createElement("span");
+    note.textContent = "(N = " + m.n_sites + "; no position of this movie is decoded above k = " +
+                       top + ")";
+    legend.appendChild(note);
+  }
   const ck = m.clock;
   Plotly.react("clock", [
     {x: ck.t, y: ck.lo, mode: "lines", line: {width: 0}, hoverinfo: "skip"},
