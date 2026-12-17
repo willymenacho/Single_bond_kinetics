@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 AQUI = Path(__file__).resolve().parent
-BASE = AQUI.parent
+BASE = AQUI.parents[1]
 sys.path.insert(0, str(AQUI))
 import hmm_v3 as M3  # noqa: E402
 

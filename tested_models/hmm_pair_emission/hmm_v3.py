@@ -26,7 +26,7 @@ import pandas as pd
 from scipy.optimize import minimize, minimize_scalar
 
 AQUI = Path(__file__).resolve().parent
-sys.path.insert(0, str(AQUI.parent / "v2_hmm"))
+sys.path.insert(0, str(AQUI.parents[1] / "v2_hmm"))
 import hmm_v2 as M2  # noqa: E402  (reutiliza rejilla, prior, arranque y utilidades de SQUAREM)
 
 H = M2.H

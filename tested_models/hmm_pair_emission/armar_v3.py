@@ -9,7 +9,7 @@ salidas/v3/resumen_v2.json). Los factores de calibracion se recalculan con los e
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent.parent
+BASE = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BASE / "v2_hmm"))
 import armar_v2  # noqa: E402
 

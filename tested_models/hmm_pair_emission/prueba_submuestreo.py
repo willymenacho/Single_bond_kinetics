@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 AQUI = Path(__file__).resolve().parent
-BASE = AQUI.parent
+BASE = AQUI.parents[1]
 sys.path.insert(0, str(AQUI))
 import hmm_v3 as M  # noqa: E402
 

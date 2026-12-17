@@ -10,7 +10,7 @@ git de Single_bond_kinetics (commit 9e03cfd, `salidas/sub5/datos/...`). Este scr
     resultados/real_dt5/eval.csv       exactitud contra `bonds` (solo examples_bonds)
     resultados/real_dt5/cinetica.csv   kon·c, koff+kdig y D_anchor desde el HMM libre con K = 6
 
-    python correr_reales.py [--repo ../../Single_bond_kinetics] [--n-init 4] [--procs 4]
+    python correr_reales.py [--repo <repository root>] [--n-init 4] [--procs 4]
 
 Con los datos completos del reto (dt real, todas las películas):
 
@@ -107,7 +107,7 @@ def tareas_public(public, sets, n_init, salida, solo=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--repo", default=str(AQUI.parent.parent / "Single_bond_kinetics"))
+    ap.add_argument("--repo", default=str(AQUI.parents[2]))
     ap.add_argument("--datos", default="/tmp/reto211_sub5")
     ap.add_argument("--n-init", type=int, default=4)
     ap.add_argument("--procs", type=int, default=4)
