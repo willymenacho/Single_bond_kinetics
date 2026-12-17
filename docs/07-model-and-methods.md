@@ -496,7 +496,7 @@ L_ref = 1.68·10⁵ and a passing G5 after tempering the bound; superseded.)
   the whole bound-allowed range 1.2–2.1·10⁵), so the two are not in conflict; the
   pre-registered criterion compares the bound with the calibration's point estimate. The
   plan's action on a G5 failure (wide prior, let the decision hedge) is what the joint does:
-  every answer is integrated over the L_ref posterior. Asking the organisers is not possible.
+  every answer is integrated over the L_ref posterior.
 - **L_ref used** (calibration × tempered bound): **1.72·10⁵ bonds, 95 % 1.02·10⁵ – 2.29·10⁵**,
   consistent with the depletion law at mean f ≈ 0.55; every per-movie answer is integrated over
   it (61 values).

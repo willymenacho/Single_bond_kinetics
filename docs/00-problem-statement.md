@@ -200,10 +200,8 @@ Read from `public/score.py` (full analysis in [`06-submission.md`](06-submission
 
 ### Open questions for the challenge contact
 
-**The organisers will not answer questions** (team information, 15 December 2026). None has been
-sent and none will be. Each point below is settled by the working assumption listed after the
-questions, checked on the data or the twin where possible; the statement gives us latitude, and we
-use it openly.
+Each point below is settled by the working assumption listed after the questions, checked on the
+data or the twin where possible; the statement gives us latitude, and we use it openly.
 
 1. `score.py` scores an optional `n_binders` per movie, as an exact match. What is it? Our
    working guess is the maximum multivalency N (6 or 18), which is unknown for test movies;
@@ -223,7 +221,7 @@ use it openly.
    description and per-particle ±20 % spread suggest simulation; this matters for how far the
    model can be trusted.
 
-Working assumptions in place of answers (15 December 2026):
+Working assumptions (15 December 2026):
 
 1. `n_binders` is N (6 or 18); we submit it in both parameter files, inferred for test movies
    (WP6). Unscored if the organisers' answers lack it.

@@ -365,8 +365,7 @@ Build (`bondkin/depletion.py`, `scripts/run_profiles.py`):
    disagree beyond their errors in most of them, drop the landing clock and record why).
 7. **L_ref:** calibration on SAUJ7P and X6BIQ3, control on FZKVZK; population bound from all
    movies (κ·L_ref·rel_lps_conc ≤ kloss). Gate **G5**: if the calibration and the bound differ
-   by more than a factor 1.5, keep both in a wide prior and let the decision layer hedge
-   (asking the organisers, as first planned, is not possible: § 10).
+   by more than a factor 1.5, keep both in a wide prior and let the decision layer hedge.
 8. One-off test of the variant "LPS held by bonds counts" (`07` § 6.5).
 
 Done when: κ profiles exist for all movies; a figure shows c(t) from both clocks for one movie
@@ -474,7 +473,7 @@ the documented commands; the hand-in is confirmed by a human.
 | G2 | WP3 | Bonds ≥ 0.50 on the examples? | stop; compare with probe P4 step by step |
 | G3 | WP4 | Twin reproduces the examples; ceiling gap ≤ 0.02? | find the missing ingredient before adding features |
 | G4 | WP5 | Do the two clocks agree? | drop the landing clock |
-| G5 | WP5 | L_ref from calibration and from the bound within a factor 1.5? | wide prior; hedge (the organisers will not answer, § 10) |
+| G5 | WP5 | L_ref from calibration and from the bound within a factor 1.5? | wide prior; hedge |
 | G6 | WP6 | N margins clear, count plausible? | mix N = 6 and N = 18 posteriors |
 | G7 | WP7 | Is the twin bias stable (> 2 se, same sign across seeds)? | no correction for that parameter |
 | G8 | WP8 | Does a refinement gain on the twin? | do not build it |
@@ -528,7 +527,6 @@ class assignment 7. Record any other seed where it is used.
 
 | Task | When | Note |
 |---|---|---|
-| ~~Send the questions below on the hackathon Slack and to the contact~~ | — | **dropped (15 Dec): the organisers will not answer questions.** Every open point is settled by a documented working assumption (`00-problem-statement.md`, open questions) and, where possible, checked on the twin |
 | Team card on the Miro *Teams* frame (team, challenge 2.11, members, repository) | 16 Dec | by hand in Miro |
 | Decide which pipeline is handed in (this branch, `pabloux/problem-2.11` of the team repository `willymenacho/Single_bond_kinetics`, or the parallel work on its `main`; `06` part B) and the licence (MIT matches the organisers' repository) | 17 Dec | needed for WP10; the repository itself is settled |
 | Record the ~2-minute video from the storyboard (§ 13.3) | 17 Dec afternoon | |
@@ -536,7 +534,8 @@ class assignment 7. Record any other seed where it is used.
 | Give the explorer a public address: GitHub Pages of the hand-in repository served from `/docs` (Settings → Pages), then link `…/explorer.html` in the summary | 17 Dec afternoon | GitHub shows only the source of an HTML file; optional (the file also opens locally) |
 | Hand in: video, summary, code link, and the `submission/` folder through the channel the organisers name | 17 Dec, by 21:00 Bolivia | |
 
-Questions we would have sent (kept for the record; they will not be answered):
+Open questions on the challenge. Each is settled by a documented working assumption
+(`00-problem-statement.md`, open questions) and, where possible, checked on the twin:
 
 > Team question on challenge 2.11 (Zenodo 10.5281/zenodo.24957323):
 > 1. Where and how should the `submission/` folder be handed in, and is there a leaderboard?
@@ -570,7 +569,7 @@ the pipeline. A modest method that is explained and validated beats a better one
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| L_ref rests on two calibration movies with weak depletion | every kdig > 0 shifts by the same factor | population bound (idea 4); wide prior and hedged decisions (the question to the organisers was dropped, § 10) |
+| L_ref rests on two calibration movies with weak depletion | every kdig > 0 shifts by the same factor | population bound (idea 4); wide prior and hedged decisions |
 | kdig not identifiable in low-concentration classes (C03, C07, C14, C15) | large kdig and koff errors in ~40 movies | class-level pooling; decision layer; report which movies are prior-driven |
 | A hidden ingredient of the simulator is missing in M1 | bonds below the ceiling, biased rates | twin PPC and ceiling gap (G3) expose it early |
 | Class assignment of test movies wrong for C08/C15 types | L0 off by 6×, kdig off by 0.78 log10 | their features are extreme (label fraction, landings, track length); carry probabilities, not labels |
@@ -579,7 +578,7 @@ the pipeline. A modest method that is explained and validated beats a better one
 | Run time (dt = 0.2 s movies are a third of all positions) | late final run | profile early; speed-ups in `07` § 14; code freeze at noon on the 17th |
 | Over-tuning on six example movies | optimistic claims | twin benchmark, leave-one-movie-out, in-sample flags in every table |
 | Optimiser stuck in a local optimum (slow likelihood surface) | biased rates in some movies | two starting points; compare log L; twin recovery |
-| Submission channel still unknown (no answers from the organisers) | no machine score | the folder is valid from v0 on; watch the hackathon channels for hand-in instructions |
+| Submission channel still unknown | no machine score | the folder is valid from v0 on; watch the hackathon channels for hand-in instructions |
 | A session invents or carries over a number | credibility | rule 3; every number in `08-results.md` carries its command |
 
 ## 13. Deliverables blueprint
@@ -725,7 +724,8 @@ scored with `score_examples.py --version <v> --what "…" --in-sample partly`).
   `run_hierarchy.py` reads were missing; the v5 submission and its score now precede the WP9
   steps that read them; `tabulate` added to `environment.yml`. (4) Text that described a
   superseded state: δ per movie (`07` § 2, § 5, § 15; `02` item 21), v3 as "the current
-  submission" (`06`), questions to the organisers (`01`, G5, § 12), the repository decision
+  submission" (`06`), steps that relied on questions to the organisers (`01`, G5, § 12; the
+  open points are settled by working assumptions), the repository decision
   (`01`, § 10). (5) Wording: the range of δ and the drift in the summary and `CLAUDE.md`,
   landings in the C12 examples (about 30 %, not ~40 %), the sign convention of the G7
   corrections (`07` § 7.2), δ ≈ 0.25 marked as the probe value. Numbers computed in the audit
@@ -840,10 +840,10 @@ scored with `score_examples.py --version <v> --what "…" --in-sample partly`).
   and a decision layer; the simulator moves from "as time allows" to a core work package;
   the learned decoder becomes a gated stretch. Old phases 1–6 map to WP1, WP2, WP3, WP5–WP7,
   WP4, WP9–WP10.
-- **15 Dec, WP1 session.** The organisers will not answer questions: the questions of § 10 are
-  dropped and every open point is decided by a documented working assumption. Deviations from
-  the WP1 text: (1) no `.npz` step cache: reading the largest tracks file takes 0.04 s, so
-  `prep` builds the arrays on the fly; (2) the baseline's kon and kloss come from a **flux
+- **15 Dec, WP1 session.** Every open point of § 10 is decided by a documented working
+  assumption (`00-problem-statement.md`). Deviations from the WP1 text: (1) no `.npz` step
+  cache: reading the largest tracks file takes 0.04 s, so `prep` builds the arrays on the fly;
+  (2) the baseline's kon and kloss come from a **flux
   balance** on the occupancy times (detachments / time at k = 1; net crossings for kon) instead
   of event counts, because the snapped path flickers (16–17 % of steps change level against
   2–9 % with the true k) and counting inflated the rates 1.5–7× on the examples; the choice was

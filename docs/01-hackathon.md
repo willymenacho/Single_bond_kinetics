@@ -34,9 +34,8 @@ public (CC BY 4.0); cite it. The software licence is a team decision.
 
 Independently of the hackathon deliverables, the dataset defines its own machine-scored
 submission (the `submission/` folder with bond counts and kinetic parameters for 150 movies,
-scored by `score.py`). Where and how to hand that folder in is **not stated anywhere yet**, and
-the organisers will not answer questions (team information, 15 December 2026): watch the
-hackathon channels. See [`06-submission.md`](06-submission.md).
+scored by `score.py`). Where and how to hand that folder in is **not stated anywhere yet**: watch
+the hackathon channels. See [`06-submission.md`](06-submission.md).
 
 Judging runs from 18 December to January 2027; awards are expected about 2–3 weeks after the
 deadline. Check the agenda for updates.
@@ -114,8 +113,8 @@ Keep member contact details out of the public project documentation unless the t
 - Dataset — Dario Valter Conca and Marta Bally, [Zenodo v0](https://zenodo.org/records/24957323).
 - Event logistics — [organisers](https://kaliningroup.github.io/mic_hackathon_3/) and the
   [Slack workspace](https://join.slack.com/t/mic-hackathon/shared_invite/zt-4jwkw8moj-_UYRwIcsIZgUjmk6KyM0dQ).
-  The open questions (not sent: the organisers will not answer) and the working assumptions
-  that replace the answers are in [`00-problem-statement.md`](00-problem-statement.md#open-questions-for-the-challenge-contact).
+  The open questions and the working assumptions that settle them are in
+  [`00-problem-statement.md`](00-problem-statement.md#open-questions-for-the-challenge-contact).
 
 ## Computing
 

@@ -4,8 +4,8 @@ There are **two** submissions, and they are not the same thing:
 
 1. the **hackathon deliverables** (video, summary, code link), judged by the jury;
 2. the **dataset's machine-scored answer** (`submission/` folder), scored by the organisers'
-   `score.py`. How and where to hand it in is not published yet, and the organisers will not
-   answer questions: watch the hackathon channels for instructions.
+   `score.py`. How and where to hand it in is not published yet: watch the hackathon channels
+   for instructions.
 
 Deadline for both, as far as we know: **17 December 2026, 23:59 EST** (18 December 00:59 Bolivia,
 05:59 Central Europe).
@@ -109,7 +109,7 @@ These are in-sample numbers if the method was tuned on the same movies. Say so w
       tracks files: identical, bonds integer in 1…N).
 - [x] Scores on the examples recorded (`results/tables/scores_log.md`; v0 code was uncommitted:
       re-score after the commit).
-- [ ] Hand-in channel known (the organisers will not answer questions; watch the channels).
+- [ ] Hand-in channel known (not published yet; watch the hackathon channels).
 
 Pipeline commands up to v3 (WP1 baseline v0; WP3 HMM v1; v2 = v1 with `--free-delta`; WP5 v3).
 The current submission is v5: the steps from v3 to v5 (WP6 N of test movies, WP7 hierarchy, WP8

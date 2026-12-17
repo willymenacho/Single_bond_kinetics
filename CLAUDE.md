@@ -111,9 +111,9 @@ D_anchor). Full statement, verbatim: [`docs/00-problem-statement.md`](docs/00-pr
 - Splitting the loss rate into koff and kdig is only possible at the movie level, through the
   LPS depletion c(t) that only cleavage causes. This is the hardest and most expensive part of
   the score: answering kdig = 0 when it is not costs ~2 log10 units for that movie.
-- **The organisers will not answer questions.** Every open point is decided by a working
-  assumption written down in `docs/00-problem-statement.md` (open questions) and tested on the
-  data or the twin where possible. Do not plan around answers that will not come.
+- **Open points are decided by working assumptions**, written down in
+  `docs/00-problem-statement.md` (open questions) and tested on the data or the twin where
+  possible.
 
 ## Project documentation (read it before improvising)
 
