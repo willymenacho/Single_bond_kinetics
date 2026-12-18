@@ -48,7 +48,7 @@ round 0: 32 configs x 3 folds = 96 jobs, epochs 1-10, 37500 samples, procs=8
 concurrent.futures.process._RemoteTraceback: 
 """
 Traceback (most recent call last):
-  File "/home/willypaz/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/process.py", line 254, in _process_worker
+  File "<python>/lib/python3.13/concurrent/futures/process.py", line 254, in _process_worker
     r = call_item.fn(*call_item.args, **call_item.kwargs)
   File "/workspace/Workspace/projects/WillyProjects/microscopy-hackaton/Single_bond_kinetics/scripts/lstm/sweep.py", line 215, in train_one
     exact, mae = evaluate(model, Xv, bonds_v, device)
@@ -92,9 +92,9 @@ Traceback (most recent call last):
   File "/workspace/Workspace/projects/WillyProjects/microscopy-hackaton/Single_bond_kinetics/scripts/lstm/sweep.py", line 369, in run_sweep
     results.append(fut.result())
                    ~~~~~~~~~~^^
-  File "/home/willypaz/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 453, in result
+  File "<python>/lib/python3.13/concurrent/futures/_base.py", line 453, in result
     return self.__get_result()
            ~~~~~~~~~~~~~~~~~^^
-  File "/home/willypaz/.local/share/uv/python/cpython-3.13.14-linux-x86_64-gnu/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
+  File "<python>/lib/python3.13/concurrent/futures/_base.py", line 402, in __get_result
     raise self._exception
 torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.67 GiB. GPU 0 has a total capacity of 11.65 GiB of which 2.21 GiB is free. Process 1438 has 106.12 MiB memory in use. Process 120409 has 104.00 MiB memory in use. Process 120411 has 3.76 GiB memory in use. Process 120406 has 604.00 MiB memory in use. Process 120407 has 104.00 MiB memory in use. Process 120402 has 3.73 GiB memory in use. Including non-PyTorch memory, this process has 830.00 MiB memory in use. Process 120405 has 104.00 MiB memory in use. Process 120408 has 104.00 MiB memory in use. Of the allocated memory 643.30 MiB is allocated by PyTorch, and 42.70 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
