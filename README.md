@@ -32,8 +32,16 @@ Scores come from the organisers' `score.py` on the example movies: three with kn
 known constants. Both solutions are hidden Markov models that follow how LPS runs out during the movie. They
 have separate code, but both start from the v1 rule that splits `koff` and `kdig`.
 
+The last row needs no answers. It is the ratio of `kon` between two conditions of `data/`, each taken as the
+geometric mean of its five replicas, here and in every table of the repository. C08 has six times the LPS of C09,
+and `kon` includes the LPS concentration, so the ratio should be 6 if the two conditions differ in nothing else;
+the statement warns that conditions can also differ in ways it does not list. With medians instead, the same
+ratio is 6.7 for both solutions.
+
 The second solution takes its bonds, `D_anchor`, `kon` and the sum `koff + kdig` from its own model, and the split
-and the `N` of the test movies from v1. Its folder also holds a later version of that model, with its own split.
+and the `N` of the test movies from v1. Its folder also holds a later version of that model, with its own split:
+that folder calls it "v5" (it is not [`v5_hmm/`](v5_hmm/)), its answers are in `lps_depletion_hmm/submission/`,
+and we did **not** submit it.
 
 ## Folders
 
@@ -91,8 +99,8 @@ The main solution takes about 14 CPU hours, roughly 2 h on 8 cores. The answers 
 organisers ask for: `params_data.csv`, `params_test.csv` and `bonds/<movie_id>.csv`.
 
 **The notebooks.** `pip install -r requirements.txt` installs what they need. Both are written and run from top
-to bottom by their scripts, which also need `nbformat` and `nbclient` (in `requirements-dev.txt`). Each fits one
-example movie live, in 2 to 5 minutes on one core:
+to bottom by their scripts, which also need `nbformat` and `nbclient` (in `requirements-dev.txt`) and lay out the
+code cells with `ruff` when it is installed. Each fits one example movie live, in 2 to 5 minutes on one core:
 
 ```bash
 export P1_DATOS=/path/to/public
@@ -101,7 +109,25 @@ python3 summary/scripts/build_analyze.py
 ```
 
 To use the model on your own movie, open `summary/02_analyze_your_movie.ipynb`, edit its first code cell and run it
-all.
+all. The saved copy shows a `.parquet` file with every input given; `python3 summary/scripts/check_analyze_paths.py`
+runs the same notebook on a `.csv` file with `N` and the other inputs left out, and checks the answer (about five
+minutes).
+
+## Data and licence
+
+The data are not in this repository. They are the public data set of the challenge:
+
+> Conca, D. V., & Bally, M. (2026). *Questions Hackaton December 2026* [Data set]. Zenodo.
+> <https://doi.org/10.5281/zenodo.24957323>. Licence CC BY 4.0.
+
+We use its folder `Phage_tracking_kinetics_hackaton/public`. Our answers (`params_*.csv` and the bonds of the 150
+movies) are derived from it and are published here, in the folders listed above. The material of the challenge
+kept in `CHALLENGE.md`, `challenge_material/` and `lps_depletion_hmm/docs/challenge/` (its texts and the
+organisers' `score.py`) belongs to its authors.
+
+Our code is under the MIT licence: see [`LICENSE`](LICENSE).
+
+## Languages
 
 The two solutions, `summary/` and this README are in English; `summary/more/es/` holds a Spanish copy of the
 development and inference notebooks. The longer notes of v0–v5 (`README_es.md`) and of the models in `tested_models/` are in Spanish, as are

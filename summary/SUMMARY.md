@@ -4,7 +4,9 @@
 
 Code: https://github.com/willymenacho/Single_bond_kinetics · Notebooks in `summary/`: `01_method.ipynb` (how we
 solved it, with one movie fitted live) and `02_analyze_your_movie.ipynb` (our model on any track file) · Clip of a particle and its bonds:
-`summary/figures/particle_track.mp4`
+`summary/figures/particle_track.mp4` · Data: Conca, D. V., & Bally, M. (2026), *Questions Hackaton December 2026*,
+Zenodo, [doi:10.5281/zenodo.24957323](https://doi.org/10.5281/zenodo.24957323) (CC BY 4.0) · Code under the MIT
+licence
 
 ## The problem
 
@@ -63,6 +65,18 @@ Chance is 17 %, since there are six possible answers, and a sliding-window rule 
 positions are within one bond of the truth. Most errors are between neighbouring levels with similar
 diffusion: between 5 and 6 bonds it changes by only 17 %.
 
+**Why not higher: the limit is in the data.** The second solution can simulate movies with its own model. Decoded
+with their **true** parameters, which is the best any method can do under that model, the simulated copies of the
+three bond examples score 51.2 %, 58.2 % and 58.1 %. The real movies score 51.4 %, 58.5 % and 59.1 % with v6: the
+same, within the spread between simulations. And the two solutions, written separately, fail in the same places:
+both are wrong in 39.3 % of the positions, and in 97 % of those they give the same wrong answer.
+
+**Single events.** The bond count is right in level far more often than in timing. Counting a change of one bond
+as seen when the decoded count changes in the same direction within three frames, the second solution finds 20 %
+of the true changes, and 42 % of the changes it reports are true; simulated movies decoded with their true
+parameters give 21 % and 42 %. One step scatters by about 100 %, while neighbouring levels differ by 17 to 44 %,
+so a change shows only after several frames.
+
 ![All the models](figures/doc/fig3_models.png)
 
 *Figure 3. Share of positions with exactly the right number of bonds, for every model we built or tried, on the
@@ -74,7 +88,11 @@ The examples cannot separate our best models: they are nearly tied on three movi
 need no answers. The more phages there are, the fewer land at the end of a movie compared with its start: at six
 times the reference, about 60 % as many, because they use up the LPS (Figure 4a). And `kon` includes the LPS concentration, so condition C08, with six times the LPS of C09,
 should give a `kon` six times larger. **v5 gives 3.1**, because it averages over a movie in which LPS runs out.
-Models that follow the LPS come close to 6: v6 gives 6.4 and v3c gives 6.1 (Figure 4b).
+Models that follow the LPS come close to 6: v6 gives 6.4 and v3c gives 6.1 (Figure 4b). Each condition enters
+as the geometric mean of its five replicas; with medians the three numbers are 4.7, 6.7 and 6.7. The 6 assumes
+that the two conditions differ only in their LPS, and the statement warns that they can differ in ways it does not
+list, so this is evidence and not a measured error. In the other four comparisons between conditions v5 is as
+close as v6, or slightly closer.
 
 ![The LPS runs out](figures/doc/fig4_lps_runs_out.png)
 
@@ -92,7 +110,10 @@ independent: both start from the `koff`/`kdig` rule of v1, and v6 was written wi
   split starts from the example movies, so the errors in the table are optimistic: in v5, without the movie
   being scored, they rise to 0.30 for `koff` and 0.54 for `kdig`. Measuring the split from the LPS loss, as v6
   does, did not beat the fixed 64 % in the examples.
-- **"No digestion" in conditions C04 and C12** rests on a single example.
+- **"No digestion" in conditions C04 and C12** rests on a single example, of C12. For C04 it is a bet: both
+  conditions lose bonds several times more slowly than every other one, and nothing else supports it.
+- **Single binding and bond-loss events are mostly not resolved one by one** (see *Single events* above). What
+  the model resolves is the level of bonds and the rates.
 - **The diffusion law is empirical.** It fits within 0.4 to 3.0 %, but we did not derive it.
 - **All the examples have `N = 6` and one frame per second.** We cannot measure our error in the other
   settings.

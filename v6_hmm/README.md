@@ -43,7 +43,10 @@ examples it does not beat the fixed 64 %, which gives 0.086 for `koff` and 0.030
 | `kon` ratio C08/C09, expected 6 | 3.1 | **5.9** | 6.4 |
 
 We set the minimum for the single fit before running it: 55.5 % of the bonds. With only three movies, small
-differences between columns are not conclusive. The last row uses no answers.
+differences between columns are not conclusive. The last row uses no answers: each condition enters as the
+geometric mean of `kon` over its five replicas of `data/`, as in every table of the repository
+(`resultados/resumen_v6.json` stores the same check as a ratio of medians, 6.7). The 6 assumes that the two
+conditions differ only in their LPS.
 
 ## Limitations
 

@@ -4,11 +4,12 @@
   P1_DATOS=/path/public python3 -I v6_hmm/armar_v6.py --v6 salidas/v6 --clas v6_hmm/resultados \
         [--entrega submission_v6] [--solo-evaluar]
 
-Two hmm_v6.py fits per movie:
-  * --v6     fine D grid (9 scales per track): the BONDS come from here.
-  * --v6het  with per-particle rate heterogeneity (--het): the CONSTANTS come from here.
-    kon and koff + kdig from the depletion model (M1): kon is asked at the start (c = 1).
+One hmm_v6.py fit per movie gives everything (run_v6.sh: --het --escalas-d 9, read here with --v6):
+  * the BONDS, with 9 diffusion scales per track and per-particle rate heterogeneity;
+  * the CONSTANTS: kon and koff + kdig from the depletion model (M1), kon asked at the start (c = 1);
     D_anchor from the model chosen by BIC (M0 and M1 give practically the same value).
+  --v6het is optional and kept for the earlier two-fit variant (column "v6, two fits" of the README), where the
+  constants came from a second folder fitted with --het and the bonds from --v6. Without it, --v6 gives both.
 
 Split of koff / kdig (the new part):
   * Digestion is the only thing that consumes LPS:  dc/dt = -kdig * B(t) / L0,  L0 = L_ref * rel_lps_conc.
@@ -141,9 +142,9 @@ def tabla_params(p, idx, f_mov, kdig0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v6", type=Path, default=BASE / "salidas" / "v6",
-                    help="fit with the fine D grid: the bonds come from here")
+                    help="folder of the fits (run_v6.sh: --het --escalas-d 9): the bonds and the constants come from here")
     ap.add_argument("--v6het", type=Path, default=None,
-                    help="fit with rate heterogeneity (--het): the constants come from here")
+                    help="optional, the earlier two-fit variant: a second folder of fits, for the constants only")
     ap.add_argument("--clas", type=Path, default=AQUI / "resultados")
     ap.add_argument("--entrega", type=Path, default=BASE / "submission_v6")
     ap.add_argument("--resultados", type=Path, default=AQUI / "resultados")
@@ -197,7 +198,9 @@ def main():
         res["params_ejemplos"][k] = s
         print(f"params {k}:", {x[:-19]: y for x, y in s.items() if x.endswith("log10_err")})
 
-    # ---- cross-condition checks (no answers)
+    # ---- cross-condition checks (no answers). C08_C09 and C15_C13 are ratios of the MEDIANS over the replicas of
+    # data/. The tables of the README and of summary/ use the geometric mean of the replicas instead (6.4 for
+    # C08/C09 in v6, against 6.7 with the medians), so that all the versions are compared with one statistic.
     d = p[p.conj == "data"]
     med = d.groupby("cond")[["kon", "S", "D_anchor"]].median()
     sd = d.groupby("cond")[["kon", "S", "D_anchor"]].agg(lambda s: np.log10(s).std())
