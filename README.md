@@ -5,10 +5,12 @@
 From the motion of phages on a membrane we infer how many bonds each particle holds at every moment, and
 the constants that govern those bonds: `kon`, `koff`, `kdig` and `D_anchor`.
 
-> **Start here:** the notebooks of [`summary/`](summary/), in order.
-> [`01_development_v6.ipynb`](summary/01_development_v6.ipynb) builds the main solution from the raw tracks, and
-> [`03_evaluation.ipynb`](summary/03_evaluation.ipynb) scores every model we tried and compares our two solutions.
-> Short version: [`summary/SUMMARY.md`](summary/SUMMARY.md). Task: [`CHALLENGE.md`](CHALLENGE.md).
+> **Start here:** [`summary/SUMMARY.md`](summary/SUMMARY.md), the two-page summary with figures.
+> Then the notebooks in [`summary/`](summary/):
+> [`01_development_v6.ipynb`](summary/01_development_v6.ipynb) builds and tests the main model step by step,
+> [`02_inference_v6.ipynb`](summary/02_inference_v6.ipynb) takes one new movie from its tracks to its answer, and
+> [`03_evaluation.ipynb`](summary/03_evaluation.ipynb) compares all the models and our two solutions.
+> Task: [`CHALLENGE.md`](CHALLENGE.md).
 
 ## Five notebooks
 
@@ -47,7 +49,7 @@ and the `N` of the test movies from v1. Its folder also holds a later version of
 
 | Folder | What it is |
 |---|---|
-| [`summary/`](summary/) | the five notebooks, the two-page summary, figures and the scripts behind them |
+| [`summary/`](summary/) | two-page summary, the five notebooks, figures and the scripts behind them |
 | [`v6_hmm/`](v6_hmm/) | **main solution**, with an [interactive viewer](v6_hmm/visor/) |
 | [`lps_depletion_hmm/`](lps_depletion_hmm/) | **second solution**; its answers are in [`v3c_submission/`](lps_depletion_hmm/v3c_submission/) |
 | [`v5_hmm/`](v5_hmm/) | corrected diffusion law |

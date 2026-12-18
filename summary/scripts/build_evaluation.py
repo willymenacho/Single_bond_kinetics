@@ -170,7 +170,7 @@ from matplotlib.ticker import PercentFormatter
 ROOT, TABLES = Path(".."), Path("data")              # repository root, and the small tables of summary/data
 V6_DIR, SECOND_DIR = ROOT / "v6_hmm", ROOT / "lps_depletion_hmm"
 V6_RESULTS, SECOND_RESULTS = V6_DIR / "resultados", SECOND_DIR / "v3c_submission" / "resultados"
-SAVE_FIGURES = False                                 # True refreshes the two figures that SUMMARY.md shows
+SAVE_FIGURES = False                                 # True saves figures/models.png and figures/kon_between_conditions.png again
 
 models = pd.read_csv(TABLES / "model_comparison.csv").set_index("model")
 FINAL, SECOND = "v6", "v3c"
