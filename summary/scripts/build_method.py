@@ -79,6 +79,7 @@ interactive notebook and Spanish copies) is in `summary/more/`.
 | **Earlier versions** | `v0_hmm/`, `v1_hmm/`, `v2_hmm/`, `v5_hmm/` |
 | **Other models tried** | `tested_models/` |
 | **Bonds, exactly right** | {T.bonds_exact["v6"]:.1%} (main) and {T.bonds_exact["v3c"]:.1%} (second) on the three example movies with known bonds |
+| **Why not higher** | simulated movies decoded with their **true** parameters score the same as the real ones, and the two solutions make the same errors: the limit is in what the motion carries (Parts 3.5 and 4) |
 
 **To run it** you need the dataset (doi:[10.5281/zenodo.24957323](https://doi.org/10.5281/zenodo.24957323)):
 set `P1_DATOS` to its `public/` folder. Part 1 reads it. Parts 2 to 6 read the submitted answers and the small
@@ -109,7 +110,7 @@ plt.rcParams.update({"figure.dpi": 110, "font.size": 10, "axes.grid": True, "gri
 
 
 def find_dataset_dir():
-    # The public/ folder of the dataset, found as in notebooks 1 and 2: $P1_DATOS, or searched upwards from here.
+    # The public/ folder of the dataset: $P1_DATOS, or searched upwards from here.
     if os.environ.get("P1_DATOS"):
         return Path(os.environ["P1_DATOS"])
     relative = Path("data/Phage_tracking_kinetics_hackaton/public")
@@ -333,6 +334,7 @@ is in `more/01_development_v6.ipynb`.
 co(r"""
 import json
 import time
+
 from IPython.display import Image, Video
 from matplotlib.ticker import PercentFormatter
 
@@ -390,6 +392,10 @@ We fit `BWPU3Z`, the smallest movie with known bonds, with the code of the main 
 submission**: `het=True` (own rates for each particle) and `n_d=9` (nine values of the diffusion scale). The
 defaults of `procesar` are different, so both options have to be given. `previo=None` starts the fit from the data
 alone. It takes about two minutes on one core.
+
+The submitted run started the fit of each movie from its v5 estimates instead, so its numbers differ slightly from
+the ones below: for this movie, 59.1 % of the bonds exactly right in the submission (the tables of Part 3) against
+59.3 % here.
 
 The result is stored in a folder, and `procesar` returns a stored result without fitting again: delete the
 folder, or use another one, to repeat the fit.
@@ -685,7 +691,6 @@ scores.
 co(r"""
 os.environ.setdefault("BONDKIN_DATA", str(DATA_DIR.resolve()))      # the second solution reads the same dataset
 sys.path.insert(0, str((SECOND_DIR / "src").resolve()))
-import bondkin
 from bondkin import viz as second_viz
 
 second_log = second_viz.score_log()
@@ -757,7 +762,8 @@ replica of C08 joins the others.
 **The test is not one-sided.** In the other four comparisons v5 is as close to the expected value as v6, or
 slightly closer. But there v6 is never more than 17 % off, while v5 misses C08 by half. These ratios are
 evidence, not a measured error: the statement warns that conditions can also differ in unknown ways. The table
-uses the geometric mean of the five replicas; with the median, C08/C09 gives 4.7 in v5 and 6.7 in v6.
+uses the geometric mean of the five replicas, as every table of the repository does; with the median, C08/C09
+gives 4.7 in v5, 6.7 in v6 and 6.7 in the second solution.
 
 **Why v6 is the main solution**
 
@@ -986,7 +992,8 @@ kinetics_scores = pd.DataFrame(summary_v6["params_ejemplos"]).T[[f"{p}_mean_abs_
 kinetics_scores.columns = P
 kinetics_scores.index = ["v6, as submitted", "v6, split without the movie being scored", "v6, fixed share of 64 %"]
 display(kinetics_scores.astype(float).round(4))
-print(f"v6 control between conditions, with the medians of the raw fits: kon C08/C09 = {summary_v6['control']['C08_C09']:.1f} (expected 6)")
+print(f"v6 control between conditions, stored with the run as a ratio of medians: kon C08/C09 = {summary_v6['control']['C08_C09']:.1f} "
+      f"(expected 6; {ratios.loc['C08/C09', 'v6']:.1f} with the geometric mean of the replicas, the statistic of the tables)")
 print(f"LPS loss detected in most replicas of {len(summary_v6['detectado'])} of 15 conditions: {', '.join(summary_v6['detectado'])}")
 """)
 md(r"""
@@ -1000,7 +1007,8 @@ The second solution brings something the main line does not have: a simulator of
 twin*, with which each step was checked where the truth is known. The figures of this section are drawn by its
 code from its stored tables, in `lps_depletion_hmm/results/tables/`. They are results of **simulated** movies
 unless the caption says otherwise, and they describe its engine, the one that gives the bonds, `kon` and `D_anchor`
-of our second solution.
+of our second solution. Where a figure says "v5", it means that solution's own later version (Part 2.2), not the v5 of
+the main line.
 
 **Why the bonds stop at 56 %.** A twin decoded with its **true** parameters gives the best score any method can
 reach under the model. The real movies score what their twins score, and fitted parameters decode as well as
@@ -1026,7 +1034,7 @@ right, the 90 % ranges of the constants contain the truth in about 90 % of the t
 information.
 """)
 co(r"""
-second_viz.show(second_viz.calibration())
+display(second_viz.show(second_viz.calibration()))
 calibration = pd.read_csv(TABLES / "examples_calibration.csv")
 ece = np.average(np.abs(calibration.mean_probability - calibration.hit_rate), weights=calibration.positions)
 print(f"bond examples, {calibration.positions.sum():,} positions: expected calibration error {ece:.3f}")
@@ -1132,7 +1140,7 @@ same errors; and single changes of a bond are mostly invisible one by one, becau
 100 % while neighbouring levels differ by 17 to 44 %.
 """)
 co(r"""
-second_viz.show(second_viz.events())
+display(second_viz.show(second_viz.events()))
 events = second_viz.read_md_tables(SECOND_DIR / "results" / "tables" / "validation_events.md")[0]
 display(events[events.events == "all"][["data", "decoder", "movies", "n_true", "precision", "recall", "f1"]].set_index("data"))
 """)
@@ -1215,6 +1223,9 @@ ax.set(xticks=x, xticklabels=split.index, ylim=(-.05, 1.05), ylabel="share of kd
 ax.legend(frameon=False, fontsize=8, ncol=2, loc="upper center", bbox_to_anchor=(.5, -.14))
 plt.show()
 display(split.round(3))
+for name, folder in (("v6", V6_RESULTS), ("second solution", SECOND_RESULTS)):
+    zero = {s: int((pd.read_csv(folder / f"params_{s}.csv").kdig == 0).sum()) for s in ("data", "test")}
+    print(f"{name}: kdig = 0 in {zero['data']} movies of data/ (C04 and C12, five each) and in {zero['test']} of test/")
 """)
 md(r"""
 Three things to read in this figure:
@@ -1226,7 +1237,10 @@ Three things to read in this figure:
   example of that condition has a true `kdig = 0`.
 - **C04 is a bet.** Both submissions answer `kdig = 0` for C04, from the rule of v1. Neither measurement confirms
   it: v6 does not detect the loss there, and the second solution's later analysis gives C04 a share of about a half.
-  If C04 does digest, `kdig` of its ten movies is wrong in both submissions.
+  If C04 does digest, `kdig` is wrong in both submissions for its five movies of `data/` and for the test movies
+  placed in that group. In `test/` the condition is hidden and the group comes from the classifier of v1, which
+  finds eight movies for C04 and C12 together. If `test/` holds five movies of each condition, as `data/` does,
+  two of them were not recognised and carry the 64 % share.
 
 **The split is an informed estimate, not a measurement.** The 64 % comes from the example movies, and the rule
 "no digestion in C04 and C12" rests on a single example, of C12. Without using the movie being scored, the v5
@@ -1247,6 +1261,11 @@ md(r"""
   optimistic, because the split uses the same example movies.
 - **"C04 and C12 do not digest"** rests on a single example, of C12. For C04 it is a bet (Part 5).
 - **Measuring the split from the loss of LPS did not beat the fixed 64 %** in the examples.
+- **v6 gives no error bar per movie**, only one value for each constant. The nearest measure is the spread among
+  the five replicas of a condition: for `kon`, 0.06 in log10, about 15 %, as the median of the 15 conditions
+  (Part 3.4). The second solution gives 90 % ranges, checked on simulated movies (Part 3.5).
+- **Single changes of a bond are mostly not resolved one by one** (Part 4): what the models resolve is the level
+  of bonds and the rates.
 - **The diffusion law is empirical.** It fits, and two programs measure the same offset per movie, but we do not
   know where the offset comes from.
 - **High bond numbers** are hard to separate, above all `k = 5` and `k = 6`, and all of `N = 18`.
@@ -1279,6 +1298,19 @@ md(r"""
 """)
 
 
+def tidy(path):
+    # The code cells in the style of the repository: ruff format (ruff is in requirements-dev.txt). It changes how
+    # the code is laid out, not what it does, and leaves the outputs as they are.
+    import importlib.util
+    import subprocess
+    import sys
+
+    if importlib.util.find_spec("ruff") is None:
+        print("ruff is not installed: the code cells are left as they are written in this script")
+        return
+    subprocess.run([sys.executable, "-m", "ruff", "format", "--quiet", str(path)], check=True)
+
+
 if __name__ == "__main__":
     from nbclient import NotebookClient
 
@@ -1287,4 +1319,5 @@ if __name__ == "__main__":
     nb.metadata.kernelspec = dict(display_name="Python 3", language="python", name="python3")
     NotebookClient(nb, timeout=1800, resources={"metadata": {"path": str(HERE)}}).execute()
     nbf.write(nb, NOTEBOOK)
+    tidy(NOTEBOOK)
     print(f"written {NOTEBOOK.name}: {len(nb.cells)} cells, {NOTEBOOK.stat().st_size / 1e6:.1f} MB")
