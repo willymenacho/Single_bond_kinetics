@@ -80,7 +80,8 @@ these data cannot answer. It can be read on its own, and it runs from top to bot
 
 **To run it** you need the dataset (doi:[10.5281/zenodo.24957323](https://doi.org/10.5281/zenodo.24957323)):
 set `P1_DATOS` to its `public/` folder. Part 1 reads it. Parts 2 to 6 read the submitted answers and the small
-tables kept in the repository: the 150 movies are **not** fitted here (that takes 30 minutes on 120 cores).
+tables kept in the repository: the 150 movies are **not** fitted here (that takes about 14 CPU hours, with
+`v6_hmm/run_v6.sh`).
 
 ## The problem in one paragraph
 
@@ -409,7 +410,8 @@ display(answer.style.format("{:.4g}"))
 md(r"""
 ## 1.7 The 150 movies
 
-Every movie goes through the same fit. We do not repeat it here: it takes 30 minutes on 120 cores. The answers
+Every movie goes through the same fit. We do not repeat it here: it takes about 14 CPU hours, roughly 2 h on 8
+cores, with `v6_hmm/run_v6.sh`. The answers
 are in `v6_hmm/resultados/`, with the commands in `v6_hmm/README.md`.
 """)
 co(r"""
