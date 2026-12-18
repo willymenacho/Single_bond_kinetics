@@ -15,6 +15,7 @@ pyarrow>=26          # pd.read_parquet for the tracks
 scikit-learn>=1.6    # condition classifier of the v6 pipeline (v6_hmm/clasificar_v6.py)
 ipython>=9           # display() inside the notebooks
 ipykernel>=7         # to run the notebooks in Jupyter or VS Code
+jinja2>=3            # pandas DataFrame.style, used by the tables of notebooks 03 to 05
 
 # Only for summary/05_interactive.ipynb (figures with menus and controls).
 plotly>=6
