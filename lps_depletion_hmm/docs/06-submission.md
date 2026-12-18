@@ -1,5 +1,12 @@
 # Submission
 
+> **Status at hand-in (17 December 2026).** The open points of this page are settled at the root of the
+> repository. The team submits two answers: the main solution, [`v6_hmm/`](../../v6_hmm/), and from this folder
+> the second solution, [`v3c_submission/`](../v3c_submission/). The `submission/` folder of part A holds the
+> later version of this model (v5 of this folder), which was not submitted. The summary of the project is
+> [`summary/SUMMARY.md`](../../summary/SUMMARY.md), the data set is cited in the root `README.md`, and the
+> software licence is in [`LICENSE`](../../LICENSE). The checklists below are kept as the working record.
+
 There are **two** submissions, and they are not the same thing:
 
 1. the **hackathon deliverables** (video, summary, code link), judged by the jury;

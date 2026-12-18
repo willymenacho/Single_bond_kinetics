@@ -1,7 +1,12 @@
-# Counting phage–LPS bonds from motion alone
+# Counting phage–LPS bonds from motion alone: the second solution
+
+> This is the account of the **second solution alone**, in its later version (v5 of this folder), whose answers
+> were not submitted. The summary of the project, with both solutions, is
+> [`summary/SUMMARY.md`](../../summary/SUMMARY.md). What the team submitted from this folder is
+> [`v3c_submission/`](../v3c_submission/): the same bonds, `D_anchor` and sum `koff + kdig`, with the split of v1.
 
 **Challenge 2.11 — Single-Bond Kinetics from Particle Diffusion** · Microscopy Hackathon 3,
-track *Physics Discovery* · Team: *(names)* · Code: <https://github.com/willymenacho/Single_bond_kinetics>
+track *Physics Discovery* · Code: <https://github.com/willymenacho/Single_bond_kinetics>
 · Data: Conca, D. V., & Bally, M. (2026), Zenodo, doi:10.5281/zenodo.24957323 (CC BY 4.0).
 
 ## 1. The problem

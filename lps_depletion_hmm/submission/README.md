@@ -1,5 +1,10 @@
 # submission/
 
+> **Not submitted.** These are the answers of the later version of this model (v5 of this folder), with its own
+> split of `koff` and `kdig`. The answers the team submitted are in
+> [`../v3c_submission/resultados/`](../v3c_submission/resultados/) (second solution) and
+> [`../../v6_hmm/resultados/`](../../v6_hmm/resultados/) (main solution).
+
 Generated answer folder for challenge 2.11. Everything here except this README is produced by
 code. The kinetic answers (`params_data.csv`, `params_test.csv`) and `manifest.json` are
 versioned so that they can be read in the repository; `bonds/` (150 files, about 580 MB) is

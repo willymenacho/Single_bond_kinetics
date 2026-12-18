@@ -3,6 +3,16 @@
 Work on challenge **2.11** of the *Machine Learning for Microscopy Hackathon 3*
 (15–17 December 2026), track *Physics Discovery*.
 
+> **What the team submitted from this folder: v3c.** This folder is the team's **second solution**. Its submitted
+> answers are in [`v3c_submission/`](v3c_submission/): the bonds, `D_anchor`, `kon` and the sum `koff + kdig` of
+> this model at commit `0431caa`, with the split of the sum into `koff` and `kdig` and the `N` of the test movies
+> from the rules of [`v1_hmm/`](../v1_hmm/). The main solution is [`v6_hmm/`](../v6_hmm/), and the summary of the
+> whole project is [`summary/SUMMARY.md`](../summary/SUMMARY.md).
+>
+> The rest of this README describes the model and its **later version, called v5 here**, which has its own split
+> of `koff` and `kdig`. Its answers are in `submission/` and **were not submitted**. This "v5" is the fifth version
+> of this model; it is not [`v5_hmm/`](../v5_hmm/) of the main line.
+
 > **The goal in one sentence:** from the trajectories of P22 and 9NA bacteriophages on an
 > LPS-containing lipid bilayer, infer **how many phage–LPS bonds each particle holds at every
 > moment**, and from that the **single-bond kinetics** — binding (kon), release (koff), enzymatic
@@ -45,8 +55,9 @@ continuous-time Markov chain, mobility D(k) = D_anchor/(k + δ), a mobility scal
 localisation noise, missing frames) and invert it exactly with a hidden Markov model fitted per
 movie; split loss into release and cleavage through the LPS depletion that only cleavage causes;
 validate every step on a digital twin with known truth. Full account with every number, its
-command and its in-sample flag: [`docs/08-results.md`](docs/08-results.md). Two-page summary:
-[`deliverables/summary.md`](deliverables/summary.md).
+command and its in-sample flag: [`docs/08-results.md`](docs/08-results.md). Summary of this model alone:
+[`deliverables/summary.md`](deliverables/summary.md) (the summary of the project is
+[`summary/SUMMARY.md`](../summary/SUMMARY.md)).
 
 Organisers' `score.py` on the example movies (bonds: share of positions exact; parameters: mean
 |log10 error|; partly in-sample, three movies each):
@@ -54,7 +65,11 @@ Organisers' `score.py` on the example movies (bonds: share of positions exact; p
 | version | bonds | kon | koff | kdig | D_anchor |
 |---|---|---|---|---|---|
 | v0 baseline (windowed D on the ladder) | 0.424 | 0.165 | 0.285 | 0.462 | 0.023 |
-| **v5 final** (`submission/`) | **0.560** | **0.005** | **0.110** | **0.077** | **0.004** |
+| **v3c, submitted** ([`v3c_submission/`](v3c_submission/): this model, with the split of v1) | **0.560** | 0.011 | **0.081** | **0.038** | **0.004** |
+| v5, the later version (`submission/`, not submitted: its own split) | **0.560** | **0.005** | 0.110 | 0.077 | **0.004** |
+
+The two last rows have the same scores for the bonds and `D_anchor`. They differ in `kon` and in the split of
+`koff` and `kdig`.
 
 What the data showed:
 
@@ -128,8 +143,8 @@ the surface; to count bonds, film fast.
 
 Deadline: **17 December 2026, 23:59 EST** (18 December 00:59 in Bolivia, 05:59 in Central
 Europe). Deliverables: a ~2-minute video ([script](deliverables/video_script.md)), a 1–2-page
-summary and a code link, plus the machine-scored `submission/` folder. See
-[submission](docs/06-submission.md).
+summary and a code link, plus the machine-scored answers: from this folder, the ones in
+[`v3c_submission/`](v3c_submission/). See [submission](docs/06-submission.md).
 
 ## Quick start
 
@@ -234,8 +249,9 @@ tests/         unittest checks
 notebooks/     01_demo and 02_results_tour (executed) and the scripts that build them
 data/          raw (read-only) · interim · processed        [not versioned]
 results/       tables/ (generated, versioned: small) · figures/ (scratch, not versioned)
-submission/    generated answer folder: README, kinetic answers and manifest versioned;
-               bonds/ (150 files, about 580 MB) not versioned
+submission/    generated answer folder of the later version (v5, not submitted): README, kinetic
+               answers and manifest versioned; bonds/ (150 files, about 580 MB) not versioned
+v3c_submission/  the answers the team submitted from this folder, and the script that rebuilds them
 ```
 
 ## Data

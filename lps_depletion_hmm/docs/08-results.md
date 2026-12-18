@@ -8,7 +8,12 @@ with known truth, or movies not used for the choice). Tables are regenerated und
 [`notebooks/02_results_tour.ipynb`](../notebooks/02_results_tour.ipynb). Dataset: Conca & Bally 2026,
 doi:10.5281/zenodo.24957323 (CC BY 4.0).
 
-Status: all sections final as of 17 Dec 2026 (v5 installed 10:24 UTC).
+Status: all sections final as of 17 Dec 2026 (v5 installed 10:24 UTC). "v5" on this page is the later version of
+this model, in `submission/`. The team submitted **v3c** ([`v3c_submission/`](../v3c_submission/)): the bonds,
+`D_anchor`, `kon` and `koff + kdig` of this model at commit `0431caa`, with the split of v1 (in the table of
+section 1, row v3 has the same scores for the bonds, `kon` and `D_anchor`). The sections on the bonds, on
+`D_anchor` and on the validation with twins describe the engine that both share; the sections on the split of
+`koff` and `kdig` describe v5 only.
 
 ## 1. Scores on the examples (organisers' `score.py`, unmodified)
 
