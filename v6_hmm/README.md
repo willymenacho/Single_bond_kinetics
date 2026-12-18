@@ -1,7 +1,6 @@
 # v6: LPS runs out, and each particle has its own rates
 
-**Main solution.** It starts from v5 and fixes what v5 gets wrong. The fit never reads the true bonds. Notes of
-the first version, in Spanish: [`README_es.md`](README_es.md).
+**Main solution.** It starts from v5 and fixes what v5 gets wrong. The fit never reads the true bonds.
 
 ## What changes from v5
 
@@ -58,6 +57,7 @@ differences between columns are not conclusive. The last row uses no answers.
 | File | What it does |
 |---|---|
 | `hmm_v6.py`, `fb_numba.py` | the model, and its compiled inner loop |
+| `run_v6.sh` | the whole pipeline on one computer |
 | `correr_v6.py` | runs all movies in parallel; can be resumed |
 | `evaluar_ejemplos.py` | scores the example movies |
 | `clasificar_v6.py` | probability of each condition for the test movies |
@@ -65,13 +65,13 @@ differences between columns are not conclusive. The last row uses no answers.
 | `resultados/` | answers and raw estimates |
 | [`visor/`](visor/) | interactive viewer |
 
+## Rebuild it
+
 ```bash
-export P1_DATOS=/path/to/public
-python3 -I v6_hmm/correr_v6.py --het --escalas-d 9 --salida salidas/v6
-python3 -I v6_hmm/evaluar_ejemplos.py salidas/v6
-python3 -I v6_hmm/clasificar_v6.py
-python3 -I v6_hmm/armar_v6.py --v6 salidas/v6 --entrega submission_v6
+pip install -r v6_hmm/requirements.txt
+P1_DATOS=/path/to/Phage_tracking_kinetics_hackaton/public  bash v6_hmm/run_v6.sh
 ```
 
-It starts from the v5 estimates in `v5_hmm/resultados/`. It needs numpy 2, scipy, pandas, pyarrow,
-scikit-learn and numba.
+`run_v6.sh` runs the four steps above in order and writes the answer to `work/v6/submission/`. It starts from
+the v5 estimates in `v5_hmm/resultados/` and the v1 features in `v1_hmm/resultados/`, as the submitted run
+did. The 156 movies take about 14 CPU hours: roughly 2 h on 8 cores, 1 h on 16. It can be resumed.

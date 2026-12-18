@@ -1,31 +1,31 @@
 # -*- coding: utf-8 -*-
-"""v6: HMM de nacimiento-muerte con agotamiento de LPS, ruido aditivo y seleccion por BIC.
+"""v6: birth-death HMM with LPS depletion, additive noise and model selection by BIC.
 
-Parte de la v5 (`v5_hmm/hmm_v5.py`, que reutiliza `v2_hmm/hmm_v2.py`) y corrige lo que la v5
-deja fuera:
+Builds on v5 (`v5_hmm/hmm_v5.py`, which reuses `v2_hmm/hmm_v2.py`) and fixes what v5
+leaves out:
 
-  1. Emision.  La v5 reutilizo el parametro `off` de la v2 como la friccion en serie `c` y se
-     quedo SIN termino aditivo: el ruido de localizacion y el wobble no tienen donde ir.
+  1. Emission.  v5 reused the `off` parameter of v2 as the series friction `c` and was
+     left WITHOUT an additive term: localization noise and wobble have nowhere to go.
      v6:   var(k, s) = 2 dt s e / (k / D_anchor + c)  +  off
-     (off no escala con s: el ruido de posicion entra una vez por paso, dure lo que dure).
+     (off does not scale with s: position noise enters once per step, however long it is).
 
-  2. Agotamiento de LPS.  La v5 ajusta un kon constante, que sale como un promedio de la
-     pelicula, cuando lo que se pide es kon al inicio (c = 1).  v6 usa
+  2. LPS depletion.  v5 fits a constant kon, which comes out as an average over the
+     movie, while what is asked for is kon at the start (c = 1).  v6 uses
          kon(t) = kon * c(t),   c(t) = 1 - (1 - c_fin) * A(t) / A(T)
-     con A(t) = integral de los enlaces de TODAS las particulas (las marcadas / label_fraction),
-     que sale de la decodificacion de la propia pelicula.  La pelicula se corta en bloques de
-     tiempo y cada paso usa la tabla expm(Q dt s) de su bloque.
-     Los aterrizajes dan un segundo reloj del mismo c(t): son un proceso de Poisson de tasa
-     proporcional a c(t), y su verosimilitud se suma a la del HMM al ajustar c_fin.
+     with A(t) = integral of the bonds of ALL particles (the labelled ones / label_fraction),
+     taken from the decoding of the movie itself.  The movie is cut into time blocks
+     and each step uses the expm(Q dt s) table of its block.
+     Landings give a second clock for the same c(t): they are a Poisson process with rate
+     proportional to c(t), and their likelihood is added to the HMM one when fitting c_fin.
 
-  3. kdig.  Solo la digestion gasta LPS:  dc/dt = -kdig * B(t) / L0, asi que
+  3. kdig.  Only digestion consumes LPS:  dc/dt = -kdig * B(t) / L0, so
          kdig = (1 - c_fin) * L0 / A(T),   L0 = L_ref * rel_lps_conc
-     (eso lo hace `armar_v6.py`; aqui solo se mide c_fin y A(T)).
+     (that is done in `armar_v6.py`; here only c_fin and A(T) are measured).
 
-  4. BIC por pelicula.  Como en el HMM libre + BIC, la complejidad la deciden los datos: se
-     ajusta el modelo sin agotamiento (c_fin = 1) y con agotamiento, y se queda el de menor BIC.
+  4. BIC per movie.  As in the free HMM + BIC, the data decide the complexity: the model is
+     fitted without depletion (c_fin = 1) and with depletion, and the one with lower BIC is kept.
 
-Nunca lee la columna `bonds`.
+Never reads the `bonds` column.
 """
 import json
 import sys
@@ -44,20 +44,20 @@ for _p in (AQUI.parent / "v0_hmm", AQUI.parent):
         break
 import hmm_pelicula as H  # noqa: E402
 
-LOGE = np.linspace(-0.48, 0.48, 9)        # rejilla de ln(escala de D por traza), como la v2
+LOGE = np.linspace(-0.48, 0.48, 9)        # grid of ln(D scale per track), as in v2
 ESC = np.exp(LOGE)
-# Heterogeneidad de tasas por particula (opcional, `het=True`): el enunciado dice que cada
-# particula sortea sus tasas alrededor de las de la pelicula (~ +-20 %). Se integra con 3 nodos
-# de Gauss-Hermite de una lognormal de sigma fija = 0,2 para kon y para koff + kdig.
+# Per-particle rate heterogeneity (optional, `het=True`): the problem statement says each
+# particle draws its rates around those of the movie (~ +-20 %). Integrated with 3 Gauss-Hermite
+# nodes of a lognormal with fixed sigma = 0.2, for kon and for koff + kdig.
 SIG_TASAS = 0.2
 GH_X = np.array([-np.sqrt(3.0), 0.0, np.sqrt(3.0)])
 GH_W = np.log(np.array([1 / 6, 2 / 3, 1 / 6]))
-N_D_HET = 5                               # con heterogeneidad, rejilla de D mas gruesa (5) por defecto;
-                                          # con 9 (la de los enlaces) basta UN ajuste para todo
+N_D_HET = 5                               # with heterogeneity, coarser D grid (5) by default;
+                                          # with 9 (the one used for bonds) ONE fit serves for all
 
 
 class Rejilla:
-    """Combinaciones (escala de D e, multiplicador de kon u, multiplicador de S w) por traza."""
+    """Combinations (D scale e, kon multiplier u, S multiplier w) per track."""
 
     def __init__(self, het, n_d=N_D_HET):
         if het:
@@ -73,30 +73,30 @@ class Rejilla:
             self.nU = 1
         self.esc = np.exp(self.loge)
         self.nQ = len(self.loge)
-        # pares (u, w) distintos y a que par pertenece cada punto
+        # distinct (u, w) pairs and which pair each point belongs to
         pares = np.c_[self.u, self.w]
         self.uw, self.iuw = np.unique(pares.round(12), axis=0, return_inverse=True)
         self.iuw = self.iuw.ravel()
 
     def prior(self, sigma):
         lp = -0.5 * (self.loge / sigma) ** 2
-        # normaliza sobre la dimension de D (las tasas ya llevan su peso de Gauss-Hermite)
+        # normalize over the D dimension (the rates already carry their Gauss-Hermite weight)
         ue = np.unique(self.loge)
         z = np.log(np.exp(-0.5 * (ue / sigma) ** 2).sum())
         return lp - z + self.lp_tasas
-N_BLOQUES = 12                            # bloques de tiempo para kon(t)
+N_BLOQUES = 12                            # time blocks for kon(t)
 C_MIN = 0.02
 OFF_MIN = 1e-7
-MARGEN_ATERR = 10                         # aterrizajes a < 10 fotogramas del final no cuentan
+MARGEN_ATERR = 10                         # landings < 10 frames before the end do not count
 NM = dict(xatol=1e-6, fatol=1e-7, maxiter=800)
 
 
-# ------------------------------------------------------------------ datos
+# ------------------------------------------------------------------ data
 def preparar(df, n_frames, dt):
     d = H.preparar(df, n_frames)
     fr = df.frame.to_numpy().astype(np.int64)
     d["frame"] = fr
-    # tiempo medio del paso que sale de cada fila -> bloque
+    # mid time of the step leaving each row -> block
     t_mid = (fr + 0.5 * d["s"]) * dt
     T = n_frames * dt
     d["bloque"] = np.minimum((t_mid / T * N_BLOQUES).astype(np.int64), N_BLOQUES - 1)
@@ -113,12 +113,12 @@ def prior_escala(sigma, rej=None):
     return lp - np.log(np.exp(lp).sum())
 
 
-# ------------------------------------------------------------------ carga de enlaces y c(t)
+# ------------------------------------------------------------------ bond load and c(t)
 def carga_enlaces(d, kmed, n_frames, dt, label_fraction):
-    """A(t): integral de los enlaces de todas las particulas (bond*s), por fotograma.
+    """A(t): integral of the bonds of all particles (bond*s), per frame.
 
-    kmed: enlaces medios a posteriori de cada fila. Los huecos dentro de una traza se rellenan
-    por interpolacion lineal. Se divide por label_fraction (solo se ve una parte)."""
+    kmed: posterior mean bonds of each row. Gaps inside a track are filled
+    by linear interpolation. Divided by label_fraction (only a fraction is visible)."""
     B = np.zeros(n_frames + 1)
     fr = d["frame"]
     for i, j in d["tramos"]:
@@ -130,7 +130,7 @@ def carga_enlaces(d, kmed, n_frames, dt, label_fraction):
         todos = np.arange(f[0], f[-1] + 1)
         B[todos] += np.interp(todos, f, k)
     B = B[:n_frames] / label_fraction
-    A = np.r_[0.0, np.cumsum(B) * dt]                 # A en los bordes de fotograma
+    A = np.r_[0.0, np.cumsum(B) * dt]                 # A at the frame edges
     return A
 
 
@@ -147,7 +147,7 @@ def c_bloques(A, dt, n_frames, c_fin):
 
 
 def ll_aterrizajes(d, A, dt, n_frames, c_fin):
-    """Verosimilitud de los tiempos de aterrizaje (Poisson de tasa proporcional a c(t))."""
+    """Likelihood of the landing times (Poisson with rate proportional to c(t))."""
     if c_fin >= 1.0:
         return 0.0
     ok = (d["frame_ini"] > 0) & (d["frame_ini"] < n_frames - MARGEN_ATERR)
@@ -160,24 +160,24 @@ def ll_aterrizajes(d, A, dt, n_frames, c_fin):
     return float(np.log(c_de_t(t, A, dt, c_fin)).sum() - len(t) * np.log(integ / integ1))
 
 
-# ------------------------------------------------------------------ modelo
+# ------------------------------------------------------------------ model
 def tablas(N, kon, S, cb, dt, saltos, uw=None):
-    """A[p, iS, b] = expm(Q(u_p kon c_b, w_p S) dt s)[1:,1:];  sal[p, b] = P(irse en un dt | k).
+    """A[p, iS, b] = expm(Q(u_p kon c_b, w_p S) dt s)[1:,1:];  sal[p, b] = P(leave within one dt | k).
 
-    p recorre los pares (u, w) de multiplicadores de tasas (uno solo, (1, 1), sin heterogeneidad).
-    El bloque de estados 1..N del generador de nacimiento y muerte es tridiagonal y reversible:
-    con D diagonal, D Q D^-1 es simetrica, asi que expm(Q t) = D^-1 U exp(L t) U^T D con una sola
-    descomposicion (eigh) por (par, bloque) para todos los saltos. Como 0 es absorbente, el bloque
-    1..N de expm(Q t) es expm del sub-generador, y P(irse) = 1 - suma de la fila."""
+    p runs over the (u, w) pairs of rate multipliers (a single one, (1, 1), without heterogeneity).
+    The block of states 1..N of the birth-death generator is tridiagonal and reversible:
+    with D diagonal, D Q D^-1 is symmetric, so expm(Q t) = D^-1 U exp(L t) U^T D with a single
+    decomposition (eigh) per (pair, block) for all step lengths. Since 0 is absorbing, the block
+    1..N of expm(Q t) is expm of the sub-generator, and P(leave) = 1 - row sum."""
     if uw is None:
         uw = np.ones((1, 2))
-    if N > 8:              # con N = 18 los cocientes d_j/d_i pierden precision: expm directo
+    if N > 8:              # with N = 18 the ratios d_j/d_i lose precision: direct expm
         return tablas_expm(N, kon, S, cb, dt, saltos, uw)
     ks = np.arange(1, N + 1, dtype=float)
     kon_e = (uw[:, 0:1] * kon) * np.asarray(cb)[None, :]               # (nP, B)
     S_e = np.broadcast_to(uw[:, 1:2] * S, kon_e.shape)
-    lam = kon_e[..., None] * (N - ks)[None, None, :]                    # subida desde k (k=1..N)
-    mu = S_e[..., None] * ks[None, None, :]                             # bajada desde k
+    lam = kon_e[..., None] * (N - ks)[None, None, :]                    # up rate from k (k=1..N)
+    mu = S_e[..., None] * ks[None, None, :]                             # down rate from k
     diag = -(lam + mu)
     up = np.maximum(lam[..., :-1], 1e-300)                              # k -> k+1, k = 1..N-1
     dn = np.maximum(mu[..., 1:], 1e-300)                                # k+1 -> k
@@ -202,7 +202,7 @@ def tablas(N, kon, S, cb, dt, saltos, uw=None):
 
 
 def tablas_expm(N, kon, S, cb, dt, saltos, uw=None):
-    """Version directa con scipy.linalg.expm (para comprobar `tablas`)."""
+    """Direct version with scipy.linalg.expm (to check `tablas`)."""
     if uw is None:
         uw = np.ones((1, 2))
     A = np.empty((len(uw), len(saltos), N_BLOQUES, N, N))
@@ -224,7 +224,7 @@ def varianza(N, th, dt, saltos, esc=ESC):
 
 
 def paso_e(d, N, th, pi, dt, saltos, cb, final=False, rej=None):
-    """Paso E compilado (fb_numba). `paso_e_py` es la version en Python, mismo resultado."""
+    """Compiled E-step (fb_numba). `paso_e_py` is the Python version, same result."""
     from fb_numba import paso_e_nb
     rej = rej or Rejilla(False)
     A, salida = tablas(N, th["kon"], th["S"], cb, dt, saltos, rej.uw)
@@ -251,14 +251,14 @@ def paso_e(d, N, th, pi, dt, saltos, cb, final=False, rej=None):
 def paso_e_py(d, N, th, pi, dt, saltos, cb, final=False, rej=None):
     rej = rej or Rejilla(False)
     A, salida = tablas(N, th["kon"], th["S"], cb, dt, saltos, rej.uw)
-    iuw = rej.iuw                                   # (nQ,) par de tasas de cada punto
+    iuw = rej.iuw                                   # (nQ,) rate pair of each point
     V = varianza(N, th, dt, saltos, rej.esc)
     C0 = -np.log(2 * np.pi * V)
     I2 = 1 / (2 * V)
     lpr = prior_escala(th["sigma_D"], rej)
     nS, nQ, nP = len(saltos), rej.nQ, len(rej.uw)
     nE = nQ // nP
-    # los puntos van ordenados (escala de D, par de tasas): el par de tasas del punto q es q % nP
+    # points are ordered as (D scale, rate pair): the rate pair of point q is q % nP
     assert (iuw == np.tile(np.arange(nP), nE)).all()
     AT = np.ascontiguousarray(np.swapaxes(A, -1, -2))
     si = np.searchsorted(saltos, d["s"])
@@ -346,7 +346,7 @@ def _expit(z):
 
 
 def paso_m(e, N, th, dt, saltos, ctx):
-    """ctx: dict con A (carga), n_frames, d y agotar (bool)."""
+    """ctx: dict with A (bond load), n_frames, d and agotar (bool)."""
     A_c, nf, d = ctx["A"], ctx["n_frames"], ctx["d"]
 
     def menos_tasas(z):
@@ -397,7 +397,7 @@ def _dic(v, agotar):
 
 
 def ajustar(d, N, dt, th, pi, ctx, max_pasos=150, tol=0.2, verboso=False):
-    """EM + SQUAREM (como la v2). Para cuando un ciclo gana menos de `tol` en logL."""
+    """EM + SQUAREM (as in v2). Stops when a cycle gains less than `tol` in logL."""
     saltos = ctx["saltos"]
     hist, n = [], 0
 
@@ -441,7 +441,7 @@ def ajustar(d, N, dt, th, pi, ctx, max_pasos=150, tol=0.2, verboso=False):
 
 
 def arranque(d, N, dt, previo):
-    """Arranque desde una fila de estimaciones previas (v5) o, si no hay, desde los datos."""
+    """Start from a row of previous estimates (v5) or, if there is none, from the data."""
     pi = np.zeros(N); pi[0] = 0.95; pi[1:] = 0.05 / (N - 1)
     if previo is not None:
         th = dict(kon=float(previo["kon_c"]), S=float(previo["koff_kdig"]),
@@ -464,9 +464,9 @@ def n_param(N, agotar):
 
 def procesar(ruta, N, dt, n_frames, label_fraction, salida, previo=None, movie_id=None,
              agotamiento=True, verboso=False, het=False, n_d=N_D_HET):
-    """Ajusta una pelicula: modelo M0 (sin agotamiento) y M1 (con), elige por BIC.
+    """Fits one movie: model M0 (no depletion) and M1 (with depletion), chooses by BIC.
 
-    Escribe params/<id>.json, bonds/<id>.parquet y escalas/<id>.parquet."""
+    Writes params/<id>.json, bonds/<id>.parquet and escalas/<id>.parquet."""
     ruta, salida = Path(ruta), Path(salida)
     movie_id = movie_id or ruta.stem
     fj = salida / "params" / f"{movie_id}.json"
@@ -481,7 +481,7 @@ def procesar(ruta, N, dt, n_frames, label_fraction, salida, previo=None, movie_i
     rej = Rejilla(het, n_d)
     ctx = dict(A=np.zeros(n_frames + 1), n_frames=n_frames, d=d, agotar=False, saltos=saltos, rej=rej)
 
-    # M0: sin agotamiento (la v5 con termino aditivo)
+    # M0: no depletion (v5 plus the additive term)
     th0, pi0, ll0, h0, conv0 = ajustar(d, N, dt, th, pi, ctx, verboso=verboso)
     f0 = paso_e(d, N, th0, pi0, dt, saltos, np.ones(N_BLOQUES), final=True, rej=rej)
     A = carga_enlaces(d, f0["kmed"], n_frames, dt, label_fraction)
@@ -492,7 +492,7 @@ def procesar(ruta, N, dt, n_frames, label_fraction, salida, previo=None, movie_i
         ctx1 = dict(ctx, A=A, agotar=True)
         th1 = dict(th0, c_fin=0.8)
         th1, pi1, ll1, h1, conv1 = ajustar(d, N, dt, th1, pi0, ctx1, verboso=verboso)
-        # la misma logL de M0 incluye los aterrizajes con c = 1 (constante): comparable
+        # the logL of M0 already includes the landings with c = 1 (constant): comparable
         ll0_land = ll0
         bic1 = -2 * ll1 + n_param(N, True) * np.log(n_obs)
         res["M1"] = dict(th=th1, LL=ll1, vueltas=len(h1), convergio=conv1, BIC=bic1)

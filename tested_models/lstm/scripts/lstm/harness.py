@@ -12,7 +12,7 @@ from pathlib import Path
 import polars as pl
 
 ROOT = Path(__file__).resolve().parents[2]
-# P1_DATOS env var (Mogon convention) wins; otherwise the repo's data/ folder.
+# The P1_DATOS env var wins; otherwise the repo's data/ folder.
 PUBLIC = Path(
     os.environ.get(
         "P1_DATOS", str(ROOT / "data" / "Phage_tracking_kinetics_hackaton" / "public")

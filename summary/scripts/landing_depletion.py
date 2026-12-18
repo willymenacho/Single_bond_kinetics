@@ -1,6 +1,6 @@
-"""Agotamiento de LPS: dc/dt = -kdig*K(t)/(L0*lps), aterrizajes ~ c(t).
-K(t) = enlaces totales en superficie (v2, dividido por label_fraction). Ajuste de Poisson
-por condicion con amplitud libre por pelicula: aterrizajes = A_m*(1 - beta*X), beta = kdig/L0."""
+"""LPS depletion: dc/dt = -kdig*K(t)/(L0*lps), landings ~ c(t).
+K(t) = total bonds on the surface (v2, divided by label_fraction). Poisson fit
+per condition with a free amplitude per movie: landings = A_m*(1 - beta*X), beta = kdig/L0."""
 import sys
 from pathlib import Path
 import numpy as np, pandas as pd
@@ -8,7 +8,7 @@ D=Path(sys.argv[1]); A=Path(__file__).resolve().parent
 v=pd.read_csv(A/"huella_por_ventana.csv"); cs=pd.read_csv(D/"conditions.csv").set_index("condition_id")
 mv=pd.concat([pd.read_csv(D/c/"movies.csv") for c in("data","examples_kinetics","examples_bonds")]).set_index("movie_id")
 v["lab"]=v.movie_id.map(mv.label_fraction); v["n"]=(v.aterrizajes*v.lab).round()
-v["K"]=v.k_medio*v.pasos*v.dt/v.lab/v.condicion.map(cs.rel_lps_conc)      # enlaces*s / lps
+v["K"]=v.k_medio*v.pasos*v.dt/v.lab/v.condicion.map(cs.rel_lps_conc)      # bonds*s / lps
 v=v.sort_values(["movie_id","ventana"]); v["X"]=v.groupby("movie_id").K.cumsum()-v.K/2
 def nll(b,g):
     s=0
@@ -28,7 +28,7 @@ for c,g in v.groupby("condicion"):
     b,lo,hi=ajuste(g); f.append(dict(cond=c,beta=b,lo=lo,hi=hi,X_fin=g.groupby("movie_id").X.max().median(),suma=g.groupby("movie_id").suma.first().median(),n=int(g.n.sum())))
 f=pd.DataFrame(f).set_index("cond")
 L0=np.mean([(ver.kdig["SAUJ7P"]/f.beta["C09"]),(ver.kdig["X6BIQ3"]/f.beta["C06"])])
-print("L0 desde C09 y C06:",ver.kdig["SAUJ7P"]/f.beta["C09"],ver.kdig["X6BIQ3"]/f.beta["C06"])
+print("L0 from C09 and C06:",ver.kdig["SAUJ7P"]/f.beta["C09"],ver.kdig["X6BIQ3"]/f.beta["C06"])
 for k in("beta","lo","hi"): f["kdig_"+k]=f[k]*L0
 f["frac"]=f.kdig_beta/f.suma; f["frac_lo"]=f.kdig_lo/f.suma; f["frac_hi"]=f.kdig_hi/f.suma
 print(f[["n","X_fin","suma","kdig_beta","kdig_lo","kdig_hi","frac","frac_lo","frac_hi"]].round(4).to_string())

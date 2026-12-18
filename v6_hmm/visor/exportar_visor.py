@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Exporta peliculas al formato del visor interactivo (visor_v6.html) con el mejor ajuste (v6).
+"""Exports movies to the format of the interactive viewer (visor_v6.html) with the best fit (v6).
 
-  P1_DATOS=/ruta/public python3 -I v6_hmm/visor/exportar_visor.py \
+  P1_DATOS=/path/public python3 -I v6_hmm/visor/exportar_visor.py \
       --v6 salidas/v6  [--peliculas 8PXAOX OJQYV0 ...] \
       [--max-trazas 400] [--salida v6_hmm/visor/datos] [--html v6_hmm/visor/visor_v6.html --demo 8PXAOX]
 
-Cada pelicula sale como un JSON columnar:
-  meta    : id, conjunto, condicion, N, dt, n_frames, campo, label_fraction, constantes del ajuste v6
-  columnas: track, frame, x, y, k (enlaces v6, mediana a posteriori) y, si existe, kv (verdad)
-  trazas  : escala de D de cada traza (del ajuste v6)
-Con --html se escribe ademas el visor con una pelicula de demostracion incrustada.
+Each movie is written as a columnar JSON:
+  meta    : id, set, condition, N, dt, n_frames, field, label_fraction, constants of the v6 fit
+  columnas: track, frame, x, y, k (v6 bonds, posterior median) and, if present, kv (truth)
+  trazas  : D scale of each track (from the v6 fit)
+With --html the viewer is also written with an embedded demo movie.
 """
 import argparse
 import json
@@ -88,11 +88,11 @@ def exportar(movie_id, v6, v6het, max_trazas, semilla=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--v6", type=Path, default=BASE / "salidas" / "v6")
-    ap.add_argument("--v6het", type=Path, default=None, help="solo si las constantes salen de otro ajuste")
+    ap.add_argument("--v6het", type=Path, default=None, help="only if the constants come from another fit")
     ap.add_argument("--peliculas", nargs="*", default=["8PXAOX", "9HV39E", "OJQYV0", "SAUJ7P"])
     ap.add_argument("--max-trazas", type=int, default=400)
     ap.add_argument("--salida", type=Path, default=AQUI / "datos")
-    ap.add_argument("--html", type=Path, default=None, help="escribe el visor con una demo incrustada")
+    ap.add_argument("--html", type=Path, default=None, help="writes the viewer with an embedded demo")
     ap.add_argument("--demo", default="8PXAOX")
     ap.add_argument("--demo-trazas", type=int, default=160)
     a = ap.parse_args()
@@ -102,14 +102,14 @@ def main():
         o = exportar(m, a.v6, a.v6het, a.max_trazas)
         f = a.salida / f"{m}.json"
         f.write_text(json.dumps(o, separators=(",", ":")))
-        print(f"{m}: {o['meta']['trazas']} trazas, {o['meta']['posiciones']} posiciones -> {f} "
+        print(f"{m}: {o['meta']['trazas']} tracks, {o['meta']['posiciones']} positions -> {f} "
               f"({f.stat().st_size / 1e6:.1f} MB)")
     if a.html:
         plantilla = (AQUI / "visor_plantilla.html").read_text(encoding="utf-8")
         demo = json.dumps(exportar(a.demo, a.v6, a.v6het, a.demo_trazas), separators=(",", ":"))
         demo = demo.replace("</", "<\\/")
         a.html.write_text(plantilla.replace("/*__DEMO__*/null", demo), encoding="utf-8")
-        print(f"visor -> {a.html} ({a.html.stat().st_size / 1e6:.1f} MB, demo {a.demo})")
+        print(f"viewer -> {a.html} ({a.html.stat().st_size / 1e6:.1f} MB, demo {a.demo})")
 
 
 if __name__ == "__main__":

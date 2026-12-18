@@ -79,13 +79,22 @@ git checkout main
 
 ## Run it
 
-You need the dataset and Python with `numpy`, `scipy`, `pandas`, `pyarrow`, `scikit-learn` and `numba`. Point
-`P1_DATOS` at the `public/` folder of the dataset. Each version's README gives its commands.
+You need the dataset. Point `P1_DATOS` at its `public/` folder. Each solution rebuilds its whole answer on one
+computer with one script:
 
-`pip install -r requirements.txt` installs what the notebooks need, with `plotly` and `ipywidgets` for the fifth
-one. Notebooks 1 and 2 are run in Jupyter or VS Code. Notebooks 3 to 5 are built and run from top to bottom by
-their scripts, which also need `nbformat` and `nbclient` (in `requirements-dev.txt`). Each of the three fits one
-example movie live (2 to 4 minutes on one core):
+```bash
+pip install -r v6_hmm/requirements.txt
+P1_DATOS=/path/to/Phage_tracking_kinetics_hackaton/public  bash v6_hmm/run_v6.sh                       # main
+P1_DATOS=/path/to/Phage_tracking_kinetics_hackaton/public  bash lps_depletion_hmm/v3c_submission/run_v3c.sh  # second
+```
+
+The main solution takes about 14 CPU hours, roughly 2 h on 8 cores. The answers are written in the format the
+organisers ask for: `params_data.csv`, `params_test.csv` and `bonds/<movie_id>.csv`.
+
+**The notebooks.** `pip install -r requirements.txt` installs what they need, with `plotly` and `ipywidgets` for
+the fifth one. Notebooks 1 and 2 are run in Jupyter or VS Code. Notebooks 3 to 5 are built and run from top to
+bottom by their scripts, which also need `nbformat` and `nbclient` (in `requirements-dev.txt`). Each of the three
+fits one example movie live (2 to 4 minutes on one core):
 
 ```bash
 export P1_DATOS=/path/to/public
@@ -106,4 +115,6 @@ python3 summary/scripts/build_interactive.py
 To use the model on your own movie, open `summary/04_new_movie.ipynb`, edit its first code cell and run it all.
 The fifth notebook reads the zip files of the two submissions.
 
-Code comments and the longer notes of each version (`README_es.md`) are in Spanish.
+The two solutions, `summary/` and this README are in English; `summary/es/` holds a Spanish copy of notebooks 1
+and 2. The longer notes of v0–v5 (`README_es.md`) and of the models in `tested_models/` are in Spanish, as are
+the code comments of v0–v5.

@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
-"""v6: probabilidad de cada condicion para las peliculas de test (y los ejemplos).
+"""v6: probability of each condition for the test movies (and the examples).
 
   python3 -I v6_hmm/clasificar_v6.py [--salida v6_hmm/resultados]
 
-Mismo bosque aleatorio y mismos 21 rasgos que la v1 (`v1_hmm/resultados/rasgos.csv`), pero
-guarda la matriz completa P(condicion | pelicula) en vez de solo P(kdig = 0) y P(N = 18).
-La v6 la usa para llevar a test lo que se mide por condicion en data/ (el reparto de
-koff / kdig). Test tiene 5 peliculas por condicion, igual que data/, asi que las
-probabilidades se reescalan (Sinkhorn) para que cada condicion sume 5.
+Same random forest and same 21 features as v1 (`v1_hmm/resultados/rasgos.csv`), but
+it saves the full matrix P(condition | movie) instead of only P(kdig = 0) and P(N = 18).
+v6 uses it to carry to test what is measured per condition in data/ (the split of
+koff / kdig). Test has 5 movies per condition, like data/, so the
+probabilities are rescaled (Sinkhorn) so that each condition sums to 5.
 """
 import argparse
 from pathlib import Path
@@ -69,9 +69,9 @@ def main():
     Pe = pd.DataFrame(Pe / a.semillas, columns=rf.classes_, index=ej.movie_id)
     Pt.round(4).to_csv(a.salida / "prob_condicion_test.csv")
     Pe.round(4).to_csv(a.salida / "prob_condicion_ejemplos.csv")
-    print(f"data/ dejando una fuera: condicion exacta {acierto:.3f}")
-    print("ejemplos:", {m: (COND[m], Pe.loc[m].idxmax(), round(Pe.loc[m].max(), 2)) for m in Pe.index})
-    print("test, condicion mas probable:", Pt.idxmax(axis=1).value_counts().sort_index().to_dict())
+    print(f"data/ leave-one-out: exact condition {acierto:.3f}")
+    print("examples:", {m: (COND[m], Pe.loc[m].idxmax(), round(Pe.loc[m].max(), 2)) for m in Pe.index})
+    print("test, most likely condition:", Pt.idxmax(axis=1).value_counts().sort_index().to_dict())
 
 
 if __name__ == "__main__":

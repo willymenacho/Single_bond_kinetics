@@ -11,7 +11,6 @@ Archivos de esta carpeta:
 | `hmm_pelicula.py` | ajusta el HMM a **una** película y escribe sus parámetros y sus bonds |
 | `correr.py` | lanza `hmm_pelicula.py` sobre un conjunto de películas en paralelo (reanudable) |
 | `armar_v0.py` | evalúa con `score.py` en los ejemplos, calibra y escribe la carpeta `submission/` |
-| `mogon/` | scripts SLURM para correrlo en un clúster (`<cuenta>` y `<particion>` a rellenar) |
 
 ---
 
@@ -258,7 +257,7 @@ Salida por película: `params/<ID>.json` (parámetros, verosimilitud, historia d
 `.json` ya escrito se saltan.
 
 Coste: 20–70 s por película en un núcleo (dt = 1 s); unas 5 veces más con dt = 0,2 s.
-Las 150 películas en un portátil de 16 núcleos tardan alrededor de una hora; por eso `mogon/`.
+Las 150 películas en un portátil de 16 núcleos tardan alrededor de una hora.
 
 ## 10. Qué revisar (lista para el equipo)
 

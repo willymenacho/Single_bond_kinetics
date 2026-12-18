@@ -26,7 +26,7 @@ Results are crash-resistant: the summaries (summary_per_fold.csv,
 summary_by_epoch.csv, best.json) are rewritten after every finished job and
 each fold record at every checkpoint, so a job cut short by SLURM still
 leaves usable results on disk. Jobs run expensive-first. The data root is
-the P1_DATOS env var (Mogon convention, see v0_hmm) or the repo's data/ folder.
+the P1_DATOS env var or the repo's data/ folder.
 
 Usage (from the repo root):
     uv run python -m scripts.lstm.sweep --configs 32 --procs 64

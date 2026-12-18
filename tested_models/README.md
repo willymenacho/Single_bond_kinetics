@@ -29,7 +29,7 @@ Its v5 baseline reproduces ours to within 0.003 points in each movie. Results, a
 The gain over v5, 0.12 points, is consistent (its 95 % bootstrap interval stays above zero) but smaller than the
 1 point fixed before the training as the threshold to adopt it, and the corrector recognises six bonds less
 often in two movies. In 8PXAOX it keeps v5 unchanged. The same network without the v5 probabilities gets
-50.6% or 52.0%, below v5, like `lstm/`. It does not estimate the rates. The notes, in Spanish, call it
+50.6 % or 52.0 %, below v5, like `lstm/`. It does not estimate the rates. The notes, in Spanish, call it
 "v6" internally: that name is older than our `v6_hmm/` and unrelated to it.
 
 **`hmm_pair_emission/`** (called v3 in its notes). The bonds improve by 0.1 points over v2. The gain is

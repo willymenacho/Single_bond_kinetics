@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Comprueba la ley de difusion D = D_anchor / k con los enlaces VERDADEROS (examples_bonds).
+"""Checks the diffusion law D = D_anchor / k with the TRUE bonds (examples_bonds).
 
-Para cada lag L = 1..4 toma pares de filas de la misma traza separados exactamente L fotogramas
-y con `bonds` constante en todo el tramo; promedia el desplazamiento cuadratico por k y ajusta
-MSD(L) = 4 * D(k) * L * dt + intercepto.
+For each lag L = 1..4 it takes pairs of rows of the same track exactly L frames apart
+and with constant `bonds` over the whole stretch; it averages the squared displacement per k and fits
+MSD(L) = 4 * D(k) * L * dt + intercept.
 
-Si la ley D_anchor/k fuese cierta, k * D(k) seria constante.
+If the D_anchor/k law held, k * D(k) would be constant.
 """
 import os
 import sys
@@ -20,12 +20,12 @@ KMAX = 6
 
 
 def pares(tr, fr, bo, x, y, L):
-    """Devuelve (k, dr2) de los pares validos a distancia L."""
+    """Returns (k, dr2) of the valid pairs at distance L."""
     n = len(tr)
     if n <= L:
         return np.array([]), np.array([])
     ok = (tr[L:] == tr[:-L]) & (fr[L:] - fr[:-L] == L)
-    for j in range(1, L + 1):                      # bonds constante en todo el tramo
+    for j in range(1, L + 1):                      # bonds constant over the whole stretch
         ok &= bo[j:n - L + j] == bo[:-L]
     i = np.flatnonzero(ok)
     dr2 = (x[i + L] - x[i]) ** 2 + (y[i + L] - y[i]) ** 2
@@ -65,33 +65,33 @@ def main():
         resumen.append(fila)
 
     df = pd.DataFrame(filas)
-    print("k * D(k) con los enlaces verdaderos   (constante <=> la ley D_anchor/k se cumple)")
+    print("k * D(k) with the true bonds   (constant <=> the D_anchor/k law holds)")
     print(df.pivot(index="pelicula", columns="k", values="kD").round(3).to_string())
     print("\nD(k)")
     print(df.pivot(index="pelicula", columns="k", values="D").round(4).to_string())
-    print("\nintercepto del MSD (um^2): el 'suelo de ruido' que absorbe `off`")
+    print("\nMSD intercept (um^2): the 'noise floor' absorbed by `off`")
     print(df.pivot(index="pelicula", columns="k", values="intercepto").round(5).to_string())
 
-    print("\nsubida de k*D de k=1 a k=6 (veces):")
+    print("\nrise of k*D from k=1 to k=6 (fold):")
     for p, g in df.groupby("pelicula"):
         g = g.set_index("k")
         if 1 in g.index and 6 in g.index:
             print(f"  {p}: {g.kD[6] / g.kD[1]:.3f}")
 
-    # ---- hipotesis: 1/D(k) = k/D_anchor + c  ----
-    print("\najuste 1/D(k) = k/D_anchor + c   (friccion constante en serie)")
+    # ---- hypothesis: 1/D(k) = k/D_anchor + c  ----
+    print("\nfit 1/D(k) = k/D_anchor + c   (constant friction in series)")
     for p, g in df.groupby("pelicula"):
         g = g[g.k <= 5]
         A = np.c_[g.k.to_numpy(float), np.ones(len(g))]
         (a, c), *_ = np.linalg.lstsq(A, 1 / g.D.to_numpy(), rcond=None)
         pred = 1 / (a * g.k.to_numpy() + c)
         r = np.abs(pred / g.D.to_numpy() - 1).max()
-        print(f"  {p}: D_anchor = 1/a = {1/a:.4f}   c = {c:.4f}   peor desvio {100*r:.1f} %")
+        print(f"  {p}: D_anchor = 1/a = {1/a:.4f}   c = {c:.4f}   worst deviation {100*r:.1f} %")
 
     df.to_csv(Path(__file__).resolve().parent / "verificar_difusion.csv", index=False)
 
 
 if __name__ == "__main__":
     if not DATOS.is_dir():
-        sys.exit("define P1_DATOS con la carpeta public/ del reto")
+        sys.exit("set P1_DATOS to the public/ folder of the challenge")
     main()
