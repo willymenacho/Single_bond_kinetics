@@ -57,9 +57,14 @@ and the `N` of the test movies from v1. Its folder also holds a later version of
 | [`v1_hmm/`](v1_hmm/) | split of `koff` and `kdig`, and `N` of the test movies |
 | [`v0_hmm/`](v0_hmm/) | the first hidden Markov model |
 | [`tested_models/`](tested_models/) | the other models we tried |
+| [`challenge_material/`](challenge_material/) | material of the event: the agenda, a project checklist and the slides that present the challenge |
 
 The versions build on each other: v6 starts from the results of v5 and v1, so the folders stay together.
 The fit **never reads the true bonds**.
+
+The numbers skip v3 and v4. Those two attempts were set aside and are in `tested_models/`:
+v3 is [`hmm_pair_emission/`](tested_models/hmm_pair_emission/) and v4 is [`npe_sbi/`](tested_models/npe_sbi/).
+Neither is v3c, the label of the second solution, which is another model.
 
 ## Download
 
