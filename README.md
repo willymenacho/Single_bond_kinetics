@@ -48,6 +48,7 @@ and we did **not** submit it.
 | Folder | What it is |
 |---|---|
 | [`summary/`](summary/) | two-page summary, the two notebooks, figures and the scripts behind them |
+| [`submission/`](submission/) | **the answer, laid out as [`CHALLENGE.md`](CHALLENGE.md) asks**: `params_data.csv`, `params_test.csv` and `bonds/<movie_id>.csv` for the 150 movies. It is the answer of the main solution, v6: the same values as in `v6_hmm/resultados/`, with the bonds unzipped and the constants without the optional column `n_binders` |
 | [`v6_hmm/`](v6_hmm/) | **main solution**, with an [interactive viewer](v6_hmm/visor/) |
 | [`lps_depletion_hmm/`](lps_depletion_hmm/) | **second solution**; its answers are in [`v3c_submission/`](lps_depletion_hmm/v3c_submission/) |
 | [`v5_hmm/`](v5_hmm/) | corrected diffusion law |
@@ -71,18 +72,21 @@ Neither is v3c, the label of the second solution, which is another model.
 git clone https://github.com/willymenacho/Single_bond_kinetics.git
 ```
 
-That gets everything, about 750 MB. Most of it is [`results_data/`](results_data/): the bonds at every position of the
-earlier versions (v0, v1, v2, v5), 440 MB that nothing needs to run. To leave that folder out:
+That gets everything, about 1.4 GB. Most of it is two sets of bonds that nothing needs to run:
+[`submission/bonds/`](submission/bonds/), the v6 bonds with one CSV per movie (610 MB; the same bonds are zipped in
+`v6_hmm/resultados/`), and [`results_data/`](results_data/), the bonds at every position of the earlier versions
+(v0, v1, v2, v5; 440 MB). To leave both out:
 
 ```bash
 git clone --filter=blob:none --no-checkout --single-branch https://github.com/willymenacho/Single_bond_kinetics.git
 cd Single_bond_kinetics
-git sparse-checkout set --no-cone '/*' '!/results_data/'
+git sparse-checkout set --no-cone '/*' '!/results_data/' '!/submission/bonds/'
 git checkout main
 ```
 
-The answers we submit stay in: `v6_hmm/resultados/` and `lps_depletion_hmm/v3c_submission/resultados/`.
-`git sparse-checkout disable` brings `results_data/` back when you need it.
+The answers we submit stay in: `v6_hmm/resultados/` and `lps_depletion_hmm/v3c_submission/resultados/`, with the
+bonds zipped, and the constants of v6 in `submission/`. `git sparse-checkout disable` brings the two folders back
+when you need them.
 
 ## Run it
 
