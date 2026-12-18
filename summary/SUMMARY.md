@@ -4,7 +4,7 @@
 
 Code: https://github.com/willymenacho/Single_bond_kinetics · Notebooks in `summary/`: `01_development_v6.ipynb`
 (how the model was built and tested), `02_inference_v6.ipynb` (one new movie, from tracks to answer) and
-`summary_2.11.ipynb` (the short story) · Clip of a particle and its bonds: `summary/figures/particle_track.mp4`
+`03_evaluation.ipynb` (all the models and our two solutions) · Clip of a particle and its bonds: `summary/figures/particle_track.mp4`
 
 ## The problem
 

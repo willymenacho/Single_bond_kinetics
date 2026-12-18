@@ -2,7 +2,7 @@
 # (v6_hmm/run_v6.sh). Minimum versions are the ones we developed with (Python 3.13); Python >= 3.11 is needed.
 #
 # Not in this file:
-#   requirements-dev.txt        tools to rebuild the summary notebook, run tests and lint
+#   requirements-dev.txt        tools to rebuild notebooks 03 to 05 of summary/, run tests and lint
 #   lps_depletion_hmm/          the second solution: see lps_depletion_hmm/v3c_submission/run_v3c.sh
 #   tested_models/<model>/      each with its own pyproject.toml or requirements.txt (torch, sbi, polars, ...)
 
@@ -15,3 +15,7 @@ pyarrow>=26          # pd.read_parquet for the tracks
 scikit-learn>=1.6    # condition classifier of the v6 pipeline (v6_hmm/clasificar_v6.py)
 ipython>=9           # display() inside the notebooks
 ipykernel>=7         # to run the notebooks in Jupyter or VS Code
+
+# Only for summary/05_interactive.ipynb (figures with menus and controls).
+plotly>=6
+ipywidgets>=8
