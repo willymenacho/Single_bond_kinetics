@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Builds and runs summary/04_new_movie.ipynb: give it a track file, get the bonds and the constants.
+"""Builds and runs summary/02_analyze_your_movie.ipynb: give it a track file, get the bonds, the constants and a viewer.
 
-    P1_DATOS=/path/to/public python3 summary/scripts/build_new_movie.py
+    P1_DATOS=/path/to/public python3 summary/scripts/build_analyze.py
 
 The notebook only calls the main solution (v6_hmm/hmm_v6.py, `procesar`) with the options of the submission. Its
 first code cell holds every input; as committed it fits the example movie BWPU3Z, which takes about 2 minutes on
@@ -13,7 +13,7 @@ from pathlib import Path
 import nbformat as nbf
 
 HERE = Path(__file__).resolve().parents[1]
-NOTEBOOK = HERE / "04_new_movie.ipynb"
+NOTEBOOK = HERE / "02_analyze_your_movie.ipynb"
 
 INPUT_CELL = r'''
 # ============================ INPUT: this is the only cell you need to edit ============================
@@ -37,7 +37,7 @@ def cells(input_cell=INPUT_CELL):
     co = lambda t: C.append(nbf.v4.new_code_cell(t.strip("\n")))
 
     md(r"""
-# From a track file to bonds and constants
+# Our model on your movie: from a track file to bonds and constants
 
 **Challenge 2.11 · ML for Microscopy Hackathon 3 · UMSS site, Cochabamba, Bolivia**
 
@@ -46,7 +46,8 @@ Give this notebook the tracks of a movie and it returns, with our main solution 
 - the **number of bonds at every position** of every track, as a CSV with `track_id, frame, bonds`;
 - the **constants of the movie**, `kon`, `koff`, `kdig`, `D_anchor` and `N`, as a second CSV;
 - four plots: one track with its bonds, how many particles hold each number of bonds, the LPS that is left, and
-  the diffusion law.
+  the diffusion law;
+- the **viewer of v6**: the movie played with every particle coloured by its number of bonds.
 
 You do not need to touch the code: **edit the first code cell and run everything**. If the file has a column
 `bonds` with the true values, the notebook also reports the accuracy. That column is never given to the fit.
@@ -68,9 +69,13 @@ As committed, the notebook fits the example movie `BWPU3Z` of the dataset
 (doi:[10.5281/zenodo.24957323](https://doi.org/10.5281/zenodo.24957323)); set `P1_DATOS` to its `public/` folder to
 run it as it is.
 
-This notebook calls the code of the submission and explains little. `01_development_v6.ipynb` tells how the model
-works, `02_inference_v6.ipynb` writes the same fit out step by step for one test movie, and `03_evaluation.ipynb`
-says how good the answers are.
+**What is trained, and what is fitted.** v6 is fitted to each movie by maximum likelihood, from its positions alone:
+there are no network weights. What our training left in the repository, and this notebook uses, is: the options of
+the submission (own rates for each particle, nine diffusion scales); the share of `kdig` in each condition
+(`v6_hmm/resultados/por_condicion_v6.csv`); and, if `N` is not given, a comparison of the fits with 6 and 18 sites.
+
+This notebook calls the code of the submission and explains little. `01_method.ipynb` tells how we built the model
+and how good its answers are; the development record is in `summary/more/`.
 """)
     co(input_cell)
     md(r"""
@@ -410,10 +415,83 @@ for name in results:
 independent check of the law. They also lean away from it at both ends: positions are sorted into levels by how
 fast they move, so the low levels keep the faster steps and the top level the slower ones. In the example movie
 the points lie up to 11 % above the law at few bonds and 12 % below it at six bonds, while with the true bonds
-the same law is within 1 % at every level (the check with true bonds is in `03_evaluation.ipynb`, section 1.4). Levels that
+the same law is within 1 % at every level (the check with true bonds is in `01_method.ipynb`, section 1.4). Levels that
 hold few positions lean further. The line printed under the figure gives the gap at each level.
+""")
+    md(r"""
+## 7. Watch it: the movie coloured by its bonds
 
-## 7. Accuracy, if the file brought the true bonds
+The fit is handed to **the viewer of v6**: the particles move as in the experiment, and each one takes the colour
+of its number of bonds. Press play or drag the time bar; click a particle to follow its track and its bonds in
+time. If the file brought the true bonds, the buttons *Truth* and *Error* show them; the fit never read them.
+The viewer is also written as a web page next to the CSV files, to open in any browser.
+""")
+    co(r"""
+import html
+
+VIEWER_POSITIONS = 60_000          # positions drawn in the viewer, so that the notebook stays light
+
+
+class Frame:
+    # A whole web page inside the notebook. It runs in the browser, so it also works in the saved notebook.
+    def __init__(self, page, height, title):
+        self.page, self.height, self.title = page, height, title
+
+    def _repr_html_(self):
+        return (f'<iframe srcdoc="{html.escape(self.page, quote=True)}" title="{self.title}" '
+                f'style="width: 100%; height: {self.height}px; border: 0;">'
+                "Interactive viewer: open this notebook in Jupyter or VS Code and trust it, or open the page "
+                "written next to the CSV files.</iframe>")
+
+
+def viewer_movie(name, max_positions=VIEWER_POSITIONS, seed=0):
+    # The fit of one movie in the format of v6_hmm/visor/ (as v6_hmm/visor/exportar_visor.py writes it for the dataset).
+    r, m = results[name], movies[name]
+    params = json.loads((r["folder"] / "params" / f"{name}.json").read_text())
+    table = m["table"].reset_index(drop=True)
+    assert (r["bonds"].track_id.to_numpy() == table.track_id.to_numpy()).all()
+    table = table.assign(k=r["bonds"].mediana.to_numpy().astype(int))
+    if name in truth:
+        table["kv"] = truth[name]
+    scale = pd.read_parquet(r["folder"] / "escalas" / f"{name}.parquet").set_index("track_id").escala
+    sizes = table.groupby("track_id").size()
+    order = np.random.default_rng(seed).permutation(sizes.index.to_numpy())
+    keep = np.sort(order[np.cumsum(sizes.loc[order].to_numpy()) <= max_positions]) if len(table) > max_positions else sizes.index.to_numpy()
+    table = table[table.track_id.isin(keep)].reset_index(drop=True)
+    model = params["modelos"]["M1" if "M1" in params["modelos"] else "M0"]["th"]
+    answer = constants.loc[name]
+    meta = dict(movie_id=name, nombre=name, conjunto=None, condicion=CONDITION, N=int(r["N"]), dt=float(m["dt"]),
+                n_frames=int(m["n_frames"]), campo_um=100.0, label_fraction=float(m["label_fraction"]),
+                trazas_total=int(len(sizes)), trazas=int(len(keep)), posiciones=int(len(table)),
+                ajuste=dict(kon=float(model["kon"]), koff_kdig=float(model["S"]), D_anchor=float(params["D_anchor"]),
+                            c=float(params["c"]), off=float(params["off"]), sigma_D=float(params["sigma_D"]),
+                            c_fin=float(model["c_fin"]), A_T=float(params["A_T"]), elegido=params["elegido"],
+                            kon_sin_agotamiento=float(params["kon_M0"]), BIC_M0=float(params["modelos"]["M0"]["BIC"]),
+                            BIC_M1=float(params["modelos"].get("M1", params["modelos"]["M0"])["BIC"]),
+                            D_anchor_enlaces=float(params["D_anchor"]), c_enlaces=float(params["c"]), off_enlaces=float(params["off"])),
+                entrega={c: float(answer[c]) for c in ("kon", "koff", "kdig", "D_anchor")},
+                fuente="v6, fitted in 02_analyze_your_movie.ipynb with the options of the submission")
+    columns = dict(track=table.track_id.astype(int).tolist(), frame=table.frame.astype(int).tolist(),
+                   x=np.round(table.x_um.to_numpy(), 3).tolist(), y=np.round(table.y_um.to_numpy(), 3).tolist(),
+                   k=table.k.tolist())
+    if "kv" in table:
+        columns["kv"] = table.kv.astype(int).tolist()
+    return dict(formato="visor-v6/1", meta=meta, columnas=columns,
+                trazas=dict(track=[int(i) for i in keep], escala=[round(float(scale.get(i, 1.0)), 3) for i in keep]))
+
+
+template = (REPO / "v6_hmm" / "visor" / "visor_plantilla.html").read_text(encoding="utf-8")
+assert template.count("/*__DEMO__*/null") == 1
+for name in results:
+    movie = viewer_movie(name)
+    page = template.replace("/*__DEMO__*/null", json.dumps(movie, separators=(",", ":")).replace("</", "<\\/"))
+    (OUT / f"{name}_viewer.html").write_text(page, encoding="utf-8")
+    print(f"{name}: viewer with {movie['meta']['trazas']} of {movie['meta']['trazas_total']} tracks "
+          f"({movie['meta']['posiciones']:,} positions) | also written to {OUT / (name + '_viewer.html')}")
+    display(Frame(page, 1500, f"Viewer of v6: {name}"))
+""")
+    md(r"""
+## 8. Accuracy, if the file brought the true bonds
 
 Only now is the column `bonds` of the input used. The fit read a copy of the file without it.
 """)
@@ -451,7 +529,7 @@ for name, true_k in truth.items():
     plt.show()
 """)
     md(r"""
-## 8. What was assumed, and the test of this notebook
+## 9. What was assumed, and the test of this notebook
 
 Every value that was not given, and what was put in its place:
 """)

@@ -2,10 +2,9 @@
 
 **Challenge 2.11 · ML for Microscopy Hackathon 3 · UMSS site, Cochabamba, Bolivia**
 
-Code: https://github.com/willymenacho/Single_bond_kinetics · Notebooks in `summary/`: `01_development_v6.ipynb`
-(how the model was built and tested), `02_inference_v6.ipynb` (one test movie, from tracks to answer),
-`03_evaluation.ipynb` (all the models and our two solutions), `04_new_movie.ipynb` (the model on your own file) and
-`05_interactive.ipynb` (to explore by hand) · Clip of a particle and its bonds: `summary/figures/particle_track.mp4`
+Code: https://github.com/willymenacho/Single_bond_kinetics · Notebooks in `summary/`: `01_method.ipynb` (how we
+solved it, with one movie fitted live) and `02_analyze_your_movie.ipynb` (our model on any track file) · Clip of a particle and its bonds:
+`summary/figures/particle_track.mp4`
 
 ## The problem
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Builds and runs summary/05_interactive.ipynb: the two solutions, to explore by hand.
+"""Builds and runs summary/more/05_interactive.ipynb: the two solutions, to explore by hand.
 
     P1_DATOS=/path/to/public python3 summary/scripts/build_interactive.py
 
@@ -13,7 +13,7 @@ from pathlib import Path
 import nbformat as nbf
 
 HERE = Path(__file__).resolve().parents[1]
-NOTEBOOK = HERE / "05_interactive.ipynb"
+NOTEBOOK = HERE / "more" / "05_interactive.ipynb"
 
 C = []
 md = lambda t: C.append(nbf.v4.new_markdown_cell(t.strip("\n")))
@@ -24,8 +24,8 @@ md(r"""
 
 **Challenge 2.11 · ML for Microscopy Hackathon 3 · UMSS site, Cochabamba, Bolivia**
 
-Notebooks 1 and 2 build the main solution and apply it to a test movie, `03_evaluation.ipynb` scores every model
-we tried, and `04_new_movie.ipynb` runs the model on a new file. This notebook is for **looking**: every figure
+Notebooks 1 and 2 build the main solution and apply it to a test movie, `../01_method.ipynb` scores every model
+we tried, and `../02_analyze_your_movie.ipynb` runs the model on a new file. This notebook is for **looking**: every figure
 can be moved, filtered or played.
 
 | Part | What you can do | Whose piece it is |
@@ -133,7 +133,7 @@ info = pd.read_csv(DATA / "examples_bonds" / "movies.csv").set_index("movie_id")
 conditions = pd.read_csv(DATA / "conditions.csv").set_index("condition_id")
 N_SITES, DT = int(conditions.loc[info.condition_id, "max_multivalency"]), float(info.dt_s)
 
-FITS = Path("../salidas/interactive")       # same layout as v6_hmm/correr_v6.py: <set>/params, bonds, escalas
+FITS = REPO / "salidas" / "interactive"       # same layout as v6_hmm/correr_v6.py: <set>/params, bonds, escalas
 fit = M.procesar(str(DATA / "examples_bonds" / "tracks" / f"{MOVIE}.parquet"), N=N_SITES, dt=DT,
                  n_frames=int(info.n_frames), label_fraction=float(info.label_fraction),
                  salida=str(FITS / "examples_bonds"), previo=None, het=True, n_d=9)
@@ -228,7 +228,7 @@ md(r"""
 Six tracks are enough to see how the two solutions behave, not to rank them: on one track either can be ahead.
 The two answers move together, and both lag behind the truth when a bond forms or breaks, because a change of
 level only shows after several steps. The comparison over every position of the three example movies is in
-`03_evaluation.ipynb` (section 3.3): the two solutions give the same answer in 90 % of the positions.
+`../01_method.ipynb` (section 3.3): the two solutions give the same answer in 90 % of the positions.
 """)
 
 # ======================================================================================= Part 3
@@ -421,7 +421,7 @@ md(r"""
 The two solutions at the top are close in every score, and each is ahead in some: v6 in the bonds and in `kdig`,
 the second solution in `kon`, `koff` and `D_anchor`. **With three movies per score, these differences are too
 small to rank them.** What separates the models with LPS depletion from the others is not in this figure: it is
-the test between conditions of `03_evaluation.ipynb` (section 3.1), which needs no true answer.
+the test between conditions of `../01_method.ipynb` (section 3.1), which needs no true answer.
 """)
 
 # ======================================================================================= Part 6
@@ -617,7 +617,7 @@ def build(out=NOTEBOOK, timeout=7200):
 
     nb = nbf.v4.new_notebook(cells=C)
     nb.metadata.kernelspec = dict(display_name="Python 3", language="python", name="python3")
-    NotebookClient(nb, timeout=timeout, resources={"metadata": {"path": str(HERE)}}).execute()
+    NotebookClient(nb, timeout=timeout, resources={"metadata": {"path": str(HERE / "more")}}).execute()
     nbf.write(nb, out)
     return nb
 

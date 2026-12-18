@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Builds and runs summary/03_evaluation.ipynb: how good the answers are, for every model we tried.
+"""Builds and runs summary/01_method.ipynb: how we solved the challenge, for the judges.
 
-    P1_DATOS=/path/to/public python3 summary/scripts/build_evaluation.py
+    P1_DATOS=/path/to/public python3 summary/scripts/build_method.py
 
-The third notebook of summary/. The first two are written by hand: 01_development_v6.ipynb builds the main
-solution piece by piece and 02_inference_v6.ipynb applies it to a test movie. This one is written here, cell by
-cell: edit this file and run it, not the .ipynb.
+The first of the two notebooks of summary/: the data and what we measured (Part 0), the model and one movie fitted
+live with the submitted code, every model we tried, why v6, how good the answers are and the limits. The second,
+02_analyze_your_movie.ipynb, runs the model on any track file (build_analyze.py). This one is written here, cell
+by cell: edit this file and run it, not the .ipynb.
 
 The script runs the notebook from top to bottom and saves it with its outputs. One movie is fitted live with the
 code of the submission (about 2 minutes on one core). The 150 movies are not fitted: their answers are read from
@@ -20,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parents[1]
-NOTEBOOK = HERE / "03_evaluation.ipynb"
+NOTEBOOK = HERE / "01_method.ipynb"
 DATA = HERE / "data"
 T = pd.read_csv(DATA / "model_comparison.csv").set_index("model")
 SC = json.loads((DATA / "final_scores.json").read_text())
@@ -44,25 +45,26 @@ def co(text):
 
 # ======================================================================================= Title and set-up
 md(f"""
-# Single-bond kinetics from bacteriophage diffusion: evaluation of the models
+# Single-bond kinetics from bacteriophage diffusion: how we solved it
 
 **Challenge 2.11 · ML for Microscopy Hackathon 3 · UMSS site, Cochabamba, Bolivia**
 
-Notebooks 1 and 2 build our main solution, v6, piece by piece and apply it to a test movie. This notebook asks
-**how good the answers are**. It runs the submitted code on a movie with known bonds, scores every model we tried
-on the same three movies, shows why v6 is the main solution and what our second solution adds, and says what
-these data cannot answer. It can be read on its own, and it runs from top to bottom.
+This notebook tells **how we solved the challenge**, from the data to the answers. It shows what we measured before
+modelling, the model that came out of it, one movie fitted here with the code we submitted, every model we tried,
+why v6 is our main solution and what our second solution adds, how good the answers are and what these data
+cannot answer. It runs from top to bottom.
 
 | Notebook | What it does |
 |---|---|
-| `01_development_v6.ipynb` | the data, the physics we measured, and the model of v6 written in code and tested |
-| `02_inference_v6.ipynb` | one test movie, from its positions to the answer we submit |
-| **`03_evaluation.ipynb`** | **this one**: the submitted code on a real movie, every model, the two solutions, the limits |
-| `04_new_movie.ipynb` | any track file, with nothing else known: its bonds, its constants and four plots |
-| `05_interactive.ipynb` | tracks, bonds and models to explore by hand |
+| **`01_method.ipynb`** | **this one**: how we solved it, and how good the answers are |
+| `02_analyze_your_movie.ipynb` | our model on any track file: its bonds at every position, its constants, plots and a viewer |
+
+The development record (the model written in code piece by piece, the step-by-step inference of a test movie, an
+interactive notebook and Spanish copies) is in `summary/more/`.
 
 | Part | What happens |
 |---|---|
+| **0. The data, and what we measured** | six measurements on the movies with known bonds, each of which became a piece of the model |
 | **1. v6 as submitted, and a real fit** | the model in short, and one movie fitted here with the code of the submission (about 2 minutes) |
 | **2. Every model we tried** | all of them scored on the same three movies with known bonds |
 | **3. Why v6, and the second solution** | a test that uses no answers, and the two solutions compared on all 150 movies |
@@ -149,6 +151,172 @@ loses them. The true bonds exist **only in 3 example movies**, and the true cons
 movies we submit, bonds and constants have to be inferred.
 """)
 
+# ======================================================================================= Part 0
+md(r"""
+---
+# Part 0. The data, and what we measured before modelling
+
+Before writing a model we measured, on the three movies with known bonds, how a particle moves. Each measurement
+below became one piece of the model (the table of section 1.1 says which).
+
+## 0.1 What we are given
+
+Four folders of movies. Only six movies come with an answer, all with `N = 6` and one frame per second; the 150
+movies we answer have no answer at all, and the 75 of `test/` do not even say their condition.
+""")
+co(r"""
+overview = movies.groupby("split", sort=False).agg(
+    movies=("movie_id", "size"), tracks=("n_tracks", "sum"),
+    seconds_between_frames=("dt_s", lambda s: ", ".join(f"{v:g}" for v in sorted(s.unique()))),
+    condition_known=("condition_id", lambda s: "yes" if s.notna().all() else "no"))
+overview["what comes with the answer"] = overview.index.map({"data": "nothing", "test": "nothing",
+                                                             "examples_bonds": "the bonds at every position",
+                                                             "examples_kinetics": "the four constants"})
+display(overview)
+display(conditions.drop(columns=["movie_s", "field_um"]).rename(columns={"max_multivalency": "N"}))
+""")
+md(r"""
+Each condition changes one setting against the reference C09: the phage (9NA or P22), the number of binding
+sites `N`, the concentration of phage or of LPS, the time between frames or the noise. Conditions with the same
+known settings can still differ in what is unknown.
+
+## 0.2 From positions to steps: missing frames
+
+The model sees the step of a particle between two consecutive positions. Some steps skip frames, because the
+particle was not detected for a moment. If the particle diffuses, a step that covers `s` frames spreads `s` times
+as much as a one-frame step.
+""")
+co(r"""
+EXAMPLES = ["8PXAOX", "BWPU3Z", "9HV39E"]                # the three movies with known bonds
+parts, ends = [], []
+for movie_id in EXAMPLES:
+    positions, true_k = load_positions("examples_bonds", movie_id), load_true_bonds(movie_id).bonds.to_numpy()
+    track, frame = positions.track_id.to_numpy(), positions.frame.to_numpy()
+    same = track[1:] == track[:-1]                                     # a step joins two positions of one track
+    squared = np.diff(positions.x_um.to_numpy()) ** 2 + np.diff(positions.y_um.to_numpy()) ** 2
+    parts.append(pd.DataFrame({"movie_id": movie_id, "track_id": track[:-1][same], "frames": np.diff(frame)[same],
+                               "squared_um2": squared[same], "k_before": true_k[:-1][same], "k_after": true_k[1:][same]}))
+    first = np.r_[True, ~same]; last = np.r_[~same, True]
+    ends.append(pd.DataFrame({"movie_id": movie_id, "k_first": true_k[first], "k_last": true_k[last],
+                              "left": frame[last] < int(movies_by_id.loc[movie_id, "n_frames"]) - 10}))
+steps, ends = pd.concat(parts, ignore_index=True), pd.concat(ends, ignore_index=True)
+one_frame = steps[steps.frames == 1]
+by_gap = steps.groupby(["movie_id", "frames"]).squared_um2.agg(["size", "mean"])     # movie by movie: they differ in speed
+by_gap["ratio"] = by_gap["mean"] / (by_gap.index.get_level_values("frames")
+                                    * by_gap.xs(1, level="frames")["mean"].reindex(by_gap.index.get_level_values("movie_id")).to_numpy())
+by_gap = by_gap[by_gap["size"] >= 500]
+print(f"{len(steps):,} steps in the three movies; {1 - len(one_frame) / len(steps):.1%} of them skip frames")
+display(by_gap.ratio.unstack("movie_id")[EXAMPLES].rename_axis(index="frames covered").style.format("{:.3f}", na_rep="")
+        .set_caption("mean squared step / (frames covered × mean squared one-frame step); gaps with at least 500 steps"))
+assert by_gap.ratio.between(0.97, 1.03).all()
+print("check passed: a step that covers s frames spreads s times as much, within 3 %")
+""")
+md(r"""
+So the model keeps those steps instead of dropping them, with a variance `s` times larger.
+
+## 0.3 Why a track ends
+
+A track starts when the phage lands and ends when it leaves the surface, or when the movie ends.
+""")
+co(r"""
+start_at_1 = np.mean(ends.k_first == 1)
+end_at_1 = np.mean(ends[ends.left].k_last == 1)
+print(f"{len(ends):,} tracks | they start with one bond in {start_at_1:.1%} of them | "
+      f"of the {ends.left.sum():,} that leave before the movie ends, {end_at_1:.1%} hold one bond at their last position")
+assert start_at_1 > 0.9 and end_at_1 > 0.9
+""")
+md(r"""
+Almost every track starts with one bond and, when it leaves, ends with one: **the end of a track is data**. It
+says that the last bond was lost. The model counts leaving the surface as one more event.
+
+## 0.4 Diffusion against the number of bonds
+
+The statement says `D(k) = D_anchor / k`. Then `k · D(k)` would be the same for every `k`. With the true bonds we can
+measure `D(k)` directly, from the one-frame steps that keep their number of bonds.
+""")
+co(r"""
+steady = one_frame[one_frame.k_before == one_frame.k_after]          # one-frame steps that keep their bond count
+D = steady.groupby(["movie_id", "k_before"]).squared_um2.mean().unstack() / 4      # D(k) in µm²/s (dt = 1 s)
+kD = D * D.columns.to_numpy()
+rise = kD[6] / kD[1] - 1
+fig, ax = plt.subplots(figsize=(6.4, 3.4))
+for movie_id, colour_ in zip(EXAMPLES, [BLUE, ORANGE, GREY]):
+    ax.plot(kD.columns, kD.loc[movie_id], "o-", color=colour_, label=f"{movie_id}: rises {rise[movie_id]:.0%}")
+    ax.axhline(kD.loc[movie_id, 1], color=colour_, ls=":", lw=1)
+ax.set(xlabel="true number of bonds k", ylabel="k · D(k)  (µm²/s)",
+       title="If D = D_anchor / k, as the statement says, each line would be flat (dotted)")
+ax.legend(frameon=False, fontsize=9)
+plt.show()
+display(kD.round(3).rename_axis(index="movie", columns="k"))
+assert (rise > 0.10).all()
+print("check passed: k · D(k) rises by more than 10 % from k = 1 to k = 6 in all three movies")
+""")
+md(r"""
+**`k · D(k)` rises with `k`**, by 14 to 21 % from one bond to six. The law of the statement is not followed.
+The empirical law `1/D(k) = k/D_anchor + c`, with one more constant `c`, passes through these points: section 1.4
+shows that the fit, which never sees the true bonds, finds it.
+Using the law of the statement made `D_anchor` wrong by about 20 %.
+
+## 0.5 How bonds come and go
+
+From one frame to the next, how often does the number of bonds change?
+""")
+co(r"""
+change = (one_frame.k_after - one_frame.k_before).clip(-2, 2).rename("change in one frame")
+share = pd.crosstab(change, one_frame.movie_id, normalize="columns")[EXAMPLES]
+share.index = share.index.map({-2: "−2 or fewer", -1: "−1", 0: "no change", 1: "+1", 2: "+2 or more"})
+display(share.style.format("{:.3%}"))
+print(f"two or more bonds change in one second in {np.mean(change.abs() == 2):.2%} of the one-frame steps")
+""")
+md(r"""
+Bonds change rarely, so a particle keeps its number of bonds for many frames: a model that weighs the whole track
+can see levels that one step cannot. Sometimes two bonds change within one frame. The model therefore uses the
+exact transition probabilities over the time between frames, `expm(Q·dt)`, not a one-change-per-frame
+approximation.
+
+## 0.6 Do all particles move alike?
+
+For each track with at least 100 steady steps, its mean squared step against what its numbers of bonds predict.
+If all particles were alike, the spread between tracks would be only chance; and the first and second halves of a
+track would not agree.
+""")
+co(r"""
+long_ = steady.assign(ratio=steady.squared_um2 / (4 * D.stack().reindex(
+    pd.MultiIndex.from_arrays([steady.movie_id, steady.k_before])).to_numpy()))
+rows = []
+for (movie_id, track_id), g in long_.groupby(["movie_id", "track_id"]):
+    if len(g) >= 100:
+        r = g.ratio.to_numpy(); h = len(r) // 2
+        rows.append((movie_id, len(r), np.log(r.mean()), np.log(r[:h].mean()), np.log(r[h:].mean())))
+tracks_ = pd.DataFrame(rows, columns=["movie_id", "steps", "log_scale", "first_half", "second_half"])
+spread = tracks_.groupby("movie_id").apply(lambda t: pd.Series({
+    "tracks": len(t), "observed spread": t.log_scale.std(),
+    "from chance alone": np.sqrt(np.mean(1 / t.steps)),
+    "correlation of the two halves": np.corrcoef(t.first_half, t.second_half)[0, 1]}), include_groups=False)
+spread["real spread between particles"] = np.sqrt(np.maximum(spread["observed spread"] ** 2 - spread["from chance alone"] ** 2, 0))
+display(spread.loc[EXAMPLES].style.format({"tracks": "{:.0f}"} | {c: "{:.3f}" for c in spread.columns if c != "tracks"}))
+assert (spread["correlation of the two halves"] > 0.5).all()
+print("check passed: the two halves of a track agree, so the spread belongs to the particle, not to chance")
+""")
+md(r"""
+Particles differ by about **13 % in mobility**, well above chance, and a particle keeps its own scale from the
+first half of its track to the second. The model gives each particle its own diffusion scale. With an exact fit of
+the rates, this was the largest gain of all our steps (v2: from 48 % to 55 % of the bonds exactly right).
+
+## What Part 0 leaves us with
+
+| Measured | Piece of the model |
+|---|---|
+| a step that skips `s` frames spreads `s` times as much (0.2) | steps with missing frames are kept |
+| tracks start and end with one bond (0.3) | leaving the surface is an event of the model |
+| `k · D(k)` rises with `k` (0.4) | the diffusion law `1/D(k) = k/D_anchor + c` |
+| two bonds can change within one frame (0.5) | exact transitions, `expm(Q·dt)` |
+| particles differ by about 13 % (0.6) | one diffusion scale for each particle |
+
+Two more pieces come from the statement and from the movies themselves: the **LPS runs out** while the phages cut
+it, so `kon` falls during a movie (Part 3), and particles differ by about ±20 % in their rates.
+""")
+
 # ======================================================================================= Part 1
 md(r"""
 ---
@@ -157,9 +325,9 @@ md(r"""
 ## 1.1 The model
 
 A **hidden Markov model** fitted to each movie on its own. The hidden state is the number of bonds; the
-observation is the step of the particle between frames. Every piece answers something measured in notebook 1,
-`01_development_v6.ipynb`, where the model is written in code piece by piece: the numbers in brackets are the
-sections of that notebook.
+observation is the step of the particle between frames. Every piece answers something measured in Part 0 (the
+numbers in brackets). The model written in code piece by piece, with a simulated movie in which the LPS runs out,
+is in `more/01_development_v6.ipynb`.
 """)
 co(r"""
 import json
@@ -182,11 +350,11 @@ display(Image("figures/hmm_schematic.png", width=680))
 md(r"""
 | Piece of the model | Why it is there | Since |
 |---|---|---|
-| Exact transitions, `expm(Q·dt)` | a particle can change by two bonds between frames (2.3.2) | v0 |
-| Missing frames | a step that skips frames spreads in proportion to the frames it covers (2.1) | v0 |
-| Leaving the surface counts as data | tracks end when the last bond is lost (2.2) | v0 |
-| Own diffusion scale for each particle | particles differ by about 13 % in mobility (2.3.4) | v2 |
-| Corrected diffusion law, `1/D(k) = k/D_anchor + c` | `k·D(k)` is not constant (2.3.1) | v5 |
+| Exact transitions, `expm(Q·dt)` | a particle can change by two bonds between frames (0.5) | v0 |
+| Missing frames | a step that skips frames spreads in proportion to the frames it covers (0.2) | v0 |
+| Leaving the surface counts as data | tracks end when the last bond is lost (0.3) | v0 |
+| Own diffusion scale for each particle | particles differ by about 13 % in mobility (0.6) | v2 |
+| Corrected diffusion law, `1/D(k) = k/D_anchor + c` | `k·D(k)` is not constant (0.4) | v5 |
 | **LPS runs out during the movie, `c(t)`** | the challenge asks for `kon` at the start, when LPS is full | **v6** |
 | **Own rates for each particle** | the statement says particles differ by about ±20 % in their rates | **v6** |
 
@@ -213,7 +381,7 @@ whether the loss is detected. `kon` always comes from the model with `c(t)`.
 - a random forest, trained on the 75 movies with a known condition, finds which test movies have `N = 18` and
   which do not digest LPS;
 - the split between `koff` and `kdig` is scaled with the example movies (Part 5);
-- the diffusion law was chosen by looking at the three movies with known bonds (2.3.1).
+- the diffusion law was chosen by looking at the three movies with known bonds (0.4).
 
 ## 1.2 A real fit, live
 
@@ -326,7 +494,7 @@ md(r"""
 ## 1.4 The physics read back from the fit
 
 The fit found `D_anchor` and `c` **without the true bonds**. If the model is right, its law has to pass through
-the diffusion measured **with** the true bonds (notebook 1, section 2.3.1).
+the diffusion measured **with** the true bonds (Part 0.4).
 """)
 co(r"""
 measured = pd.read_csv(TABLES / "diffusion_kD.csv").query("pelicula == @FIT_MOVIE")
