@@ -252,7 +252,8 @@ assert (rise > 0.10).all()
 print("check passed: k · D(k) rises by more than 10 % from k = 1 to k = 6 in all three movies")
 """)
 md(r"""
-**`k · D(k)` rises with `k`**, by 14 to 21 % from one bond to six. The law of the statement is not followed.
+**`k · D(k)` rises with `k`**, by 14 to 21 % from one bond to six (14 to 23 % once the localisation noise is
+removed, as in `more/01_development_v6.ipynb`). The law of the statement is not followed.
 The empirical law `1/D(k) = k/D_anchor + c`, with one more constant `c`, passes through these points: section 1.4
 shows that the fit, which never sees the true bonds, finds it.
 Using the law of the statement made `D_anchor` wrong by about 20 %.
