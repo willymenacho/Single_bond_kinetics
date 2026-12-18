@@ -425,6 +425,10 @@ The fit is handed to **the viewer of v6**: the particles move as in the experime
 of its number of bonds. Press play or drag the time bar; click a particle to follow its track and its bonds in
 time. If the file brought the true bonds, the buttons *Truth* and *Error* show them; the fit never read them.
 The viewer is also written as a web page next to the CSV files, to open in any browser.
+
+The viewer is a live page, and sites that show a saved notebook without running it (GitHub among them) leave it
+blank. So a **still of the same view** is drawn first: one frame of the movie, each particle with the path of its
+last minute, coloured by the bonds of the fit.
 """)
     co(r"""
 import html
@@ -480,10 +484,31 @@ def viewer_movie(name, max_positions=VIEWER_POSITIONS, seed=0):
                 trazas=dict(track=[int(i) for i in keep], escala=[round(float(scale.get(i, 1.0)), 3) for i in keep]))
 
 
+def still(movie, tail_s=60.0):
+    # One frame of the viewer as a picture: where each particle is, the path of its last minute, and its bonds.
+    meta, col = movie["meta"], pd.DataFrame(movie["columnas"])
+    frame = int(col.groupby("frame").size().idxmax())            # the frame with most particles on the surface
+    tail = col[(col.frame <= frame) & (col.frame > frame - tail_s / meta["dt"]) & col.track.isin(col.track[col.frame == frame])]
+    levels = plt.get_cmap("viridis_r", meta["N"])
+    fig, ax = plt.subplots(figsize=(6.6, 6.2))
+    for _, path in tail.groupby("track"):
+        ax.plot(path.x, path.y, lw=.7, color=GREY, alpha=.6, zorder=1)
+    now = col[col.frame == frame]
+    dots = ax.scatter(now.x, now.y, c=now.k, cmap=levels, vmin=.5, vmax=meta["N"] + .5, s=26, edgecolor="white", lw=.4, zorder=2)
+    bar = fig.colorbar(dots, ax=ax, fraction=.046, pad=.02, ticks=range(1, meta["N"] + 1, 1 if meta["N"] <= 6 else 3))
+    bar.set_label("bonds from the fit")
+    ax.set(aspect="equal", xlabel="x (µm)", ylabel="y (µm)")
+    ax.set_title(f"{meta['movie_id']}, minute {frame * meta['dt'] / 60:.0f}: {len(now)} particles on the surface\n"
+                 f"(of the {meta['trazas']} tracks drawn in the viewer, out of {meta['trazas_total']})", fontsize=10)
+    ax.grid(False)
+    plt.show()
+
+
 template = (REPO / "v6_hmm" / "visor" / "visor_plantilla.html").read_text(encoding="utf-8")
 assert template.count("/*__DEMO__*/null") == 1
 for name in results:
     movie = viewer_movie(name)
+    still(movie)
     page = template.replace("/*__DEMO__*/null", json.dumps(movie, separators=(",", ":")).replace("</", "<\\/"))
     (OUT / f"{name}_viewer.html").write_text(page, encoding="utf-8")
     print(f"{name}: viewer with {movie['meta']['trazas']} of {movie['meta']['trazas_total']} tracks "
@@ -549,6 +574,13 @@ if list(movies) == ["BWPU3Z"] and MAX_TRACKS is None and results["BWPU3Z"]["N"] 
     print(f"\ntest passed: BWPU3Z gives kon, koff + kdig and D_anchor within 5 % of {expected}, and {exact:.1%} of its bonds exactly right")
 """)
     md(r"""
+**Other inputs.** This saved copy shows one case: a `.parquet` file with every input given. The script
+`summary/scripts/check_analyze_paths.py` runs the same cells on a `.csv` copy of this movie, with 60 of its tracks
+and with `N`, the frame time, the number of frames, the condition and the label fraction all left out, and checks
+the answer row by row. That run chooses `N = 6`, the true value for this movie, and takes about five minutes on
+two cores.
+""")
+    md(r"""
 ## Limits to keep in mind
 
 - **`koff` and `kdig` separately are an estimate, not a measurement.** Their sum is measured. Use the sum whenever
@@ -563,6 +595,19 @@ if list(movies) == ["BWPU3Z"] and MAX_TRACKS is None and results["BWPU3Z"]["N"] 
     return C
 
 
+def tidy(path):
+    # The code cells in the style of the repository: ruff format (ruff is in requirements-dev.txt). It changes how
+    # the code is laid out, not what it does, and leaves the outputs as they are.
+    import importlib.util
+    import subprocess
+    import sys
+
+    if importlib.util.find_spec("ruff") is None:
+        print("ruff is not installed: the code cells are left as they are written in this script")
+        return
+    subprocess.run([sys.executable, "-m", "ruff", "format", "--quiet", str(path)], check=True)
+
+
 def build(input_cell=INPUT_CELL, out=NOTEBOOK, timeout=7200):
     from nbclient import NotebookClient
 
@@ -570,6 +615,7 @@ def build(input_cell=INPUT_CELL, out=NOTEBOOK, timeout=7200):
     nb.metadata.kernelspec = dict(display_name="Python 3", language="python", name="python3")
     NotebookClient(nb, timeout=timeout, resources={"metadata": {"path": str(HERE)}}).execute()
     nbf.write(nb, out)
+    tidy(out)
     return nb
 
 
