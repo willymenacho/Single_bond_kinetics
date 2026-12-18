@@ -105,7 +105,7 @@ def main():
             n = T.set_index("movie_id").loc[o.movie_id]
             o["koff"], o["kdig"] = n.koff.to_numpy(), n.kdig.to_numpy()
             o.to_csv(AQUI / "resultados" / f"params_{c}.csv", index=False, float_format="%.6g")
-        print("entrega escrita en", AQUI / "resultados", "(bonds: los de v2_hmm/resultados/bonds_*.zip)")
+        print("entrega escrita en", AQUI / "resultados", "(bonds: los de results_data/v2_hmm/bonds_*.zip)")
     (AQUI / "resultados" / "resumen_v4.json").write_text(json.dumps(res, indent=1, default=float))
 
 

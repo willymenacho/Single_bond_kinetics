@@ -12,4 +12,4 @@ Cómo se pasa de lo crudo a lo entregado (igual que la v0 salvo el reparto y N):
 - en test, las películas con `N = 18` en `clasificacion_test.csv` usan el ajuste con N = 18
   (`estimaciones_crudas_N18.csv`).
 
-Los bonds de data/ no cambian respecto a la v0: `../../v0_hmm/resultados/bonds_data.zip`.
+Los bonds de data/ no cambian respecto a la v0: `../../results_data/v0_hmm/bonds_data.zip`.

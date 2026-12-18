@@ -57,6 +57,7 @@ and the `N` of the test movies from v1. Its folder also holds a later version of
 | [`v1_hmm/`](v1_hmm/) | split of `koff` and `kdig`, and `N` of the test movies |
 | [`v0_hmm/`](v0_hmm/) | the first hidden Markov model |
 | [`tested_models/`](tested_models/) | the other models we tried |
+| [`results_data/`](results_data/) | the bonds at every position of v0, v1, v2 and v5, in the submission format (not needed to run anything) |
 | [`challenge_material/`](challenge_material/) | material of the event: the agenda, a project checklist and the slides that present the challenge |
 
 The versions build on each other: v6 starts from the results of v5 and v1, so the folders stay together.
@@ -72,17 +73,18 @@ Neither is v3c, the label of the second solution, which is another model.
 git clone https://github.com/willymenacho/Single_bond_kinetics.git
 ```
 
-Every version keeps its bonds at each position in zip files, 690 MB in total. To leave them out and get the
-code, constants, summary and notebook (about 60 MB):
+That gets everything, about 750 MB. Most of it is [`results_data/`](results_data/): the bonds at every position of the
+earlier versions (v0, v1, v2, v5), 440 MB that nothing needs to run. To leave that folder out:
 
 ```bash
 git clone --filter=blob:none --no-checkout --single-branch https://github.com/willymenacho/Single_bond_kinetics.git
 cd Single_bond_kinetics
-git sparse-checkout set --no-cone '/*' '!*.zip'
+git sparse-checkout set --no-cone '/*' '!/results_data/'
 git checkout main
 ```
 
-`git sparse-checkout disable` brings the zip files back when you need them.
+The answers we submit stay in: `v6_hmm/resultados/` and `lps_depletion_hmm/v3c_submission/resultados/`.
+`git sparse-checkout disable` brings `results_data/` back when you need it.
 
 ## Run it
 

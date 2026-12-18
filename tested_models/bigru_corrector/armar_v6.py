@@ -48,7 +48,7 @@ def export(repo,data_root,run,cfg,destination,inference_prepared=None,test_eligi
     blocked={group for group,(shift,n) in sums.items() if group not in ['C06','C09','C12'] and abs(shift/n)>decision['mean_shift_limit']}
     records=[]
     for split in ['data','test']:
-        zpath=repo/f'v5_hmm/resultados/bonds_{split}.zip'
+        zpath=repo/f'results_data/v5_hmm/bonds_{split}.zip'
         with zipfile.ZipFile(zpath) as z:
             names={Path(n).stem:n for n in z.namelist() if n.endswith('.csv')}
             for row in [r for r in metadata if r['split']==split]:

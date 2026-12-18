@@ -158,7 +158,7 @@ agotamiento y por condición. Guarda `v4_hmm/modelo/` y `validacion.json`.
 python3 -I v4_hmm/aplicar.py --sin-entrega   # 3 ejemplos con verdad + tabla por condición
 python3 -I v4_hmm/aplicar.py                 # escribe v4_hmm/resultados/{params_data,params_test}.csv
 ```
-Los bonds de la entrega son los de `v2_hmm/resultados/bonds_*.zip`.
+Los bonds de la entrega son los de `results_data/v2_hmm/bonds_*.zip`.
 
 ## 6. Regla para aceptar el reparto NPE
 

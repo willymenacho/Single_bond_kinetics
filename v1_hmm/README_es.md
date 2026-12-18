@@ -140,7 +140,7 @@ Los grupos elegidos en test se parecen a los de data/ con condición conocida.
 | archivo | contenido |
 |---|---|
 | `params_data.csv`, `params_test.csv` | constantes entregadas + `n_binders` |
-| `bonds_test.zip` | `bonds/<movie_id>.csv` de test (cambian las 10 películas con N = 18). **Los bonds de data/ son idénticos a la v0**: `../v0_hmm/resultados/bonds_data.zip` |
+| `bonds_test.zip` (en `../results_data/v1_hmm/`) | `bonds/<movie_id>.csv` de test (cambian las 10 películas con N = 18). **Los bonds de data/ son idénticos a la v0**: `../results_data/v0_hmm/bonds_data.zip` |
 | `clasificacion_test.csv` | por película de test: P(kdig = 0), P(N = 18) del clasificador, ganancia de verosimilitud, probabilidad combinada, N y kdig0 elegidos |
 | `clasificacion_ejemplos.csv` | lo mismo para los 6 ejemplos, con su condición verdadera |
 | `validacion_clasificador.json` | validación dejando una fuera, matriz de confusión, distribución de la ganancia de verosimilitud |

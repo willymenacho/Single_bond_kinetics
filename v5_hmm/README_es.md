@@ -102,7 +102,7 @@ números.
 | `correr_v5.py` | lanza las 156 películas, una por proceso |
 | `probar_emision.py` | ajusta las 6 de ejemplo con las dos leyes y las compara |
 | `resultados/params_data.csv`, `params_test.csv` | las cuatro constantes y `n_binders` |
-| `resultados/bonds_data.zip`, `bonds_test.zip` | enlaces en cada posición, 75 + 75 películas |
+| `../results_data/v5_hmm/bonds_data.zip`, `bonds_test.zip` | enlaces en cada posición, 75 + 75 películas |
 | `resultados/estimaciones_crudas_v5.csv` | el ajuste sin calibrar de las 156, para auditar |
 | `resultados/comparacion_emision.csv` | la comparación de las dos leyes en las 6 de ejemplo |
 | `resultados/resumen_v5.json` | puntuación y recuentos de la entrega |

@@ -3,7 +3,7 @@
 | archivo | contenido |
 |---|---|
 | `params_data.csv`, `params_test.csv` | constantes entregadas + `n_binders` |
-| `bonds_data.zip`, `bonds_test.zip` | `bonds/<movie_id>.csv` de cada conjunto, 75 películas cada uno. **Los dos cambian respecto a la v1**, porque cambia el motor |
+| `bonds_data.zip`, `bonds_test.zip` (en `../../results_data/v2_hmm/`) | `bonds/<movie_id>.csv` de cada conjunto, 75 películas cada uno. **Los dos cambian respecto a la v1**, porque cambia el motor |
 | `estimaciones_crudas_v2.csv` | ajuste de las 150 películas sin calibrar: `kon_c`, `koff_kdig`, `D_anchor`, `off`, `sigma_D`, verosimilitud, vueltas del EM, trazas y filas |
 | `resumen_v2.json` | puntuación de los ejemplos, factores de calibración y recuento de la entrega |
 
